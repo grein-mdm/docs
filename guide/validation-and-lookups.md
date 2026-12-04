@@ -135,18 +135,32 @@ API lookups automatically enrich records by calling an external web service when
 
 ### How lookups work
 
-1. A record is created or updated — in the web UI, or through the [REST API](api.md) (including file uploads).
+1. A record is created or updated: in the web UI, through the [REST API](api.md), or by an import (the **Import data** page or a REST API file upload).
 2. Grein checks whether the entity type has any active API lookups.
-3. For each lookup, it takes the **trigger field** value from the submitted data. If the trigger field has no value, that lookup is skipped.
+3. For each lookup, it takes the **trigger field** value that was written. If the trigger field has no value, that lookup is skipped.
 4. It calls the configured URL, with the trigger value inserted into the URL template.
 5. It reads the JSON response and copies the mapped response values into entity fields.
 6. The values go through the target fields' [transformations](#transformations) and [validation rules](#validation-rules). A value that fails validation is skipped; the other values are still saved.
 7. The enriched values are stored under the lookup's [result source](sources.md), and feed into the [merge](merging.md) like any other source.
 
-Lookups run right after the record has been saved, before the response is returned, so a slow external service can delay the save by up to the lookup's timeout. A failed lookup — a timeout, an error status, or a response that isn't JSON — is skipped and does not undo the save. Lookup results never trigger further lookups (no cascading).
+When a single record is saved, its lookups run right after the save, before the response is returned, so a slow external service can delay the save by up to the lookup's timeout. Imports don't wait for lookups: they run in the background shortly after the import finishes, and only for records whose trigger value the import added or changed. Re-importing the same values doesn't call the service again. When a lookup returns the same values it stored before, nothing is written, so the record doesn't count as changed (for example for the [OData feed](odata.md) or the REST API's `since` parameter).
 
-> [!NOTE]
-> Lookups are not triggered by imports in the web UI's **Import data** page.
+A new lookup only runs for records saved or imported after it was created, unless you [run it for the existing records](#running-a-lookup-for-existing-records).
+
+A failed lookup never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had a server error (HTTP 429 or 5xx), Grein tries again in the background, waiting longer each time: after about 1, 2, 4 and 8 minutes. After five failed attempts it gives up. Other errors, such as a 404 or a response that isn't JSON, aren't retried. A retry uses the trigger value the record has at that moment, and is dropped if the record or the value has been deleted in the meantime.
+
+Lookup results never trigger further lookups (no cascading), and values imported into a lookup's own result source don't trigger that lookup.
+
+### Built-in lookups
+
+For two common cases Grein provides the lookup itself, so you don't need a web service of your own:
+
+- **Phone number** checks a phone number and writes it out in standard forms. Its outputs are the number in E.164 format (`+46701234567`), the international format (`+46 70 123 45 67`), the national format (`070-123 45 67`), the country (a two-letter code) and the line type (`mobile`, `fixed_line`, `toll_free` and so on). Choose a **Default country** to read numbers written without a country code: with Sweden, `070-123 45 67` is read as `+46701234567`. Without one, such numbers write nothing. A value that isn't a valid phone number writes nothing.
+- **Postal address** splits an address written as one line of text into its parts: building or venue name, street, house number, unit, floor, PO box, postal code, suburb, city district, city, state or region, and country. The parts keep the spelling and capitalisation of the original. The **Normalised address** output is the whole address in a standard form for matching (lower case, abbreviations written out: "Main St." becomes "main street"); it isn't meant for display. Postal address lookups are offered only where your Grein server has address parsing set up; otherwise the option is shown as not set up.
+
+Address parsing works out which part of the text is which; it doesn't check that the address exists. Addresses in unusual forms, such as care-of lines, may be split wrongly, so keep the original address and treat the parts as a help rather than as checked data.
+
+Built-in lookups work like any other lookup: they run when a record is saved or imported, write their outputs to their result source, and feed into the merge. Because the parts are ordinary fields, you can filter on them and they appear in exports, the [REST API](api.md) and the [OData feed](odata.md) like any other field.
 
 ### Creating an API lookup
 
@@ -156,6 +170,10 @@ Click **API Lookups** in the sidebar (admins only), then **+ New lookup**. The f
 
 - **Display name** — a descriptive label (e.g. "Timezone from Country Code").
 - **Machine name** — a lowercase identifier (letters, digits and underscores), generated from the display name. It cannot be changed later.
+
+#### Kind
+
+Choose what the lookup calls: **Your own web service** (any URL that answers with JSON), or one of the [built-in lookups](#built-in-lookups). For a built-in lookup, the **Request** section is not needed and is hidden, and the phone number lookup has a **Default country** setting.
 
 #### Trigger
 
@@ -174,7 +192,7 @@ Only the first `{value}` in the URL template and in the body template is replace
 
 #### Test your API call
 
-Enter a sample trigger value and click **Send test** to see the raw JSON response from the external service, without saving any data. This is useful for checking the URL template and headers, and for seeing the structure of the response before you set up the mappings. Tests time out after at most 15 seconds.
+Enter a sample trigger value and click **Send test** to see the raw JSON response from the external service (or the outputs of a built-in lookup), without saving any data. This is useful for checking the URL template and headers, and for seeing the structure of the response before you set up the mappings. Tests time out after at most 15 seconds.
 
 > **Screenshot:** The "Test your API call" panel of an API lookup, showing a sample value and the JSON response.
 > <!-- screenshot: images/validation-and-lookups-test-panel.png -->
@@ -186,15 +204,23 @@ Map values from the JSON response to entity fields. Click **+ Add mapping** for 
 - **JSON path** — a dot-notation path into the response, e.g. `timezone.name` or `location.country`. Use numeric segments for array elements, e.g. `results.0.name` or `0.country`. If the path points to an array, its values are joined with commas (`, `).
 - **Target field** — the entity field to write the value to.
 
+> **Screenshot:** The response mappings of a built-in Phone number lookup, with outputs mapped to New field and to an existing field.
+> <!-- screenshot: images/validation-and-lookups-built-in-mappings.png -->
+
+For a built-in lookup, pick one of its outputs instead of typing a JSON path. As the target field you can also choose **New field**: the field is created when you save the lookup, named after the trigger field and the output (for example `phone_e164`), with the trigger field's [sensitivity](sensitivity.md). Country outputs get the country field type. **Map every output to a new field** adds a row for each output that isn't mapped yet; remove the rows you don't need before saving.
+
 #### Result source
 
 Choose the [source](sources.md) that lookup results are stored under: **Use an existing source** (any source except **Manual** and **Merged**), or **Create a new source** by entering a source display name and slug.
 
+At the bottom of the form, **Also run for the records that already exist** is checked by default: when you create the lookup, it is also run for every existing record of the entity type that has a value in the trigger field.
+
 ### Managing lookups
 
-The API Lookups page lists all lookups with their entity type, trigger field, target source, number of mappings and whether they are active. From there you can:
+The API Lookups page lists all lookups with their entity type, trigger field, target source, number of mappings and whether they are active. Built-in lookups are marked **Built-in**. From there you can:
 
 - **Edit** — change the configuration (except the machine name).
+- **Run** — run an active lookup for the existing records it hasn't enriched yet. See below.
 - **Activate or deactivate** — toggle the **Active** checkbox on the edit page. Inactive lookups do not fire.
 - **Delete** — permanently remove a lookup.
 
@@ -202,6 +228,16 @@ While a lookup is active, its trigger field and target fields cannot be removed,
 
 > [!NOTE]
 > Deleting a lookup does not delete its source or the data it produced. Previously enriched values remain on the records under the lookup's source.
+
+### Running a lookup for existing records
+
+Lookups run when records are saved or imported. To run one for records that were saved before the lookup existed, or again after you changed its mappings, click **Run** on the API Lookups page, or use **Run for existing records** at the bottom of the lookup's edit page.
+
+- The lookup is run for every record of its entity type that has a value in the trigger field. The value is taken from the record's merged values where there are any, and otherwise from its highest-priority [source](sources.md) that has one. Values in the lookup's own result source are never used.
+- **Only records it hasn't enriched yet** (checked by default, and always used by the **Run** button on the list) skips records that already have a value from this lookup in one of its mapped fields. Clear it to run the lookup for every record again, for example after adding a mapping.
+- Records are enriched in the background, a batch at a time, so a run over many records can take a while. Failures are retried as described in [How lookups work](#how-lookups-work).
+- Running a lookup that is already waiting to run for a record doesn't queue it twice. Inactive lookups can't be run.
+- With a web service of your own, a run calls the service once per record: check its rate limits and costs before running a lookup over many records.
 
 ---
 
