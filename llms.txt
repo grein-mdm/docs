@@ -44,7 +44,7 @@ Notes for AI coding assistants building integrations:
 - [Viewing and editing data](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/viewing-and-editing.md): the data grid and record pages
 - [The data dictionary](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/data-dictionary.md): field slugs and descriptions in the web interface
 - [Data stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/stewardship.md): duplicates, incomplete records, reference candidates
-- [Users and permissions](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/users-and-permissions.md): roles and access levels
+- [Users and permissions](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/users-and-permissions.md): roles and access levels, signing in with Microsoft or a passkey, a workspace's allowed sign-in methods
 - [Auditing](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/audit.md): change history and audit logs
 - [AI attribute extraction](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-extraction.md)
 - [Natural language query](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-query.md)

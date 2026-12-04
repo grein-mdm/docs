@@ -46,13 +46,18 @@ Everything an editor can do, plus:
 1. Go to **Settings** in the sidebar.
 2. In the **Users** section, click **Invite**.
 3. Fill in:
-   - **Email** — the user's work email address. It must match the email of the Microsoft account they sign in with.
-   - **Display Name** — optional. Once the user has signed in, the name from their Microsoft account is used.
+   - **Email** — the user's work email address. If they will sign in with Microsoft, it must match the email of their Microsoft account.
+   - **Display Name** — optional. Once the user has signed in with Microsoft, the name from their Microsoft account is used.
    - **Role** — Viewer, Editor or Admin. Defaults to Viewer.
    - **Access Level** — the user's [sensitivity level](sensitivity.md). Defaults to Internal.
 4. Click **Send invite**.
 
-Grein emails the user an invitation, with your name, the workspace name, their role and a link that signs them in and opens the workspace. The email can take a minute or two to arrive. They gain access the next time they sign in with **Sign in with Microsoft Entra** using that email address, whether through the link or not. Until then, the invitation is listed under **Pending invites** in the Users dialog, where you can **Revoke** it. An invitation that hasn't been used within 30 days expires and disappears from the list; invite the user again if they still need access.
+Grein emails the user an invitation, with your name, the workspace name and their role. The email can take a minute or two to arrive. It has a button for each [sign-in method](#sign-in-methods) the workspace allows:
+
+- **Open &lt;workspace&gt;** signs them in with Microsoft and opens the workspace. They gain access the next time they sign in with **Sign in with Microsoft Entra** using that email address, whether through the link or not.
+- **Set up a passkey** is for people who don't have a Microsoft work or school account, or would rather not use it. Opening the link shows that it was sent to them, so it proves they own the address, and lets them [create a passkey](#signing-in-with-a-passkey). They gain access as soon as the passkey is saved. The link works once.
+
+Until then, the invitation is listed under **Pending invites** in the Users dialog, where you can **Revoke** it. An invitation that hasn't been used within 30 days expires and disappears from the list; invite the user again if they still need access.
 
 The invitation, and its revocation if you revoke it, are recorded in the [privileged action log](audit.md#privileged-action-log) with the invited email address. If the invitation ends without being used (it is revoked or expires), and the person neither signs in nor is invited to any Grein workspace again within 30 days, that email address is replaced in the log by a pseudonym, **invitee #&lt;number&gt;**. The entries themselves stay. An entry with the action `invitee_anonymised` records that this was done. If the person does sign in, their address is handled like any other user's (see [what happens to a removed user's personal data](#what-happens-to-a-removed-users-personal-data)).
 
@@ -62,6 +67,61 @@ Your plan may limit the number of users in a workspace. When the limit is reache
 
 > **Screenshot:** The Invite User dialog, with the Email, Display Name, Role and Access Level fields.
 > <!-- screenshot: images/users-and-permissions-invite-user.png -->
+
+## Signing in
+
+Grein offers two ways to sign in:
+
+- **Sign in with Microsoft Entra**: with a Microsoft work or school account.
+- **Sign in with a passkey**: with a passkey, which you unlock with your fingerprint, face, screen lock or a security key. No password is involved.
+
+Both lead to the same account: someone who has a Microsoft account and also sets up a passkey can sign in either way and sees the same workspaces.
+
+### Signing in with a passkey
+
+You set up your first passkey from a link in an email: the **Set up a passkey** button in an [invitation](#inviting-a-user), or a [passkey reset](#if-someone-loses-their-passkey) an admin sent you. If you don't have an account yet, Grein asks for your name. Click **Create passkey**, and follow your browser's prompts to save it. Where it is saved depends on your device and browser: on that device, in iCloud Keychain or Google Password Manager, or in a password manager such as 1Password. You're then signed in.
+
+After that, click **Sign in with a passkey** on the sign-in page and choose the passkey. You don't need to type your email address: the passkey tells Grein who you are. Passkeys saved in iCloud Keychain, Google Password Manager or a password manager are available on all your devices. To sign in on a computer that doesn't have your passkey, choose the option to use a phone or other device in your browser's prompt, and scan the QR code with the phone that has it.
+
+> [!NOTE]
+> Passkeys need an up-to-date browser. If yours can't use them, the passkey buttons are disabled and a message says so.
+
+### Managing your passkeys
+
+Click your name at the top right of the page to open **Your account**. It lists your passkeys, whether each one is synced across your devices or kept on one device only, and when it was last used. You can:
+
+- **Add a passkey**, for example on a second device, so that losing one device doesn't lock you out. For your security, this needs a recent sign-in: if you signed in more than 10 minutes ago, sign out and sign in again first. You can give the new passkey a name.
+- **Rename** a passkey.
+- **Delete** a passkey you no longer use. If passkeys are your only way to sign in, you can't delete the last one. Deleting it in Grein doesn't remove it from your device; you can do that in your device's or password manager's settings.
+
+People who sign in with Microsoft can add a passkey here too.
+
+### If someone loses their passkey
+
+An admin of their workspace can send them a new set-up link. In the **Users** section of the settings page, click **Configure**, then **Reset passkey** next to the user (**Send passkey link** if they have none yet) and confirm. The link goes to the user's own email address, works once, and expires after 72 hours. When they set up a new passkey with it, their old passkeys stop working and they are signed out everywhere else, in case a lost device fell into the wrong hands. Until the link is used, nothing changes, so a reset sent by mistake does no harm. You can send one at most every 10 minutes for the same user. Sending it is recorded in the [privileged action log](audit.md#privileged-action-log).
+
+If the only admin of a workspace loses their passkey, contact Grein support, who can send the link.
+
+The **Sign-in** column of the user list shows how each user signs in: **Microsoft**, **Passkey**, or both.
+
+## Sign-in methods
+
+Admins can choose how members may sign in to their workspace. In the **Sign-in methods** section of the settings page, click **Configure**, and tick the methods you allow. By default, every method is allowed.
+
+The two methods differ when someone leaves your organisation:
+
+- **Microsoft** sign-in follows your organisation's Microsoft Entra policies, such as multi-factor authentication and conditional access. When your IT department disables someone's Microsoft account, they can no longer sign in to Grein.
+- A **passkey** works on its own. When someone leaves, [remove them](#removing-a-user) from the workspace yourself.
+
+If your organisation manages everyone's access through Microsoft Entra, allow only Microsoft.
+
+When a method is no longer allowed:
+
+- Members signed in that way can't open the workspace. They see a page that says how the workspace accepts sign-in, and can sign out and sign in again another way. In their workspace list, it is marked with the methods it accepts.
+- New invitations only offer the allowed methods, and passkey set-up links already sent for the workspace stop working.
+- **Reset passkey** isn't offered if passkeys aren't allowed.
+
+You can't turn off the method you signed in with yourself, so you can't lock yourself out. Changes are recorded in the [privileged action log](audit.md#privileged-action-log).
 
 ## Changing a user's role
 
@@ -84,7 +144,7 @@ When someone has been removed from every Grein workspace they belonged to, and h
 
 Anonymising an account:
 
-- Removes their name, email address and Microsoft sign-in identity from Grein.
+- Removes their name, email address, Microsoft sign-in identity and passkeys from Grein.
 - Shows them as **Former user #&lt;number&gt;** in record history, in place of their name.
 - Replaces their email address in the privileged action log with the same **Former user #&lt;number&gt;**, and removes the IP addresses of their own actions. The entries themselves stay, so the log still shows what happened and which actions were taken by the same person. An entry with the action `user_anonymised` records that this was done.
 
