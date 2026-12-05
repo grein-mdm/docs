@@ -54,7 +54,7 @@ Fix the file: give Kustbageriet's phone number its country code (`+46 31 555 03 
 - Number fields can have a minimum, a maximum and a number of decimal places. Quantity fields can convert every incoming value to one unit, such as kilograms.
 - Enum fields accept only a fixed list of values.
 
-See [Validation, Transformations, and API Lookups](../guide/validation-and-lookups.md) for every rule and transformation.
+See [Validation, Transformations, and Enrichment](../guide/validation-and-lookups.md) for every rule and transformation.
 
 ## Next steps
 

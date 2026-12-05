@@ -1,8 +1,8 @@
 # Enriching Records from an External API
 
-An API lookup calls a web service when a record is saved and copies values from the response into the record. In this tutorial you use the free [REST Countries](https://restcountries.com) service to fill in the region of each company's country.
+An enrichment can call a web service when a record is saved and copy values from the response into the record. In this tutorial you use the free [REST Countries](https://restcountries.com) service to fill in the region of each company's country.
 
-**You need:** the Company entity type from [Your First Golden Record](first-golden-record.md), the **admin** role, and a plan that includes API lookups.
+**You need:** the Company entity type from [Your First Golden Record](first-golden-record.md), the **admin** role, and a plan that includes enrichments.
 
 > [!NOTE]
 > REST Countries is a free third-party service, used here because it needs no account. Grein has no control over it; if it's unavailable, try the same steps with any JSON API you have access to.
@@ -11,12 +11,13 @@ An API lookup calls a web service when a record is saved and copies values from 
 
 On the **Company** schema page, add two **text** fields: **Region** (`region`) and **Subregion** (`subregion`).
 
-## 2. Create the lookup
+## 2. Create the enrichment
 
-1. Click **API Lookups** in the sidebar, then **+ New lookup**.
+1. Click **Enrichments** in the sidebar, then **+ New enrichment**.
 2. **Display name:** *Region from country*.
-3. **Entity type:** Company. **Trigger field:** Country.
-4. **Method:** GET. **URL template:**
+3. **Kind:** Custom API.
+4. **Entity type:** Company. **Trigger field:** Country.
+5. **Method:** GET. **URL template:**
 
    ```text
    https://restcountries.com/v3.1/alpha/{value}?fields=region,subregion
@@ -46,19 +47,19 @@ Click **+ Add mapping** twice:
 
 If your test response was a list (it starts with `[`), use `0.region` and `0.subregion` instead.
 
-Under **Result source**, choose **Create a new source** with the name *REST Countries* and slug `restcountries`. Save the lookup.
+Under **Result source**, choose **Create a new source** with the name *REST Countries* and slug `restcountries`. Leave **Also run for the records that already exist** checked, and save the enrichment.
 
 ## 5. Trigger it
 
-Lookups run when a record is saved in the web interface or through the [REST API](../guide/api.md). They don't run for the **Import data** page, so the companies you imported earlier aren't enriched yet.
+Because **Also run for the records that already exist** was checked, the companies you imported earlier are enriched in the background, a batch at a time. After a minute or so, open **Company** under **Data** and switch to the **REST Countries** source: each company has its region and subregion.
 
-Open **Company** under **Data** (the Manual entry source), and add a new company in the empty row at the bottom: org number `556100-0010`, name *Test Company AB*, country `FI`. When the row is saved, the lookup runs. Switch to the **REST Countries** source: the new company has region *Europe* and subregion *Northern Europe*. Shortly afterwards, the values are merged into the golden record too.
+From now on the enrichment runs whenever a company is saved in the web interface, written through the [REST API](../guide/api.md) or imported. Add a new company in the empty row at the bottom of the Manual entry source: org number `556100-0010`, name *Test Company AB*, country `FI`. When the row is saved, the enrichment runs, and the **REST Countries** source shows region *Europe* and subregion *Northern Europe*. Shortly afterwards, the values are merged into the golden record too.
 
-To enrich all existing records, send them through the API once, for example with an [upsert](../guide/api.md#upsert-create-or-update) of their org numbers and countries. See [API Quickstart: Python](api-quickstart-python.md).
+If you add mappings later, use **Run for existing records** on the enrichment's edit page to fill them in for the records already enriched. See [Running an enrichment for existing records](../guide/validation-and-lookups.md#running-an-enrichment-for-existing-records).
 
 ## Next steps
 
-- [API lookups](../guide/validation-and-lookups.md#api-lookups) in the guide covers POST requests, headers for authenticated APIs and timeouts.
+- [Enrichments](../guide/validation-and-lookups.md#enrichments) in the guide covers the built-in enrichments, POST requests, headers for authenticated APIs and timeouts.
 - [Extracting Attributes with AI](extracting-attributes-with-ai.md)
 
 ---

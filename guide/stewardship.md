@@ -168,7 +168,7 @@ Values with validation errors are left out when the golden record is calculated,
 Incomplete records are typically caused by external sources that do not provide all the unique key fields. To reduce them:
 
 - Make sure API integrations always include the unique key fields when pushing data.
-- Set up [API lookups](validation-and-lookups.md#api-lookups) to enrich records with missing key data from external services.
+- Set up [enrichments](validation-and-lookups.md#enrichments) to fill in missing key data, from built-in enrichments or external services.
 
 ---
 

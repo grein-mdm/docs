@@ -54,11 +54,11 @@ Data stewardship is the process of reviewing and correcting data quality issues.
 
 ## Transformation
 
-A transformation is a processing step applied to incoming field values before validation. Examples include trimming whitespace, converting to uppercase, or extracting the first word. Transformations help normalise data from inconsistent sources. See [Validation, Transformations, and API Lookups](validation-and-lookups.md).
+A transformation is a processing step applied to incoming field values before validation. Examples include trimming whitespace, converting to uppercase, or extracting the first word. Transformations help normalise data from inconsistent sources. See [Validation, Transformations, and Enrichment](validation-and-lookups.md).
 
-## API lookup
+## Enrichment
 
-An API lookup is an automated enrichment rule that calls an external web service when a record is saved, then maps the response back into the record's fields. For example, you could look up a company's timezone from its country code. See [Validation, Transformations, and API Lookups](validation-and-lookups.md#api-lookups).
+An enrichment adds data to a record automatically when a trigger field is saved, and writes it to its own source. It either uses one of Grein's built-in enrichments (for example a phone number's standard formats, an address's parts, or a country's details) or calls a web service of your own and maps the response back into the record's fields. For example, you could look up a company's timezone from its country code. Enrichments were formerly called API lookups. See [Enrichments](validation-and-lookups.md#enrichments).
 
 ## Background processing
 

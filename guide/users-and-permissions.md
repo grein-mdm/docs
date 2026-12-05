@@ -37,7 +37,7 @@ Everything an editor can do, plus:
 - Manage [sources](sources.md) and their priority order.
 - Invite, remove and manage other users.
 - Create and manage [API keys](api-keys.md).
-- Configure [API lookups](validation-and-lookups.md#api-lookups).
+- Configure [enrichments](validation-and-lookups.md#enrichments).
 - Trigger [merges](merging.md) from the data grid.
 - Change workspace settings: branding, the external AI model, billing, [audit exports](audit.md), purging history data, and [deleting the workspace](#deleting-a-workspace).
 

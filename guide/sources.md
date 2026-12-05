@@ -44,7 +44,7 @@ Data lands in a source in several ways:
 - **Web UI** — records created or edited in the data grid or the record form are stored in the **Manual entry** source.
 - **Import** — when you [import data](importing-data.md), you choose a **Destination** source. Any source except Merged results can be chosen, including Manual entry.
 - **REST API** — every API write request must specify a `source`, either in the request body or as a query parameter. The source must exist and cannot be `merged` or `manual`. See [The REST API](api.md).
-- **API lookups** — enrichment results are written to the source configured on the lookup. See [API Lookups](validation-and-lookups.md#api-lookups).
+- **Enrichments** — enrichment results are written to the source configured on the enrichment. See [Enrichments](validation-and-lookups.md#enrichments).
 - **Soft references** — matched references are written to the target source configured on the soft reference field. See [Soft references](entities-and-fields.md#soft-references).
 - **[Attribute extraction](ai-extraction.md)** — AI-extracted values are written to the output source you choose when running the extraction.
 
@@ -57,7 +57,7 @@ You can remove any source you have created by clicking **Remove** next to it on 
 - Its values are no longer used to find duplicates or references, and no longer appear in stewardship or [natural language queries](ai-query.md). [Soft reference](entities-and-fields.md#soft-references) fields that write their matches to it stop writing them.
 
 > [!WARNING]
-> A source cannot be removed if it is used by an [API lookup](validation-and-lookups.md#api-lookups). Delete the lookup first.
+> A source cannot be removed if it is used by an [enrichment](validation-and-lookups.md#enrichments). Delete the enrichment first.
 
 ---
 

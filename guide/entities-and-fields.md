@@ -149,7 +149,7 @@ Click **Edit** next to any field on the schema page. You can change everything e
 
 ## Removing a field
 
-Click **Remove** next to a field on the schema page. Existing data is preserved, but the field no longer appears in the UI, the API, the [OData feed](odata.md) or [natural language queries](ai-query.md). Fields that are used by an [API lookup](validation-and-lookups.md#api-lookups) cannot be removed until the lookup is deleted first.
+Click **Remove** next to a field on the schema page. Existing data is preserved, but the field no longer appears in the UI, the API, the [OData feed](odata.md) or [natural language queries](ai-query.md). Fields that are used by an [enrichment](validation-and-lookups.md#enrichments) cannot be removed until the enrichment is deleted first.
 
 ## Retention policies
 

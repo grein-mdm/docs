@@ -29,7 +29,7 @@ A typical setup follows these steps. The **Getting started** checklist on your w
 3. **Invite users and create API keys.** Add team members with the right roles (viewer, editor, admin) and sensitivity clearances. Create API keys for automated integrations. ([Users](guide/users-and-permissions.md) · [API Keys](guide/api-keys.md))
 4. **Load data.** Bring data in through the web UI (manual entry, or pasting or dropping a file on the import page), or push it in through the REST API. ([Manual entry](guide/viewing-and-editing.md) · [Import](guide/importing-data.md) · [API](guide/api.md))
 5. **Merge and review.** Values from all sources are consolidated into golden records, automatically or when an admin triggers a merge. A background process continuously checks changed records for incomplete records, potential duplicates, and [soft reference](guide/entities-and-fields.md#soft-references) candidates. Use the data stewardship view to review and resolve these issues. ([Merging](guide/merging.md) · [Data Stewardship](guide/stewardship.md))
-6. **Enrich and validate.** Set up API lookups to automatically enrich records from external services, use AI to extract structured attributes from free-text fields, and configure transformations and validation rules to keep data clean. ([Validation and Lookups](guide/validation-and-lookups.md) · [AI Attribute Extraction](guide/ai-extraction.md))
+6. **Enrich and validate.** Set up enrichments to add data to records automatically, from built-in enrichments (phone numbers, addresses, country and currency details) or external services, use AI to extract structured attributes from free-text fields, and configure transformations and validation rules to keep data clean. ([Validation and Enrichment](guide/validation-and-lookups.md) · [AI Attribute Extraction](guide/ai-extraction.md))
 7. **Query your data.** Use natural language to ask questions across your entities. The platform translates your prompt into a validated query using an external AI model. ([Natural Language Query](guide/ai-query.md))
 8. **Export and distribute.** Pull consolidated data out through the API, connect Power BI or Fabric to the OData feed, or export it as CSV from the data grid. ([API](guide/api.md) · [OData](guide/odata.md) · [Export](guide/viewing-and-editing.md))
 9. **Audit.** Export data change history and privileged action logs as CSV for compliance and auditing. ([Auditing](guide/audit.md))
@@ -41,7 +41,7 @@ A typical setup follows these steps. The **Getting started** checklist on your w
 
 **Setting up**
 - [Configuring Entity Types and Fields](guide/entities-and-fields.md)
-- [Validation, Transformations, and API Lookups](guide/validation-and-lookups.md)
+- [Validation, Transformations, and Enrichment](guide/validation-and-lookups.md)
 - [Working with Sources](guide/sources.md)
 - [Managing Users and Permissions](guide/users-and-permissions.md)
 - [Working with Sensitivity Labels](guide/sensitivity.md)

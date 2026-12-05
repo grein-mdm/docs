@@ -22,7 +22,7 @@ Notes for AI coding assistants building integrations:
 - [Entity types and fields](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/entities-and-fields.md): field types, required and unique fields, references, retention
 - [Sources](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sources.md): where data comes from, source priority, the merged and manual sources
 - [Merging](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/merging.md): how values from sources are merged, survivorship rules
-- [Validation, transformations and API lookups](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/validation-and-lookups.md): how values are cleaned and checked on write, deferred validation errors
+- [Validation, transformations and enrichment](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/validation-and-lookups.md): how values are cleaned and checked on write, deferred validation errors, and enrichments (built-in or from a web service) that add data to records
 - [Sensitivity labels](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sensitivity.md): which fields users and API keys can see
 
 ## Tutorials
