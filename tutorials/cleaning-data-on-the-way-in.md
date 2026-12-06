@@ -50,7 +50,7 @@ Fix the file: give Kustbageriet's phone number its country code (`+46 31 555 03 
 
 ## What else is there
 
-- Lookup fields like Country accept the code, the English name and common aliases (`SE`, `Sweden`, `SWE`) in any letter case, and always store the code.
+- Lookup fields like Country accept the code, the name in English or many other languages, and common aliases (`SE`, `Sweden`, `Sverige`, `SWE`) in any letter case, and always store the code.
 - Number fields can have a minimum, a maximum and a number of decimal places. Quantity fields can convert every incoming value to one unit, such as kilograms.
 - Enum fields accept only a fixed list of values.
 

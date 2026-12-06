@@ -112,7 +112,7 @@ Quantity fields store a numeric value with a unit of measurement (e.g. `100 km`,
 
 ### Lookup types
 
-Lookup fields validate values against a predefined list maintained by Grein, such as country codes and currency codes. Lookup fields also support **alias mapping** — so "United States", "US", and "USA" can all resolve to the same canonical value.
+Lookup fields validate values against a predefined list maintained by Grein, such as country codes and currency codes. Lookup fields also support **alias mapping** — so "United States", "US", and "USA" can all resolve to the same canonical value. Country fields also accept country names in many languages, such as "Tyskland" and "Allemagne" for Germany.
 
 ### Custom types
 
@@ -150,6 +150,8 @@ Click **Edit** next to any field on the schema page. You can change everything e
 ## Removing a field
 
 Click **Remove** next to a field on the schema page. Existing data is preserved, but the field no longer appears in the UI, the API, the [OData feed](odata.md) or [natural language queries](ai-query.md). Fields that are used by an [enrichment](validation-and-lookups.md#enrichments) cannot be removed until the enrichment is deleted first.
+
+A removed field gives up its API name, so you can add a new field with the same name straight away. The new field starts empty: it doesn't take over the removed field's data. In the [change history export](audit.md), the removed field's API name gets a tilde and a number (`street~42`), so the two can be told apart.
 
 ## Retention policies
 

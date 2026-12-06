@@ -85,7 +85,7 @@ For amount and quantity fields you can set **Decimal Places**, which controls ho
 
 - **Boolean** fields accept true/false values (also `1`/`0`).
 - **Reference** fields have their own settings for which entity type (and which unique field) they point to; see [Reference fields](entities-and-fields.md#reference-fields).
-- **[Lookup](entities-and-fields.md#lookup-types)** fields (for example country or currency codes) accept only values from their predefined list. Known aliases are translated to the canonical value automatically, so "United States", "US" and "USA" can all resolve to the same code.
+- **[Lookup](entities-and-fields.md#lookup-types)** fields (for example country or currency codes) accept only values from their predefined list. Known aliases are translated to the canonical value automatically, so "United States", "US" and "USA" can all resolve to the same code. Country fields also accept country names in many languages, such as "Tyskland", "Allemagne" and "Deutschland" for Germany.
 - **Custom** field types bring their own rule — a format (pattern) or a list of allowed values — so they have no **Format** section of their own.
 
 ### Required and unique values
@@ -137,27 +137,56 @@ Enrichments add data to records automatically when a record is saved: with one o
 
 1. A record is created or updated: in the web UI, through the [REST API](api.md), or by an import (the **Import data** page or a REST API file upload).
 2. Grein checks whether the entity type has any active enrichments.
-3. For each enrichment, it takes the **trigger field** value that was written. If the trigger field has no value, that enrichment is skipped.
-4. It runs the built-in enrichment, or calls the configured URL with the trigger value inserted into the URL template.
+3. For each enrichment, it takes the value written to its **trigger field**. If the enrichment has [more input fields](#trigger), their values are added after it, separated by commas. If none of these fields has a value, that enrichment is skipped.
+4. It runs the built-in enrichment, or calls the configured URL with that value inserted into the URL template.
 5. It copies the mapped outputs (for a web service, values from its JSON response) into entity fields.
 6. The values go through the target fields' [transformations](#transformations) and [validation rules](#validation-rules). A value that fails validation is skipped; the other values are still saved.
 7. The enriched values are stored under the enrichment's [result source](sources.md), and feed into the [merge](merging.md) like any other source.
 
-When a single record is saved, its enrichments run right after the save, before the response is returned, so a slow external service can delay the save by up to the enrichment's timeout. Imports don't wait for enrichments: they run in the background shortly after the import finishes, and only for records whose trigger value the import added or changed. Re-importing the same values doesn't call the service again. When an enrichment returns the same values it stored before, nothing is written, so the record doesn't count as changed (for example for the [OData feed](odata.md) or the REST API's `since` parameter).
+When a single record is saved, its enrichments run right after the save, before the response is returned, so a slow external service can delay the save by up to the enrichment's timeout. Imports don't wait for enrichments: they run in the background shortly after the import finishes, and only for records where the import added or changed a value in one of the enrichment's input fields. Re-importing the same values doesn't call the service again. When an enrichment returns the same values it stored before, nothing is written, so the record doesn't count as changed (for example for the [OData feed](odata.md) or the REST API's `since` parameter).
 
 A new enrichment only runs for records saved or imported after it was created, unless you [run it for the existing records](#running-an-enrichment-for-existing-records).
 
-A failed enrichment never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had a server error (HTTP 429 or 5xx), Grein tries again in the background, waiting longer each time: after about 1, 2, 4 and 8 minutes. After five failed attempts it gives up. Other errors, such as a 404 or a response that isn't JSON, aren't retried. A retry uses the trigger value the record has at that moment, and is dropped if the record or the value has been deleted in the meantime.
+A failed enrichment never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had a server error (HTTP 429 or 5xx), Grein tries again in the background, waiting longer each time: after about 1, 2, 4 and 8 minutes. After five failed attempts it gives up. Other errors, such as a 404 or a response that isn't JSON, aren't retried. A retry uses the values the record has at that moment, and is dropped if the record or all of the values have been deleted in the meantime.
 
-Enrichment results never trigger further enrichments (no cascading), and values imported into an enrichment's own result source don't trigger that enrichment.
+Values written to an enrichment's own result source, by the enrichment itself or by an import into that source, never trigger that enrichment. They can trigger other enrichments: see [Chaining enrichments](#chaining-enrichments).
+
+#### Chaining enrichments
+
+An enrichment's results can trigger other enrichments. If one enrichment fills a field that another enrichment uses as an input field, the second one runs on the first one's results. For example, an address enrichment fills **Postcode**, and a second enrichment looks up the sales region for that postcode.
+
+- The second enrichment runs in the background shortly after the first one has saved its results, even when the first one ran during a save.
+- It reads its input fields from the first enrichment's result source, the same way it would read them from any other source that was saved.
+- It only runs when the first enrichment's results changed. If the first one returns the same values again, the chain stops there.
+- Enrichments that write to the same result source don't trigger each other.
+
+An enrichment can't be saved if its results would lead back to itself, for example when the second enrichment fills a field that the first one uses as an input. That would make the enrichments run in an endless loop. Grein checks for loops when you create or save an enrichment, and shows which enrichments and fields make up the loop. Inactive enrichments don't run, so they are left out of the check; activating one again checks it.
 
 ### Built-in enrichments
 
 For some common cases Grein provides the enrichment itself, so you don't need a web service of your own:
 
-- **Country details** and **Currency details** look up a country or currency in Grein's own reference data and add what Grein knows about it. A country can be written as its two-letter code (`SE`), another standard code (`SWE` or `752`) or its English name (`Sweden`); a currency as its code (`SEK`) or a common symbol. The outputs are the code, the name, and further details such as a country's alpha-3 and numeric codes, region, EU membership and currency, or a currency's symbol and number of decimal places. The form lists the details available. A value Grein doesn't recognise writes nothing. Pointed at a plain text field, the **Code** output also turns country or currency names written in different ways into one standard code.
+- **Country details** and **Currency details** look up a country or currency in Grein's own reference data and add what Grein knows about it. A country can be written as its two-letter code (`SE`), another standard code (`SWE` or `752`) or its name in English or many other languages (`Sweden`, `Sverige`, `Schweden`); a currency as its code (`SEK`) or a common symbol. The outputs are the code, the name, and further details such as a country's alpha-3 and numeric codes, region, EU membership and currency, or a currency's symbol and number of decimal places. The form lists the details available. A value Grein doesn't recognise writes nothing. Pointed at a plain text field, the **Code** output also turns country or currency names written in different ways into one standard code.
 - **Phone number** checks a phone number and writes it out in standard forms. Its outputs are the number in E.164 format (`+46701234567`), the international format (`+46 70 123 45 67`), the national format (`070-123 45 67`), the country (a two-letter code) and the line type (`mobile`, `fixed_line`, `toll_free` and so on). Choose a **Default country** to read numbers written without a country code: with Sweden, `070-123 45 67` is read as `+46701234567`. Without one, such numbers write nothing. A value that isn't a valid phone number writes nothing.
-- **Postal address** splits an address written as one line of text into its parts: building or venue name, street, house number, unit, floor, PO box, postal code, suburb, city district, city, state or region, and country. The parts keep the spelling and capitalisation of the original. The **Normalised address** output is the whole address in a standard form for matching (lower case, abbreviations written out: "Main St." becomes "main street"); it isn't meant for display. Postal address enrichments are offered only where your Grein server has address parsing set up; otherwise the option is shown as not set up.
+- **Postal address** splits an address written as one line of text into its parts: building or venue name, street, house number, unit, floor, staircase, entrance, PO box, postal code, suburb, city district, city, island, county or district, state or region, part of the country, and country. The parts keep the spelling and capitalisation of the original. The **Full address, on one line** and **Full address, on several lines** outputs write the whole address out again, laid out as its country writes addresses (see below). The **Normalised address** output is the whole address in a standard form for matching (lower case, abbreviations written out: "Main St." becomes "main street"); it isn't meant for display. Postal address enrichments are offered only where your Grein server has address parsing set up; otherwise the option is shown as not set up. See [Postal addresses in standard form](#postal-addresses-in-standard-form) for its settings.
+
+#### Postal addresses in standard form
+
+With **Standardize the results** set to **Yes** (the default for new postal address enrichments), the same address written in different ways gets the same parts, which helps [duplicate detection](stewardship.md) find it:
+
+- **Country** is the two-letter code. When the address doesn't name its country, Grein uses a country prefix on the postal code (`SE-123 45`, `D-10115`). Otherwise it uses the **Default country**, if you chose one and the postal code could be from that country. If none of these applies, the country is left empty: Grein doesn't guess. The **How the country was found** output says which one was used: `address`, `postcode` or `default`.
+- **Postal code** is written in the country's format. For example, `12345` becomes `123 45` in Sweden, `1050` becomes `LV-1050` in Latvia, and `sw1a2aa` becomes `SW1A 2AA` in the United Kingdom. A country prefix that the country's format doesn't use is removed. **Postal code is valid** says whether the code has the country's form; it doesn't check that the code exists. A code that doesn't have the country's form is left as written.
+- **Names** typed all in lower case get capitals: `storgatan` becomes `Storgatan`, and `rue de la paix` becomes `Rue de la Paix`. Names written with any capital letter are left as written, and so are units and floors (`lgh 1102`, `apt 4b`). A state written as a short code is put in capitals (`ny` becomes `NY`).
+- **Street** gets its street type in one standard form for the country's language. The type is abbreviated where the language has a common abbreviation (`Main Street` becomes `Main St`, `Hauptstraße` becomes `Hauptstr.`, `Avenue des Pins` becomes `Av. des Pins`). It is written out where addresses normally are written out (`Kungsg.` becomes `Kungsgatan`). This covers English, German, French and Swedish street names so far; others are left as written.
+
+The default country only helps when it could be right. A postal code that fits the default country's format is read as one of its codes, even if the address is in a neighbouring country, so Grein can't tell a Finnish address without a country from a Swedish one. Keep the original address in its own field.
+
+**The full address** outputs put the parts back together in the order and layout the country uses: street before house number in Sweden or Germany (`Storgatan 1`, `123 45 Stockholm`), house number first in France, the United Kingdom and the United States (`350 Fifth Ave`, `New York, NY 10118`), with a comma in Spain and Italy (`Calle Mayor, 3`). Countries without a layout of their own get the street and house number, then the postal code and city. The last line is the country's name, except for the **Default country**, which is left off as on domestic mail. **On one line** separates the lines with commas (`Storgatan 1, 123 45 Stockholm`); **on several lines** puts each on its own line. Built from the standard-form parts, the full address is a clean, consistent version of a typed address: to keep it next to the original, map it to a field in the enrichment's own result source.
+
+With **No: As written**, the parts stay as they appear in the address. Choosing only a **Default country** then adds the country, and changes nothing else. Postal address enrichments created before the **Standardize the results** setting existed keep working as written until you change it.
+
+> [!NOTE]
+> Postal code formats come from [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and country names in other languages from the [Unicode CLDR](https://cldr.unicode.org).
 
 Address parsing works out which part of the text is which; it doesn't check that the address exists. Addresses in unusual forms, such as care-of lines, may be split wrongly, so keep the original address and treat the parts as a help rather than as checked data.
 
@@ -174,12 +203,13 @@ Click **Enrichments** in the sidebar (admins only), then **+ New enrichment**. T
 
 #### Kind
 
-Choose what the enrichment uses: one of the [built-in enrichments](#built-in-enrichments) (**Country details**, **Currency details**, **Phone number**, **Postal address**), or, last in the list, **Custom API**: a web service of your own, any URL that answers with JSON. For a built-in enrichment, the **Request** section is not needed and is hidden, and the phone number enrichment has a **Default country** setting.
+Choose what the enrichment uses: one of the [built-in enrichments](#built-in-enrichments) (**Country details**, **Currency details**, **Phone number**, **Postal address**), or, last in the list, **Custom API**: a web service of your own, any URL that answers with JSON. For a built-in enrichment, the **Request** section is not needed and is hidden. The phone number enrichment has a **Default country** setting, and the postal address enrichment has the **Standardize the results** and **Default country** settings described in [Postal addresses in standard form](#postal-addresses-in-standard-form).
 
 #### Trigger
 
 - **Entity type** — which entity type this enrichment applies to.
 - **Trigger field** — the field whose value is sent to the external service. The enrichment fires whenever a record is saved with a value in this field.
+- **More input fields** (optional) — further fields of the same entity type whose values are added after the trigger field's, in the order listed and separated by commas. For example, with **Address line 1** as the trigger field and **Address line 2** and **City** as more input fields, `Storgatan 1`, `lgh 1102` and `Stockholm` are sent as `Storgatan 1, lgh 1102, Stockholm`. Empty fields are left out. With more input fields, the enrichment fires when a record is saved with a value in any of them. Click **+ Add input field** for each one.
 
 #### Request
 
@@ -193,7 +223,7 @@ Only the first `{value}` in the URL template and in the body template is replace
 
 #### Test your API call
 
-Enter a sample trigger value and click **Send test** to see the raw JSON response from the external service (or the outputs of a built-in enrichment), without saving any data. This is useful for checking the URL template and headers, and for seeing the structure of the response before you set up the mappings. Tests time out after at most 15 seconds.
+Enter a sample value (with more input fields, the joined value as above) and click **Send test** to see the raw JSON response from the external service (or the outputs of a built-in enrichment), without saving any data. This is useful for checking the URL template and headers, and for seeing the structure of the response before you set up the mappings. Tests time out after at most 15 seconds.
 
 > **Screenshot:** The "Test your API call" panel of an enrichment, showing a sample value and the JSON response.
 > <!-- screenshot: images/validation-and-lookups-test-panel.png -->
@@ -214,27 +244,30 @@ For a built-in enrichment, pick one of its outputs instead of typing a JSON path
 
 Choose the [source](sources.md) that enrichment results are stored under: **Use an existing source** (any source except **Manual** and **Merged**), or **Create a new source** by entering a source display name and slug.
 
-At the bottom of the form, **Also run for the records that already exist** is checked by default: when you create the enrichment, it is also run for every existing record of the entity type that has a value in the trigger field.
+At the bottom of the form, **Also run for the records that already exist** is checked by default: when you create the enrichment, it is also run for every existing record of the entity type that has a value in one of its input fields.
 
 ### Managing enrichments
 
-The Enrichments page lists all enrichments with their entity type, trigger field, target source, number of mappings and whether they are active. Built-in enrichments are marked **Built-in**. From there you can:
+The Enrichments page lists all enrichments with their entity type, trigger field (and how many more input fields it has), target source, number of mappings, how many records are queued for it and whether they are active. Enrichments that call a web service of your own are marked **API**.
+
+The **Queued** column counts the records waiting to be enriched in the background: after an import, a run for existing records, [another enrichment's results](#chaining-enrichments), or a save when the enrichment failed for a temporary reason. (A record saved on its own is enriched at once.) If some of them failed for a temporary reason, such as the web service not answering, it also shows how many are **retrying**; each is tried again later, up to five times in all.
+
+From there you can:
 
 - **Edit** — change the configuration (except the machine name).
-- **Run** — run an active enrichment for the existing records it hasn't enriched yet. See below.
 - **Activate or deactivate** — toggle the **Active** checkbox on the edit page. Inactive enrichments do not fire.
 - **Delete** — permanently remove an enrichment.
 
-While an enrichment is active, its trigger field and target fields cannot be removed, and its result source cannot be deleted. Delete the enrichment (or deactivate it) first.
+While an enrichment is active, its trigger field, its other input fields and its target fields cannot be removed, and its result source cannot be deleted. Delete the enrichment (or deactivate it) first.
 
 > [!NOTE]
 > Deleting an enrichment does not delete its source or the data it produced. Previously enriched values remain on the records under the enrichment's source.
 
 ### Running an enrichment for existing records
 
-Enrichments run when records are saved or imported. To run one for records that were saved before the enrichment existed, or again after you changed its mappings, click **Run** on the Enrichments page, or use **Run for existing records** at the bottom of the enrichment's edit page.
+Enrichments run when records are saved or imported. To run one for records that were saved before the enrichment existed, or again after you changed its mappings, open the enrichment and use **Run for existing records** at the bottom of its edit page. The Enrichments page then shows how many records are queued for it.
 
-- The enrichment is run for every record of its entity type that has a value in the trigger field. The value is taken from the record's merged values where there are any, and otherwise from its highest-priority [source](sources.md) that has one. Values in the enrichment's own result source are never used.
+- The enrichment is run for every record of its entity type that has a value in one of its input fields. The values are taken from the record's merged values where there are any, and otherwise from its highest-priority [source](sources.md) that has one. Values in the enrichment's own result source are never used.
 - **Only records it hasn't enriched yet** (checked by default, and always used by the **Run** button on the list) skips records that already have a value from this enrichment in one of its mapped fields. Clear it to run the enrichment for every record again, for example after adding a mapping.
 - Records are enriched in the background, a batch at a time, so a run over many records can take a while. Failures are retried as described in [How enrichments work](#how-enrichments-work).
 - Running an enrichment that is already waiting to run for a record doesn't queue it twice. Inactive enrichments can't be run.
