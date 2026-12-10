@@ -39,7 +39,7 @@ Everything an editor can do, plus:
 - Create and manage [API keys](api-keys.md).
 - Configure [enrichments](validation-and-lookups.md#enrichments).
 - Trigger [merges](merging.md) from the data grid.
-- Change workspace settings: branding, the external AI model, billing, [audit exports](audit.md), purging history data, and [deleting the workspace](#deleting-a-workspace).
+- Change workspace settings: the external AI model, billing, [audit exports](audit.md), purging history data, and [deleting the workspace](#deleting-a-workspace).
 
 ## Inviting a user
 
