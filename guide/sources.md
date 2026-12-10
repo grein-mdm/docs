@@ -22,7 +22,7 @@ The slug identifies the source in the [REST API](api.md) and must start with a l
 
 Sources are ranked by priority, from the top of the list on the Sources page. When merging values using the **Source Priority** survivorship rule, Grein picks the value from the highest-priority source that has a value for that field.
 
-To change the priority order, drag sources by their handle into the desired position on the Sources page. Merged results always stays at the top.
+To change the priority order, drag sources by their handle into the desired position on the Sources page, or tab to a handle and press the up or down arrow key. Merged results always stays at the top.
 
 > [!NOTE]
 > Source priority only directly affects the "Source Priority" survivorship rule. Other rules like "Most Recent" or "Consensus" use different criteria to pick the winning value. See [Merging Data Sources](merging.md).

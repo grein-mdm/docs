@@ -13,7 +13,7 @@ Choose an **Entity type** and a **Destination**. The entity type dropdown only s
 
 ## Pasting data or loading a file
 
-Paste your data into the text area, drag and drop a file onto it, or click **browse** to pick a file. Text files (`.csv`, `.tsv`, `.txt`) and Apache Parquet files (`.parquet`) of up to 50 MB are supported.
+Paste your data into the text area, drag and drop a file onto it, or pick one under **Or choose a file**. Text files (`.csv`, `.tsv`, `.txt`) and Apache Parquet files (`.parquet`) of up to 50 MB are supported.
 
 The first row must be a header row with column names. Values may be enclosed in double quotes, so that they can contain the delimiter or line breaks. The importer automatically detects the delimiter, trying the following in order:
 

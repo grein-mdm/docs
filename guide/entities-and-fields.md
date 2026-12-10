@@ -26,7 +26,7 @@ Sensitivity labels and retention policies depend on your plan; if they are not i
 
 After creating an entity type, you land on its **schema page**. This shows all fields in a table, along with their API names, types, sensitivity labels, required and unique settings, and survivorship rules. From here, admins can add, edit, reorder, and remove fields, and edit the entity type itself. Click **View Records** to open the [data grid](viewing-and-editing.md).
 
-Admins can drag fields by the handle at the start of each row to reorder them. The field order determines the column order in the data grid and the API response.
+Admins can drag fields by the handle at the start of each row to reorder them, or tab to a handle and press the up or down arrow key. The field order determines the column order in the data grid and the API response.
 
 If any field has [source key overrides](#source-key-overrides), a **Key Constraints by Source** table below the fields summarises which fields are unique and required for each source.
 
@@ -113,6 +113,8 @@ Quantity fields store a numeric value with a unit of measurement (e.g. `100 km`,
 ### Lookup types
 
 Lookup fields validate values against a predefined list maintained by Grein, such as country codes and currency codes. Lookup fields also support **alias mapping** — so "United States", "US", and "USA" can all resolve to the same canonical value. Country fields also accept country names in many languages, such as "Tyskland" and "Allemagne" for Germany.
+
+**Legal form** fields hold a company's legal form as its ISO 20275 code (ELF code), such as `XJHM` for a Swedish *aktiebolag*. Grein keeps the list up to date from GLEIF: about 3,600 legal forms in 130 countries, including ones that are no longer in use. A form is named in its country's language; where it has names in several languages, the first one GLEIF lists is used. Many forms share a name (there are dozens of "Limited partnership"s), so a shared name gets its state, province or country added, as in "Limited partnership (US-DE)", and the code too if that isn't enough.
 
 ### Custom types
 

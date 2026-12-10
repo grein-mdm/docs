@@ -109,7 +109,7 @@ In the data grid, records that have been merged are marked with a green left bor
 
 ## Permanently deleting a record
 
-When a person asks for their personal data to be erased (the "right to be forgotten" under the GDPR), a normal delete isn't enough, because the record's earlier values stay in its history. Instead, open the record's history page and click **Permanently delete…**. Only workspace admins can do this; for other users the button is greyed out.
+When a person asks for their personal data to be erased (the "right to be forgotten" under the GDPR), a normal delete isn't enough, because the record's earlier values stay in its history. Instead, open the record's history page and click **Permanently delete…**. Only workspace admins can do this, so only they see the button.
 
 The dialog shows what will be removed. Type the record number to confirm. This removes, for good:
 
