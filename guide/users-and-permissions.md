@@ -88,7 +88,7 @@ After that, click **Sign in with a passkey** on the sign-in page and choose the 
 
 ### Managing your passkeys
 
-Click your name at the top right of the page to open **Your account**. It lists your passkeys, whether each one is synced across your devices or kept on one device only, and when it was last used. You can:
+Click your name at the top right of the page and choose **Your account**. It lists your passkeys, whether each one is synced across your devices or kept on one device only, and when it was last used. You can:
 
 - **Add a passkey**, for example on a second device, so that losing one device doesn't lock you out. For your security, this needs a recent sign-in: if you signed in more than 10 minutes ago, sign out and sign in again first. You can give the new passkey a name.
 - **Rename** a passkey.

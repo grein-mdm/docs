@@ -6,7 +6,7 @@ The data grid is the main interface for browsing, editing and managing records.
 
 Click an entity type's name under **Data** in the sidebar to open its data grid. Admins can also click an entity type's name on the **Schemas** page, or **View Records** on its schema page.
 
-The grid shows records as rows and fields as columns. The column order matches the field order defined on the [schema page](entities-and-fields.md). Unique fields are highlighted, and required fields are marked with an asterisk (\*). Records are sorted by their unique field values.
+The grid shows records as rows and fields as columns. The column order matches the field order defined on the [schema page](entities-and-fields.md). Values of unique fields are shown in bold, and required fields are marked with an asterisk (\*). Records are sorted by their unique field values.
 
 > **Screenshot:** The data grid with the search box, source dropdown, Merge, Export and Schema buttons, and rows with green and amber left borders.
 > <!-- screenshot: images/viewing-and-editing-grid.png -->
@@ -56,7 +56,7 @@ Click the filter icon in the search box to open the advanced filter panel. Click
 
 If you have editor or admin access and are viewing the Manual entry source, you can click any cell in the grid to edit it. You can also move between cells with the arrow keys and start editing by pressing Enter or F2, or simply by typing. Press Enter or Tab (or click elsewhere) to finish editing a cell, or Escape to cancel. To clear a cell, select it and press Delete (or Backspace). Changes are saved automatically a moment after you finish editing.
 
-If a value fails validation, the cell is outlined in red — hover over it to see the error message — and the row is not saved until the problem is fixed.
+If a value fails validation, the cell turns red — hover over it to see the error message — and the row is not saved until the problem is fixed.
 
 The grid has an editor for each field type: text and number inputs, dates typed as `YYYY-MM-DD`, checkboxes for booleans, dropdowns for enum fields, reference fields and custom list types, text inputs with suggestions for lookup types (such as countries and currencies), amount fields (currency + value) and quantity fields (value + unit).
 
