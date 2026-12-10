@@ -118,6 +118,17 @@ Lookup fields validate values against a predefined list maintained by Grein, suc
 
 Custom field types are predefined, platform-wide types that enforce a specific format, such as a phone number in international format or an industry classification code. They appear in the field type dropdown under the "Custom" group, and hovering over one shows its description.
 
+A custom type can tidy a value before checking it, for example by removing spaces or putting letters in capitals; the tidied value is what's stored. Some types also check the value's check digits, so a typo is caught even when the value has the right shape, and some show the stored value in groups that are easier to read.
+
+The built-in custom types are:
+
+| Type | Stored as | Notes |
+|---|---|---|
+| **Phone Number** | `+46701234567` | International (E.164) format: a `+`, the country code and the number, without spaces. |
+| **NACE code** | `62.01` | A section letter, a division, a group or a class. |
+| **NAICS code** | `541511` | A sector to a national industry, 2 to 6 digits. |
+| **IBAN** | `SE4550000000058398257466` | Written with or without spaces, dashes or dots, in any case, with or without a leading "IBAN". Stored without spaces, in capitals, and shown in groups of four (`SE45 5000 0000 0583 9825 7466`). The check digits and the length for the country are checked, so a mistyped or swapped digit is refused. The [REST API](api.md) and the [OData feed](odata.md) return the stored value, without spaces, as payment files and other systems expect. |
+
 ## Reference fields
 
 A `reference` field links each record to a record in another entity type — for example, an "Invoice" can reference the "Supplier" it was issued by.

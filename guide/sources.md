@@ -35,7 +35,7 @@ Different source systems often provide different subsets of fields. On each fiel
 
 On the [data grid](viewing-and-editing.md#switching-sources), the source dropdown in the header lets you switch between viewing values from different sources. The default view is "Manual entry". Select "Merged results" to see the golden records. Editing in the grid is only possible when viewing Manual entry.
 
-Each source may have different values for the same record. Comparing sources helps you understand where data discrepancies exist before merging. A record's history page also shows its values grouped by source.
+Each source may have different values for the same record. Comparing sources helps you understand where data discrepancies exist before merging. To see all of a record's sources side by side, with the values merging chose, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the grid. A record's history page shows how each source's values changed over time.
 
 ## Writing data to a source
 

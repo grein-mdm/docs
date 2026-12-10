@@ -67,6 +67,8 @@ For each record with unmerged changes:
 
 Records that have received new data since the last merge are shown with an amber left border, indicating they have unmerged changes.
 
+To see which source's value won for each field of a record, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the data grid.
+
 If merging changes a record's merged values, the record is checked again for [potential duplicates](stewardship.md#reviewing-potential-duplicates), since duplicate detection compares merged values.
 
 ## Merging and record matching

@@ -8,7 +8,7 @@ Two questions come up in every audit: *who changed this value, and when?* and *w
 
 Say the auditor asks why Nordlys Analytics' employee count changed.
 
-1. Open **Company** under **Data** and click the record's ID in the `#` column.
+1. Open **Company** under **Data**, click the record's ID in the `#` column to expand it, and click **Version history**.
 2. The history page shows the current golden values at the top, and below them every change, newest first, grouped by source: which fields changed, to what, when and by whom.
 
 Changes made through the API are shown as "API — *key label*", which is why it pays to give each integration its own [API key](../guide/api-keys.md) with a clear label.

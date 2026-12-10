@@ -19,6 +19,31 @@ The grid only lists records that have at least one value in the selected source.
 
 Editing is only available when viewing the **Manual entry** source.
 
+## Comparing a record's sources
+
+Click a record's ID (the `#` column, with an arrow **▸** next to it) to expand it. Rows appear under the record, lined up with the grid's columns:
+
+- One row for each [source](sources.md) that has values for the record, highest priority first. The source you are viewing in the grid is shown in bold.
+- A **Merged** row with the golden record's values.
+
+These rows show each source's current values and can't be edited. Click the ID again to collapse them.
+
+Expanding a record shows how its golden record came about:
+
+- **Green value:** the value that [merging](merging.md) chose for the merged result, following the field's [survivorship rule](merging.md#survivorship-rules).
+- **Red, struck-through value:** a value with [deferred validation errors](validation-and-lookups.md#deferred-errors). Merging ignores it until it is fixed.
+- **Merged values:** hover over one to see which source it came from. Values made by the **Average** rule are in italics, because no single source supplied them; hover over one to see how many sources it was averaged from.
+- **Fields merged by the Most Recent rule:** hover over a source's value to see when it was last updated.
+
+If the record has changes that haven't been merged yet, a **Merge pending** notice is shown: the merged row may not reflect the latest values until the record is merged. When you edit an expanded record, its rows are updated after the change is saved.
+
+To see how the record's values changed over time, click **Version history** below the rows. See [Record history](#record-history).
+
+Only fields you have [sensitivity clearance](sensitivity.md) to see are shown.
+
+> **Screenshot:** An expanded record in the data grid: a row per source, the Merged row, a winning value highlighted in green, and the Version history link.
+> <!-- screenshot: images/viewing-and-editing-expanded-record.png -->
+
 ## Searching
 
 Type a search term into the search box and press **Enter**. The grid filters to records that contain the term in any text value — in any field and from any source, not just the one you are viewing. Clear the search by clicking the **×** button next to the search box.
@@ -70,7 +95,7 @@ A deleted record's earlier values stay in its change history until they're [purg
 
 ## Record history
 
-Click a record's **ID number** (the `#` column) to view its history. The history page shows:
+[Expand a record](#comparing-a-records-sources) and click **Version history** to view its history. The history page shows:
 
 - The current **merged** values (the golden record).
 - The changes made by each source, newest first, showing which fields changed, when and by whom.

@@ -55,7 +55,7 @@ Because **Also run for the records that already exist** was checked, the compani
 
 From now on the enrichment runs whenever a company is saved in the web interface, written through the [REST API](../guide/api.md) or imported. Add a new company in the empty row at the bottom of the Manual entry source: org number `556100-0010`, name *Test Company AB*, country `FI`. When the row is saved, the enrichment runs, and the **REST Countries** source shows region *Europe* and subregion *Northern Europe*. Shortly afterwards, the values are merged into the golden record too.
 
-If you add mappings later, use **Run for existing records** on the enrichment's edit page to fill them in for the records already enriched. See [Running an enrichment for existing records](../guide/validation-and-lookups.md#running-an-enrichment-for-existing-records).
+If you add mappings later, use **Run for all existing records** on the enrichment's edit page to fill them in for the records already enriched (**Run for records not yet enriched** would skip them). See [Running an enrichment for existing records](../guide/validation-and-lookups.md#running-an-enrichment-for-existing-records).
 
 ## Next steps
 

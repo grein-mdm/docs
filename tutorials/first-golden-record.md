@@ -64,7 +64,7 @@ Open **Company** under **Data** in the sidebar and switch the source dropdown to
 | Suomi Pixel Oy | Only in the CRM, so it has no revenue. |
 | Ljusdal Trä AB | Only in the ERP, so it has no city or phone. |
 
-Each company is one record, combined from whatever each source knows about it. Click a record's ID to open its history: you can see which values each source contributed.
+Each company is one record, combined from whatever each source knows about it. Click a record's ID to expand it: a row for each source shows what it contributed, and the values that made it into the golden record are highlighted.
 
 > **Screenshot:** The Company data grid showing Merged results, with Nordlys Analytics AB having a CRM name and an ERP revenue.
 > <!-- screenshot: images/tutorial-first-golden-record-merged.png -->

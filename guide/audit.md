@@ -18,7 +18,7 @@ Every time a source's value for a field is set, changed or cleared, whether in t
 
 Merged values are not recorded separately: they are recalculated from the source values, which are in the history.
 
-The history is also visible per record in the web interface: click a record's ID in the data grid to open its history page. See [Viewing and Editing Data](viewing-and-editing.md#record-history).
+The history is also visible per record in the web interface: expand a record in the data grid and click **Version history** to open its history page. See [Viewing and Editing Data](viewing-and-editing.md#record-history).
 
 ## Privileged action log
 
