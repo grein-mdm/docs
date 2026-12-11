@@ -41,7 +41,7 @@ You can only choose fields that your [access level](sensitivity.md) lets you see
 
 Before you save, check what the model makes of your instructions under **Try it out**:
 
-- **Try on 5 records** picks up to five records at random that have text in the input fields, sends them to the model as the enrichment would, and shows a table with each record's text and the values for the fields to fill.
+- **Try on 5 records** picks up to five records at random that have text in the input fields, sends them to the model together, as the enrichment would, and shows a table with each record's text and the values for the fields to fill.
 - **Send test** sends the text you type in the **Text** box instead.
 
 Both use the form as it is, without saving it, and write nothing. They show the number of tokens used. If the results aren't what you expect, adjust the instructions or the fields and try again. Every try is a call to your AI provider and uses tokens.
@@ -59,11 +59,11 @@ An AI extraction runs like any [enrichment](validation-and-lookups.md#how-enrich
 
 The Enrichments page shows how many records are queued for each enrichment. When many records are queued, for example after a large import, they are worked through a batch at a time, so it can take a while before all have their values.
 
-If the AI provider is busy, can't be reached, or answers with something that isn't a usable result, Grein tries again later, up to five times in all, waiting longer each time. If it refuses the request (for example because the API key isn't valid, or the model has been retired), that record isn't tried again. If External AI is removed from the plan or the AI model is disconnected, records waiting in the queue are dropped.
+If the AI provider is busy, can't be reached, or answers with something that isn't a usable result, Grein tries again later, up to five times in all, waiting longer each time. The same goes for a record that the answer leaves out, while the other records' values are saved. If the provider refuses the request (for example because the API key isn't valid, or the model has been retired), the records in it aren't tried again. If External AI is removed from the plan or the AI model is disconnected, records waiting in the queue are dropped.
 
 ## Running it for existing records
 
-When you create an AI extraction, **Also run for the records that already exist** is ticked by default. Each record is one call to your AI model, so try it on a few records first, and untick the box if you would rather start with new and changed records only.
+When you create an AI extraction, **Also run for the records that already exist** is ticked by default. Every record uses tokens on your AI provider account, so try it on a few records first, and untick the box if you would rather start with new and changed records only.
 
 On the edit page of an AI extraction you've saved, the two buttons under **Run for existing records** show how many records each would run for:
 
@@ -91,7 +91,7 @@ To start using one, open it from the Enrichments page, check its settings, try i
 - **Data leaves the platform.** Every try and every run sends the input fields' values to the external AI provider configured by your admin. You can only choose fields at or below your own [access level](sensitivity.md), but anything you can see can be sent, so check your policies before extracting from fields that hold personal or confidential information.
 - **Results are AI-generated.** The model can misread, guess or leave out values. Try it out first, and check a sample of records in the result source after a run.
 - **Each extracted attribute is a single value.** For every field to fill, the AI model returns a single text, number or true/false value, or nothing. Simple field types such as `text`, `number`, `date` and `boolean` work best. For a country, currency or other reference-data field, the model may give a code or a name; names are turned into codes like any value written to such a field.
-- **Token usage costs money.** Every record the enrichment runs for uses tokens on your AI provider account, and any charges are billed by the provider. Rate limits set under **Settings > External AI Model** apply. Use **Run on changes in** to limit it to one source, and deactivate the enrichment while you import large amounts of data you don't want extracted.
+- **Token usage costs money.** Every record the enrichment runs for uses tokens on your AI provider account, and any charges are billed by the provider. To keep the cost down, records waiting for the same enrichment are sent to the model up to 10 at a time, with fewer when their text is long, so the instructions and field descriptions are sent once for all of them. Rate limits set under **Settings > External AI Model** apply. Use **Run on changes in** to limit it to one source, and deactivate the enrichment while you import large amounts of data you don't want extracted.
 - **The original language is kept.** The AI model is instructed not to translate the input, unless your instructions say otherwise, so extracted values stay in the language of the source text.
 
 ---

@@ -311,7 +311,7 @@ Both buttons work the same way otherwise:
 - Only records of its entity type that have a value in its main input are run. The values are taken from the record's highest-priority [source](sources.md) that has one, and the other inputs from the same source. Values in the enrichment's own result source are never used, and neither are the merged values, since they can include the enrichment's own earlier results. An enrichment set to run on changes in one source uses that source's values only, so records without values there are skipped.
 - Records are enriched in the background, a batch at a time, so a run over many records can take a while. Failures are retried as described in [How enrichments work](#how-enrichments-work).
 - Running an enrichment that is already waiting to run for a record doesn't queue it twice. Inactive enrichments can't be run.
-- With a web service of your own or AI extraction, a run calls the service or AI model once per record: check its rate limits and costs before running an enrichment over many records.
+- With a web service of your own, a run calls the service once per record; AI extraction sends records to the AI model up to 10 at a time. Check the rate limits and costs before running an enrichment over many records.
 - Grein's reference data is updated from time to time. Records already enriched by a **Country details**, **Currency details** or **Legal form details** enrichment keep the details they got; use **Run for all existing records** to bring them up to date. Records whose details haven't changed are left as they are.
 
 ---
