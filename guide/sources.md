@@ -44,9 +44,8 @@ Data lands in a source in several ways:
 - **Web UI** — records created or edited in the data grid or the record form are stored in the **Manual entry** source.
 - **Import** — when you [import data](importing-data.md), you choose a **Destination** source. Any source except Merged results can be chosen, including Manual entry.
 - **REST API** — every API write request must specify a `source`, either in the request body or as a query parameter. The source must exist and cannot be `merged` or `manual`. See [The REST API](api.md).
-- **Enrichments** — enrichment results are written to the source configured on the enrichment. See [Enrichments](validation-and-lookups.md#enrichments).
+- **Enrichments** — enrichment results, [AI extraction](ai-extraction.md)'s included, are written to the source configured on the enrichment. See [Enrichments](validation-and-lookups.md#enrichments).
 - **Soft references** — matched references are written to the target source configured on the soft reference field. See [Soft references](entities-and-fields.md#soft-references).
-- **[Attribute extraction](ai-extraction.md)** — AI-extracted values are written to the output source you choose when running the extraction.
 
 ## Removing a source
 

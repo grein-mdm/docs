@@ -1,104 +1,98 @@
-# AI Attribute Extraction
+# AI Extraction
 
-Attribute extraction uses an external AI model to pull structured values out of free text. For example, it can split an address string into separate street, postal code and city fields, or read a product description and fill in its colour and material. You describe what to extract in plain language, check the results on a small sample, and then run the extraction across all matching records. The extracted values are written to a source of your choice and merged into the golden record like any other source data.
+AI extraction is an [enrichment](validation-and-lookups.md#enrichments) that uses an external AI model to pull structured values out of free text. For example, it can read a company description and fill in the industry and the year the company was founded, or split a free-text note into a contact name and phone number. You describe what to extract in plain language and choose the fields to fill. From then on, whenever a record's text changes, the model reads it and fills the fields in the background. The values are written to the enrichment's result source and merged into the golden record like any other source's data.
+
+> [!NOTE]
+> AI extraction used to be a page of its own, **Attribute extraction** under **Tools**, where you ran an extraction by hand. It is now a kind of enrichment, so it runs by itself when records change, and is set up under **Enrichments**. Extractions you had saved were turned into AI extraction enrichments. They are inactive, so that nothing is sent to your AI provider until you have checked them and turned them on: see [Your old extractions](#your-old-extractions).
 
 ## Before you start
 
-Three things need to be in place before you can use attribute extraction:
+Four things need to be in place before you can set up an AI extraction:
 
-- **The feature must be included in your plan.** Attribute extraction is part of the external AI features, which also include [natural language query](ai-query.md). If they aren't included in your plan, **Attribute extraction** appears in the sidebar with a lock icon.
-- **An AI model must be connected.** A workspace admin has to connect an external AI model under **Settings > External AI Model**, with a provider, an API key and a model. See [Natural Language Query: Setup](ai-query.md#setup) for the supported providers and settings. Attribute extraction uses the same connection as natural language query. Until a model is connected, the extraction page only shows a link to Settings.
-- **You need the editor or admin role.** Viewers can't open the extraction page. See [Roles](users-and-permissions.md#roles).
+- **Enrichments must be included in your plan.** If they aren't, **Enrichments** appears in the sidebar with a lock icon.
+- **External AI must be included in your plan.** AI extraction is one of the external AI features, together with [natural language query](ai-query.md).
+- **An AI model must be connected.** A workspace admin connects an external AI model under **Settings > External AI Model**, with a provider, an API key and a model. See [Natural Language Query: Setup](ai-query.md#setup) for the supported providers and settings. AI extraction uses the same connection as natural language query. Without these, **AI extraction** is shown in the list of kinds but can't be chosen, with a note on what is missing.
+- **You need the admin role.** Enrichments are set up by admins. See [Roles](users-and-permissions.md#roles).
 
-It is also a good idea to [create a dedicated source](sources.md#creating-a-source) for extracted values, such as "AI extraction", before your first run. This keeps AI-generated values separate from data you have imported or entered by hand. See [Where extracted values go](#where-extracted-values-go).
+Create the fields you want filled before you set up the enrichment: AI extraction fills existing fields, and can't create them for you. Clear field names help the model, and so does a [description](data-dictionary.md) on each field: the model gets each field's name, type and description.
 
 > [!WARNING]
-> When you preview or run an extraction, the text values being processed are sent to the external AI provider your admin has configured. Before you proceed, make sure your data classification and privacy policies allow this data to be sent to that provider.
+> AI extraction sends the values of its input fields to the external AI provider your admin has configured: when you try it out, whenever an input field's value changes, and for every record when you run it for existing records. Before you set one up, make sure your data classification and privacy policies allow this data to be sent to that provider.
 
-## Setting up an extraction
+## Setting up an AI extraction
 
-Click **Attribute extraction** under **Tools** in the sidebar, then choose an **Entity type**. The rest of the form appears:
+Click **Enrichments** in the sidebar, then **+ New enrichment**, and choose **AI extraction** as the **Kind**. The rest of the form works as for any enrichment (see [Creating an enrichment](validation-and-lookups.md#creating-an-enrichment)):
 
 | Setting | Description |
 |---|---|
-| **Saved configuration** | Choose a configuration you have run before to fill in the form, or leave it at **New configuration…** to start from scratch. See [Saved configurations](#saved-configurations). |
-| **Input source** | The [source](sources.md) whose values you want to read. |
-| **Input field** | The field that contains the free text. Only `text`, `enum` and custom-type fields can be used as input. |
-| **Output source** | The source that the extracted values are written to. |
-| **Output fields** | One or more fields to fill with extracted values. The input field can't also be an output field. |
-| **Extraction instructions** | A plain-language description of what to extract, for example *"Extract street name, street number, postal code and city from the address"*. |
+| **Instructions** | A plain-language description of what to extract, for example *"Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded."* Required. |
+| **Entity type** | The entity type whose records it reads and fills. |
+| **Text** | The field with the free text. Click **+ Add field** to have the model read several fields, such as a name and a description: it then gets each with its field name. |
+| **Run on changes in** | Optional: run it only when the text changes in one [source](sources.md), for example only for descriptions that come from the CRM. |
+| **Source** | The source that the extracted values are written to. Use a source of its own, such as "AI extraction": see [Where extracted values go](#where-extracted-values-go). |
+| **Fields to fill** | Tick the fields the model should fill. |
 
-The AI model receives the display name, machine name and field type of each output field together with your instructions, so clear and descriptive field names help it put each value in the right place.
+You can only choose fields that your [access level](sensitivity.md) lets you see, as their values are sent to the AI provider.
 
-> **Screenshot:** The attribute extraction page with an entity type selected, an address field chosen as input and street, postal code and city ticked as output fields.
+> **Screenshot:** An AI extraction enrichment's form, with a description field as the text, the instructions, and Industry and Founded year ticked as the fields to fill.
 > <!-- screenshot: images/ai-extraction-setup.png -->
 
-## Previewing the results
+## Trying it out
 
-Click **Preview** to try your instructions on a small sample. Up to five values that haven't been processed yet are picked at random from the input field and sent to the AI model. The results are shown in a table, with the original input in the first column and one column per extracted attribute. The number of tokens used is shown above the table.
+Before you save, check what the model makes of your instructions under **Try it out**:
 
-Previewing doesn't save anything. If the results aren't what you expect, adjust your instructions or output fields and preview again. Every preview is a call to your AI provider and uses tokens.
+- **Try on 5 records** picks up to five records at random that have text in the input fields, sends them to the model as the enrichment would, and shows a table with each record's text and the values for the fields to fill.
+- **Send test** sends the text you type in the **Text** box instead.
 
-The **Run extraction** button stays disabled until a preview has succeeded. If you then change the input field or choose a different saved configuration, you have to preview again before you can run.
+Both use the form as it is, without saving it, and write nothing. They show the number of tokens used. If the results aren't what you expect, adjust the instructions or the fields and try again. Every try is a call to your AI provider and uses tokens.
 
-> **Screenshot:** The preview table showing five address strings next to the street, postal code and city values the AI model extracted from them.
+> **Screenshot:** The Try it out table showing five company descriptions next to the industry and founding year the AI model extracted from them.
 > <!-- screenshot: images/ai-extraction-preview.png -->
 
-## Running an extraction
+## When it runs
 
-Click **Run extraction** to process every eligible value. A value is eligible if it:
+An AI extraction runs like any [enrichment](validation-and-lookups.md#how-enrichments-work), with one difference: it never runs while a record is being saved, since an AI model can take several seconds to answer. Instead the record is queued, and the model reads it in the background shortly after.
 
-- belongs to the selected input field and input source,
-- is not empty,
-- belongs to a record that hasn't been deleted, and
-- hasn't been processed by an earlier extraction run.
+- **When a record is saved** in the web UI or through the [REST API](api.md), it is queued only if the save changed the text in one of the input fields. Saving a record with the same text again doesn't call the model.
+- **When data is imported**, it is queued for the records whose text the import added or changed.
+- **For records that already exist**, it runs only when you ask it to: see [Running it for existing records](#running-it-for-existing-records).
 
-Values are sent to the AI model in small batches. While the job runs, a progress panel shows the number of rows processed out of the total, the number of tokens used, and the number of rows that failed. Processing continues in the background, so you can leave the page. Note that the progress panel is only shown on the page where you started the run. It doesn't reappear if you open the extraction page again later.
+The Enrichments page shows how many records are queued for each enrichment. When many records are queued, for example after a large import, they are worked through a batch at a time, so it can take a while before all have their values.
 
-Click **Stop** to cancel the run. Values that have already been processed keep their results, and the remaining values are picked up the next time you run the same extraction. The same applies if a run is interrupted for any other reason.
+If the AI provider is busy, can't be reached, or answers with something that isn't a usable result, Grein tries again later, up to five times in all, waiting longer each time. If it refuses the request (for example because the API key isn't valid, or the model has been retired), that record isn't tried again. If External AI is removed from the plan or the AI model is disconnected, records waiting in the queue are dropped.
 
-When the run ends, its status changes to one of the following:
+## Running it for existing records
 
-| Status | Meaning |
-|---|---|
-| **Completed** | All eligible values have been processed. |
-| **Stopped** | You stopped the run before it finished. |
-| **Error** | The AI provider returned an error, for example because of an invalid API key or an exceeded quota. The run stops, and the unprocessed values are picked up by the next run. |
+When you create an AI extraction, **Also run for the records that already exist** is ticked by default. Each record is one call to your AI model, so try it on a few records first, and untick the box if you would rather start with new and changed records only.
 
-If the AI model returns no usable result for an individual value, that value is retried up to three times. If it still fails, it is counted under **Failed** and stays eligible, so a later run will try it again.
+On the edit page of an AI extraction you've saved, the two buttons under **Run for existing records** show how many records each would run for:
 
-> **Screenshot:** The extraction progress panel part-way through a run, with the progress bar, row count, token count and Stop button.
-> <!-- screenshot: images/ai-extraction-progress.png -->
+- **Run for records not yet enriched** skips records that already have a value from this enrichment in one of the fields it fills. Use it for records saved before the enrichment existed, or after you turned it on.
+- **Run for all existing records** runs it for every record again, for example after improving the instructions. Only values that come out differently are written.
+
+See [Running an enrichment for existing records](validation-and-lookups.md#running-an-enrichment-for-existing-records) for which records are included, and which source their text is read from.
 
 ## Where extracted values go
 
-Extracted values are written to the selected output fields in the **output source**, on the same record that the input value came from. Extracted values go through the output fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules) first. A value that fails validation is skipped and the existing value is kept. Otherwise, whenever the AI model returns a value for a field, it replaces that field's existing value in the output source. If the model can't determine a value (it returns nothing for that field), any existing value in the output source is left as it is.
+Extracted values are written to the fields to fill in the enrichment's result source, on the same record the text came from. They go through those fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules) first. A value that fails validation is skipped, and the field's existing value is kept. If the model can't determine a value for a field, it returns nothing for it, and the field's existing value in the result source is left as it is.
 
-Because extracted values are ordinary source data, they become part of the golden record through [merging](merging.md), following each field's [survivorship rule](merging.md#survivorship-rules). Use source priority to decide how much weight AI-generated values get. For example, place your extraction source below sources that hold verified data, so that extracted values only fill gaps. The changes appear in each record's [history](viewing-and-editing.md#record-history), attributed to the user who started the run.
+Because extracted values are ordinary source data, they become part of the golden record through [merging](merging.md), following each field's [survivorship rule](merging.md#survivorship-rules). Use source priority to decide how much weight AI-generated values get. For example, place your AI extraction source below sources that hold verified data, so that extracted values only fill gaps. The changes appear in each record's [history](viewing-and-editing.md#record-history).
 
-> [!WARNING]
-> The **Output source** list includes every source in the workspace, including **Manual**. If you choose a source that already holds real data, extracted values will overwrite it, and you won't be able to tell AI-generated values apart from the original data afterwards. Use a dedicated source for extraction output.
+An extraction's results can trigger other enrichments. For example, an AI extraction can pull an address out of a free-text note, and a [Postal address](validation-and-lookups.md#built-in-enrichments) enrichment can then split it into its parts. See [Chaining enrichments](validation-and-lookups.md#chaining-enrichments).
 
-## Re-processing values
+## Your old extractions
 
-Each value is processed only once. Later runs of the same extraction skip values that have already been processed, so running it again only handles new or unprocessed values.
+Each extraction you had saved on the former **Attribute extraction** page was turned into an inactive AI extraction enrichment named **AI extraction:** followed by its input field's name, with the same input field, output source, output fields and instructions. One whose input source was a specific source runs only on changes in that source. Saved extractions whose input field, or all of whose output fields, had been removed were left out.
 
-To process everything again, for example after improving your instructions, select the same entity type, input source and input field, and click **Reset processed rows**. The page tells you how many rows were reset, and those rows will be processed again on the next run.
-
-## Saved configurations
-
-When you run an extraction, its settings (input source, input field, output source, output fields and instructions) are saved automatically. Each combination of entity type, input source and input field holds one saved configuration, so running the same combination again with different settings replaces the saved one. A configuration is only saved if the run found at least one value to process.
-
-To reuse a configuration, pick it from the **Saved configuration** list, which shows the input field and the start of the instructions. Then preview and run as usual.
+To start using one, open it from the Enrichments page, check its settings, try it out, tick **Active** and save. Then use **Run for records not yet enriched** if you want it to fill in the records it hasn't processed yet.
 
 ## Limitations and things to keep in mind
 
-- **Data leaves the platform.** Every preview and run sends the input values to the external AI provider configured by your admin. You can only choose entity types and fields at or below your own [sensitivity level](sensitivity.md), but anything you can see can be sent, so check your policies before extracting from fields that hold personal or confidential information.
-- **Results are AI-generated.** The model can misread, guess or leave out values. Always preview first, and check a sample of records in the output source after a run.
-- **Each extracted attribute is a single value.** For every output field, the AI model returns a single text, number or true/false value, or nothing. Simple field types such as `text`, `number`, `date` and `boolean` work best.
-- **Token usage costs money.** Previews and runs use tokens on your AI provider account, and any charges are billed by the provider. The token counts on the page help you estimate the cost. Rate limits set under **Settings > External AI Model** apply.
-- **Runs aren't automatic.** New records or values aren't extracted automatically. Run the extraction again to process values added since the last run.
-- **The original language is kept.** The AI model is instructed not to translate the input, so extracted values stay in the language of the source text.
+- **Data leaves the platform.** Every try and every run sends the input fields' values to the external AI provider configured by your admin. You can only choose fields at or below your own [access level](sensitivity.md), but anything you can see can be sent, so check your policies before extracting from fields that hold personal or confidential information.
+- **Results are AI-generated.** The model can misread, guess or leave out values. Try it out first, and check a sample of records in the result source after a run.
+- **Each extracted attribute is a single value.** For every field to fill, the AI model returns a single text, number or true/false value, or nothing. Simple field types such as `text`, `number`, `date` and `boolean` work best. For a country, currency or other reference-data field, the model may give a code or a name; names are turned into codes like any value written to such a field.
+- **Token usage costs money.** Every record the enrichment runs for uses tokens on your AI provider account, and any charges are billed by the provider. Rate limits set under **Settings > External AI Model** apply. Use **Run on changes in** to limit it to one source, and deactivate the enrichment while you import large amounts of data you don't want extracted.
+- **The original language is kept.** The AI model is instructed not to translate the input, unless your instructions say otherwise, so extracted values stay in the language of the source text.
 
 ---
 

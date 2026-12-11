@@ -13,11 +13,13 @@ The grid shows records as rows and fields as columns. The column order matches t
 
 ## Switching sources
 
-The **source dropdown** in the header switches between the data from different [sources](sources.md). Select **Merged results** to see the golden records. Select **Manual entry** (the default) to see values entered through the web UI. Other sources show data contributed by imports and external systems.
+The **source dropdown** in the header switches between the data from different [sources](sources.md). The grid opens on **Merged results**: the golden records, as the API, the OData feed and exports serve them. Select **Manual entry** to see, and edit, the values entered through the web UI. Other sources show data contributed by imports and external systems.
+
+Merged results only list records that have been merged. If there are none yet, the page says why: the entity type isn't [merged automatically](merging.md#automatically) and needs a click on **Merge**, merging is still under way, or the records are [incomplete](stewardship.md#what-makes-a-record-incomplete). The lists of incomplete records and of records with validation errors open on a source instead, since those records have no merged values to show.
 
 The grid only lists records that have at least one value in the selected source.
 
-Editing is only available when viewing the **Manual entry** source.
+Editing is only available when viewing the **Manual entry** source. In Merged results, editors and admins see a link to switch to it. After you add, change or delete a record, the grid returns to Manual entry, where the change shows at once; the merged results show it after the record has been merged again.
 
 ## Comparing a record's sources
 
@@ -50,7 +52,7 @@ Type a search term into the search box and press **Enter**. The grid filters to 
 
 ## Advanced filters
 
-Click the filter icon in the search box to open the advanced filter panel. Click **+ Add filter** to add a condition: pick a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **is empty** or **is not empty**) and a value. Add as many conditions as you need — a record must match all of them — and click **Apply**. Filters apply to the values in the selected source. Click **Clear all** to remove them.
+Click the filter icon in the search box to open the advanced filter panel, which opens over the grid. Click **+ Add filter** to add a condition: pick a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **is empty** or **is not empty**) and a value. Add as many conditions as you need — a record must match all of them — and click **Apply** (or press Enter in a value). Filters apply to the values in the selected source. While filters are applied, the filter icon shows how many. Click **Clear all** to remove them. Press Esc or click outside the panel to close it without applying your changes.
 
 ## Inline editing
 

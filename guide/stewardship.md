@@ -21,7 +21,7 @@ The workspace's **Home** page (the first item in the sidebar) is where to start.
 
 1. **Plan limits**: the workspace's storage, or the records of an entity type, at 80% or more of what your plan allows. Once a limit is reached, new records can't be saved, from the web, imports or the API. Admins get an **Upgrade** button that opens the plan options in Settings (or **Free up space**, which opens the purge of old history, when there is no larger plan to move to); other members are asked to contact an admin. Storage use is updated every 10 minutes, so it can take that long for a purge to show.
 2. **Records with validation errors**: values that were saved even though they fail the field's rules. They are already part of the golden records, and of everything that reads them (the API, the OData feed, exports).
-3. **Incomplete records**: they are left out of the golden records until someone matches them to an existing record or fills in the missing key values. When an entity type has no unique key at all, none of its records can be merged; the list then says so, and for admins the button leads to the entity type, where the key is set.
+3. **Incomplete records**: they are left out of the golden records until someone matches them to an existing record or fills in the missing key values.
 4. **Possible duplicates**: probably the same thing twice in the golden records.
 5. **References to link**: text in [soft reference](entities-and-fields.md#soft-references) fields that may point at existing records. Nothing is wrong yet; the links just haven't been made.
 
@@ -72,6 +72,8 @@ The threshold is applied when records are processed in the background. Changing 
 A record is considered incomplete when it is missing a value for one or more of the entity type's **unique key fields**, counting the values from all of its sources. For example, if your "Company" entity type has "Company Name" as a unique field, and a CRM integration pushes a record with revenue data but no company name, that record is incomplete.
 
 Incomplete records exist in the system but are not merged into the golden record until they are resolved. There are two ways to resolve one: consolidate it into an existing complete record, or fill in the missing key values.
+
+An entity type without any unique key fields has no incomplete records: each of its records is merged on its own, as nothing identifies records from different sources as the same thing.
 
 ## Reviewing incomplete records
 

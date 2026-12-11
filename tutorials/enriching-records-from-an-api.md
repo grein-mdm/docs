@@ -16,7 +16,7 @@ On the **Company** schema page, add two **text** fields: **Region** (`region`) a
 1. Click **Enrichments** in the sidebar, then **+ New enrichment**.
 2. **Display name:** *Region from country*.
 3. **Kind:** Custom API.
-4. **Entity type:** Company. **Trigger field:** Country.
+4. Under **Input**, **Entity type:** Company. **Value:** Country.
 5. **Method:** GET. **URL template:**
 
    ```text
@@ -27,7 +27,7 @@ On the **Company** schema page, add two **text** fields: **Region** (`region`) a
 
 ## 3. Test the call
 
-Under **Test your API call**, enter `SE` and click **Send test**. The response looks something like this:
+Under **Test your API call**, enter `SE` as the **Value** and click **Send test**. The response looks something like this:
 
 ```json
 { "region": "Europe", "subregion": "Northern Europe" }
@@ -36,9 +36,11 @@ Under **Test your API call**, enter `SE` and click **Send test**. The response l
 > **Screenshot:** The Test your API call panel with SE as the sample value and the JSON response.
 > <!-- screenshot: images/tutorial-enriching-test.png -->
 
-## 4. Map the response
+## 4. Choose the target
 
-Click **+ Add mapping** twice:
+Under **Target**, choose **Create a new source** with the name *REST Countries* and slug `restcountries`.
+
+Then, under **Fields**, click **+ Add mapping** twice:
 
 | JSON path | Target field |
 |---|---|
@@ -47,9 +49,9 @@ Click **+ Add mapping** twice:
 
 If your test response was a list (it starts with `[`), use `0.region` and `0.subregion` instead.
 
-Under **Result source**, choose **Create a new source** with the name *REST Countries* and slug `restcountries`. Leave **Also run for the records that already exist** checked, and save the enrichment.
+Leave **Also run for the records that already exist** checked, and save the enrichment.
 
-## 5. Trigger it
+## 5. Run it
 
 Because **Also run for the records that already exist** was checked, the companies you imported earlier are enriched in the background, a batch at a time. After a minute or so, open **Company** under **Data** and switch to the **REST Countries** source: each company has its region and subregion.
 

@@ -27,7 +27,6 @@ Everything a viewer can do, plus:
 - Delete records.
 - [Import data](importing-data.md) by pasting it or uploading a file.
 - Review and fix records in [data stewardship](stewardship.md) (**Fix data errors** in the sidebar): consolidate incomplete records and duplicates, accept or reject reference candidates, and correct deferred validation errors.
-- Run [AI attribute extraction](ai-extraction.md), if it is enabled for the workspace.
 
 ### Admin
 
@@ -37,7 +36,7 @@ Everything an editor can do, plus:
 - Manage [sources](sources.md) and their priority order.
 - Invite, remove and manage other users.
 - Create and manage [API keys](api-keys.md).
-- Configure [enrichments](validation-and-lookups.md#enrichments).
+- Configure [enrichments](validation-and-lookups.md#enrichments), [AI extraction](ai-extraction.md) included.
 - Trigger [merges](merging.md) from the data grid.
 - Change workspace settings: the external AI model, billing, [audit exports](audit.md), purging history data, and [deleting the workspace](#deleting-a-workspace).
 
