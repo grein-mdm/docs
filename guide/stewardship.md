@@ -15,9 +15,24 @@ Match candidates (for incomplete records, potential duplicates and reference can
 
 For fields with vector embeddings enabled, the embeddings are generated first, since matching on those fields depends on them.
 
+## Home: Needs your attention
+
+The workspace's **Home** page (the first item in the sidebar) is where to start. Its **Needs your attention** list shows the open issues in every active entity type you have [sensitivity clearance](sensitivity.md) for, most urgent first:
+
+1. **Plan limits**: the workspace's storage, or the records of an entity type, at 80% or more of what your plan allows. Once a limit is reached, new records can't be saved, from the web, imports or the API. Admins get an **Upgrade** button that opens the plan options in Settings (or **Free up space**, which opens the purge of old history, when there is no larger plan to move to); other members are asked to contact an admin. Storage use is updated every 10 minutes, so it can take that long for a purge to show.
+2. **Records with validation errors**: values that were saved even though they fail the field's rules. They are already part of the golden records, and of everything that reads them (the API, the OData feed, exports).
+3. **Incomplete records**: they are left out of the golden records until someone matches them to an existing record or fills in the missing key values. When an entity type has no unique key at all, none of its records can be merged; the list then says so, and for admins the button leads to the entity type, where the key is set.
+4. **Possible duplicates**: probably the same thing twice in the golden records.
+5. **References to link**: text in [soft reference](entities-and-fields.md#soft-references) fields that may point at existing records. Nothing is wrong yet; the links just haven't been made.
+
+Within each kind, the entity type with the most issues (or the limit closest to being reached) comes first. Each row has a button that opens the issues where they're resolved (**Fix**, **Match**, **Edit** or **Review**; viewers get **View**). The list shows the eight most urgent issues; the [stewardship overview](#the-stewardship-overview) has all the data issues. While records are still being processed in the background, Home says so, as the numbers may still change.
+
+> **Screenshot:** The Home page with the Needs your attention list
+> <!-- screenshot: images/stewardship-home.png -->
+
 ## The stewardship overview
 
-Click **Fix data errors** in the sidebar. The link is shown to editors and admins. The overview lists every entity type you have [sensitivity clearance](sensitivity.md) for, with action buttons that show how many issues there are to resolve:
+Click **Fix data errors** in the sidebar. The link is shown to editors and admins. The overview lists every active entity type you have [sensitivity clearance](sensitivity.md) for (deactivated entity types are left out, as their records can't be changed), with action buttons that show how many issues there are to resolve:
 
 | Button | Opens |
 |---|---|

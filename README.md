@@ -22,7 +22,7 @@ The platform is organised around a few key ideas:
 
 ## Typical workflow
 
-A typical setup follows these steps. The **Getting started** checklist on your workspace's home page tracks your progress through the first few.
+A typical setup follows these steps. For admins, the **Getting started** panel on the workspace's **Home** page tracks progress through the first few, working out from the workspace itself which steps are done; it can be hidden at any time. Once data is in, Home lists the data quality issues that [need someone's attention](guide/stewardship.md#home-needs-your-attention), most urgent first.
 
 1. **Define your entity types.** Create entity types for each kind of master data you manage, then add fields with the appropriate data types, validation rules, and sensitivity labels. ([Guide](guide/entities-and-fields.md))
 2. **Set up sources.** Create a source for each system that contributes data. Arrange them by priority so the platform knows which system to trust most. ([Guide](guide/sources.md))

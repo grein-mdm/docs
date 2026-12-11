@@ -37,6 +37,8 @@ Click **Save AI settings**. To disconnect the model and delete the stored API ke
 
 Click **Query** in the sidebar. Every member of the workspace can use it, including viewers. Type a question in the search bar and click **Query** (or press Enter).
 
+Once a model is connected, the workspace's **Home** page also has an **Ask about your data** box: type a question and click **Ask**, and the query page opens and asks it.
+
 > **Screenshot:** The Query page with a question in the search bar and a results table below, with the generated SQL shown.
 > <!-- screenshot: images/ai-query-results.png -->
 
