@@ -167,6 +167,15 @@ An enrichment's results can trigger other enrichments. If one enrichment fills a
 
 An enrichment can't be saved if its results would lead back to itself, for example when the second enrichment fills a field that the first one uses as an input. That would make the enrichments run in an endless loop. Grein checks for loops when you create or save an enrichment, and shows which enrichments and fields make up the loop. Inactive enrichments don't run, so they are left out of the check; activating one again checks it.
 
+#### Paused records
+
+Some loops can't be seen when an enrichment is saved: for example when the web service an enrichment calls, or an integration that reads Grein's data, writes a change back into a source that triggers the enrichment again. With AI extraction, the model can also give a slightly different answer each time. So Grein also watches enrichments as they run, and pauses an enrichment for a record instead of running it when:
+
+- it has changed the record 10 times within the last 60 minutes, or
+- it was triggered by a chain of 10 or more enrichments, each running on the one before's results. No chain set up on purpose is that long, so it means the enrichments are triggering each other in a loop.
+
+A paused record isn't enriched again until an admin resumes it, even when it is saved or imported. The Enrichments page shows how many records are **paused** for each enrichment, and the enrichment's edit page says why. Find and fix the cause first, for example by changing the enrichment's input fields or **Run on changes in**, or the system outside Grein that writes back. Then click **Resume paused records**: they are enriched in the background, and the count starts over for all records of that enrichment. If the cause is still there, they are paused again.
+
 ### Built-in enrichments
 
 For some common cases Grein provides the enrichment itself, so you don't need a web service of your own:
@@ -175,6 +184,7 @@ For some common cases Grein provides the enrichment itself, so you don't need a 
 - **Legal form details** looks up a legal form by its ISO 20275 code (`XJHM`), its name (`Aktiebolag`) or an abbreviation (`AB`, `GmbH`, `Oy`), and adds its name, country, state or province (for forms that only exist in one, such as US states), the language of the name, the name in Latin script (for names written in other scripts), and whether the form is still in use. Many names and abbreviations are used in more than one country: `GmbH` is a German, an Austrian and a Liechtenstein legal form. Choose the field with the record's country for the optional **Country** input (a country code, another standard code or a country's name), and Grein looks only at that country's legal forms: `GmbH` with `DE` is the German one. A code always matches, whatever the country. If a value still fits more than one legal form, one that is no longer in use is left out; if that doesn't settle it (`Ltd` in the United Kingdom, `LLC` in the United States, whose forms differ by state), nothing is written. Without a country, a name or abbreviation only matches if one legal form in the world has it.
 - **Phone number** checks a phone number and writes it out in standard forms. Its outputs are the number in E.164 format (`+46701234567`), the international format (`+46 70 123 45 67`), the national format (`070-123 45 67`), the country (a two-letter code) and the line type (`mobile`, `fixed_line`, `toll_free` and so on). Numbers written without a country code are read as numbers of the record's country, if you choose a field for the optional **Country** input (a country code, another standard code, or a country's name). Otherwise, or when that field is empty, they are read as numbers of the **Default country, when no better match is available**: with Sweden, `070-123 45 67` is read as `+46701234567`. Without either, such numbers write nothing. A number written with a country code (`+1 415 555 2671`) is always read in that country. A value that isn't a valid phone number writes nothing.
 - **AI extraction** has your workspace's AI model read free text, such as a description, and fill in the fields you choose, following your instructions. It is offered when your plan includes External AI and an AI model is connected under **Settings > External AI Model**. See [AI Extraction](ai-extraction.md).
+- **If–then rules** set fields to fixed values when a record meets conditions you define, for example *if the org number starts with `556` and the country is `SE`, set the legal form to `AB`*. No outside service or AI is involved. See [If–then rules](#ifthen-rules).
 - **Postal address** splits an address into its parts. Its input is one field with the whole address, or one field per address line (**+ Add address line**), whose values are read in order as the address's lines. If the record keeps the postal code, city or country in fields of their own, choose them for the optional **Postal code**, **City** and **Country** inputs: the postal code and city are read with the address lines (unless the lines already include them), and the country is the address's country unless the address names one itself. The parts are: building or venue name, street, house number, unit, floor, staircase, entrance, PO box, postal code, suburb, city district, city, island, county or district, state or region, part of the country, and country. The parts keep the spelling and capitalisation of the original. Commas and line breaks separate the address's lines best; a slash or dash with spaces around it (`Rautatienkatu 73 / 33510 Tampere / Finland`, `Coolsingel 24 - 3029 NK Rotterdam`), a semicolon or a vertical bar is read as one too. A slash or dash without spaces stays part of the address, as in house numbers like `10/12` or `3/12 Smith Street`, in `c/o` and in `Saint-Denis`, and so does one with spaces between two numbers at the end of a line (`Hauptstraße 10 - 12` becomes `10-12`). A first line that starts with `c/o` is the **Care of (c/o)** output, and lines such as `Att: Purchasing`, `Attn`, `FAO`, `z. Hd.` or `t.a.v.` are the **Attention (Att:)** output; neither is read as part of the street. Postal codes are read however they are written: with or without their space (`1072 RG`, `WC1V 8BP`), after a country prefix (`SE 431 51`, `AT 1010`), or with a hyphen in place of the space (`170-56`). The **Full address, on one line** and **Full address, on several lines** outputs write the whole address out again, laid out as its country writes addresses (see below). The **Normalised address** output is the whole address in a standard form for matching (lower case, abbreviations written out: "Main St." becomes "main street"); it isn't meant for display. Postal address enrichments are offered only where your Grein server has address parsing set up; otherwise the option is shown as not set up. See [Postal addresses in standard form](#postal-addresses-in-standard-form) for its settings.
 
 #### Postal addresses in standard form
@@ -204,6 +214,24 @@ With **No: As written**, the parts stay as they appear in the address. A **Count
 > [!NOTE]
 > Postal code formats and the city list come from [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and country names in other languages from the [Unicode CLDR](https://cldr.unicode.org). Legal forms come from the [GLEIF](https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list) Entity Legal Forms code list.
 
+#### If–then rules
+
+An If–then rules enrichment holds a list of rules. Each rule has conditions (**If**) and the fields it sets, each to a fixed value (**Then set**):
+
+| If | Then set |
+|---|---|
+| **Org number** starts with `556` and **Country** = `SE` | **Legal form** to `AB` |
+| **Org number** starts with `969` and **Country** = `SE` | **Legal form** to `HB` |
+| **Country** = `SE` | **Legal form** to `Other`, **Notes** to `Swedish company` |
+
+- **Conditions** work like the grid's [advanced filters](viewing-and-editing.md#advanced-filters): pick a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty** or **is not empty**) and a value. A rule applies when all its conditions hold. For "either … or", add a rule for each. Text is compared without regard to capitals, and **contains** and **starts with** match the text exactly as typed (`%` and `_` have no special meaning). Numbers, dates (written `YYYY-MM-DD`) and true/false fields are compared as such. For a country, currency or other reference-data field, `=` and `≠` also accept a name or other code: `Sweden` is saved as `SE`.
+- **Order matters.** Rules are read from the top, and for each field the first rule that applies sets it. In the example, a Swedish org number starting with `556` gets `AB`, not `Other`, and its **Notes** still comes from the third rule, since the first two don't set it. Put the most specific rules first, and move a rule with its up and down buttons.
+- **A rule without conditions** applies to every record, so at the end of the list it works as an "otherwise": it sets the fields no rule above it has set.
+- **Values to set** are checked against the field's type and [validation rules](#validation-rules) when you save the enrichment, so a rule can't set a value the field would refuse. Rules can't set amount or quantity fields.
+- **Rules only set values.** If a record changes so that no rule applies any more, the value set earlier stays in the enrichment's result source until a rule sets another one.
+
+The fields its conditions use are the enrichment's input fields, and the fields its rules set are its target fields: there is nothing else to choose. It runs when a record is saved or imported with a change in any of the condition fields, and, like every enrichment, reads them from the [source](sources.md) that was saved. A rule whose conditions use fields that come from different sources (the org number from your CRM, the country from your ERP system) therefore won't match. Its results go to the enrichment's own result source, and the [merge](merging.md) decides between them and other sources' values by [source priority](sources.md#source-priority): to let real data win over a rule's value, give the rules' source a lower priority.
+
 Address parsing works out which part of the text is which; it doesn't check that the address exists. Addresses in unusual forms, or written without anything between their lines (`Ringvägen 152 Plan 6 355 68 Växjö`), may be split wrongly, so keep the original address and treat the parts as a help rather than as checked data.
 
 Built-in enrichments work like any other enrichment: they run when a record is saved or imported, write their outputs to their result source, and feed into the merge. Because the parts are ordinary fields, you can filter on them and they appear in exports, the [REST API](api.md) and the [OData feed](odata.md) like any other field.
@@ -219,11 +247,15 @@ Click **Enrichments** in the sidebar (admins only), then **+ New enrichment**. T
 
 #### Kind
 
-Choose what the enrichment uses: one of the [built-in enrichments](#built-in-enrichments) (**AI extraction**, **Country details**, **Currency details**, **Legal form details**, **Phone number**, **Postal address**), or, last in the list, **Custom API**: a web service of your own, any URL that answers with JSON. The kind decides the enrichment's [inputs](#input). For a built-in enrichment, the **Request** section is not needed and is hidden. The phone number enrichment has a **Default country, when no better match is available** setting, and the postal address enrichment has the **Standardize the results**, **Default country, when no better match is available**, **Language of city names** and **Language of city names in the default country** settings described in [Postal addresses in standard form](#postal-addresses-in-standard-form). AI extraction has the **Instructions** described in [Setting up an AI extraction](ai-extraction.md#setting-up-an-ai-extraction). A kind that isn't available says why, for example that it isn't set up on your Grein server.
+Choose what the enrichment uses: one of the [built-in enrichments](#built-in-enrichments) (**AI extraction**, **Country details**, **Currency details**, **If–then rules**, **Legal form details**, **Phone number**, **Postal address**), or, last in the list, **Custom API**: a web service of your own, any URL that answers with JSON. The kind decides the enrichment's [inputs](#input). For a built-in enrichment, the **Request** section is not needed and is hidden. Its settings, if it has any, are in the [Settings](#settings) section. A kind that isn't available says why, for example that it isn't set up on your Grein server.
+
+Once you choose a kind, the list folds away to show just your choice, so the rest of the form is easier to follow. When you edit an enrichment, it starts folded. Click the kind's name to open the list again and choose another kind.
 
 #### Input
 
 The fields of a record that the enrichment reads. It runs when a record is saved or imported with a change in any of them.
+
+When you edit an enrichment, this section starts folded to a one-line summary: the entity type, the input fields and the source whose changes it runs on. Click the summary to open it. It opens by itself when you choose a kind, and when something in it needs fixing.
 
 - **Entity type** — which entity type this enrichment applies to.
 - The kind's inputs, each with the field that holds it. The first one is required: the enrichment only runs for records with a value in it. The others are marked optional, and help read it.
@@ -235,12 +267,23 @@ The fields of a record that the enrichment reads. It runs when a record is saved
   | **Country details**, **Currency details** | **Country** or **Currency** |
   | **Legal form details** | **Legal form**; **Country** (optional) |
   | **AI extraction** | **Text** (one or more fields) |
+  | **If–then rules** | None to choose: the fields its rules' conditions use, set up in the **Rules** section |
   | **Custom API** | **Value** (one or more fields) |
 
   An input that takes more than one field has a button to add one, such as **+ Add address line**. Their values are joined in the order listed, separated by commas: with **Address line 1**, **Address line 2** and **City** as a custom API's **Value**, `Storgatan 1`, `lgh 1102` and `Stockholm` are sent as `Storgatan 1, lgh 1102, Stockholm`. Empty fields are left out. (AI extraction doesn't join them: the model gets each field's value with the field's name.) Each field can fill only one input. When you switch to another kind, the fields you chose carry over where they can: the main input's to the main input, and the **Country** to the **Country**.
 - **Run on changes in** (optional) — run the enrichment only when the input fields change in this [source](sources.md), for example only for addresses that come from the CRM. With **Any source** (the default), a change in any source but the enrichment's own result source triggers it. It can't be the enrichment's result source, and a source can't be deleted while an active enrichment runs on changes in it. The Enrichments page shows the source next to the input fields.
 
 All inputs are read from the same source: the one that was saved or imported, or, for [existing records](#running-an-enrichment-for-existing-records), the one the main input's value was taken from. For example, if a record's phone number comes from your CRM but its country only from your ERP system, the country isn't used for that phone number.
+
+#### Settings
+
+Shown for the kinds that have settings:
+
+- **Phone number**: **Default country, when no better match is available**.
+- **Postal address**: **Default country, when no better match is available**, **Standardize the results**, **Language of city names** and **Language of city names in the default country**, described in [Postal addresses in standard form](#postal-addresses-in-standard-form).
+- **AI extraction**: the **Instructions** described in [Setting up an AI extraction](ai-extraction.md#setting-up-an-ai-extraction).
+
+The settings start at values that suit most cases, so the section is folded to a one-line summary of them, such as *Standardize: Yes · City names: The local name of the city*. Click the summary to see and change them. It is open when a setting must be filled in, such as AI extraction's **Instructions**, or needs fixing.
 
 #### Request
 
@@ -257,7 +300,7 @@ Only the first `{value}` in the URL template and in the body template is replace
 Try the enrichment as it is set up in the form, without saving it and without writing any data:
 
 - **Send test** — enter sample values, one box for each input of the kind (for example a phone number and, optionally, a country), and click **Send test** to see the raw JSON response from the external service (or the outputs of a built-in enrichment). For an input that takes several fields, write the values in one box separated by commas, as they would be joined. This is useful for checking the URL template and headers, and for seeing the structure of the response before you set up the mappings.
-- **Try on 5 records** — runs the enrichment for up to five records picked at random from those a [run for existing records](#running-an-enrichment-for-existing-records) would cover, and shows a table with each record's input values and the value each mapped field would get. Choose the entity type, input fields and mappings first. Only fields your [access level](sensitivity.md) lets you see can be used.
+- **Try on 5 records** — runs the enrichment for up to five records picked at random from those a [run for existing records](#running-an-enrichment-for-existing-records) would cover, and shows a table with each record's input values and the value each mapped field would get. Choose the entity type, input fields and mappings first. Only fields your [access level](sensitivity.md) lets you see can be used. If–then rules can only be tried this way, since they read several fields: **Send test** isn't offered for them.
 
 Tests time out after at most 15 seconds. For [AI extraction](ai-extraction.md#trying-it-out), the number of tokens used is shown too.
 
@@ -270,7 +313,7 @@ Where the enrichment's results go.
 
 **Source** — the [source](sources.md) that enrichment results are stored under: **Use an existing source** (any source except **Manual** and **Merged**), or **Create a new source** by entering a source display name and slug.
 
-**Fields** — map values from the JSON response to entity fields. (For AI extraction, tick the **Fields to fill** instead: there is nothing to map.) Click **+ Add mapping** for each one; at least one mapping is required. Each mapping has:
+**Fields** — map values from the JSON response to entity fields. (For AI extraction, tick the **Fields to fill** instead: there is nothing to map. If–then rules fill the fields their rules set.) Click **+ Add mapping** for each one; at least one mapping is required. Each mapping has:
 
 - **JSON path** — a dot-notation path into the response, e.g. `timezone.name` or `location.country`. Use numeric segments for array elements, e.g. `results.0.name` or `0.country`. If the path points to an array, its values are joined with commas (`, `).
 - **Target field** — the entity field to write the value to.
@@ -286,7 +329,7 @@ At the bottom of the form, **Also run for the records that already exist** is ch
 
 The Enrichments page lists all enrichments with their entity type, input fields (the first, and how many more it has), target source, number of mappings, how many records are queued for it and whether they are active. Enrichments that call a web service of your own are marked **API**, and AI extractions **AI**.
 
-The **Queued** column counts the records waiting to be enriched in the background: after an import, a run for existing records, [another enrichment's results](#chaining-enrichments), or a save when the enrichment failed for a temporary reason. (A record saved on its own is enriched at once, except by AI extraction, which always runs in the background.) If some of them failed for a temporary reason, such as the web service not answering, it also shows how many are **retrying**; each is tried again later, up to five times in all.
+The **Queued** column counts the records waiting to be enriched in the background: after an import, a run for existing records, [another enrichment's results](#chaining-enrichments), or a save when the enrichment failed for a temporary reason. (A record saved on its own is enriched at once, except by AI extraction, which always runs in the background.) If some of them failed for a temporary reason, such as the web service not answering, it also shows how many are **retrying**; each is tried again later, up to five times in all. Records that are [**paused**](#paused-records) wait for an admin to resume them.
 
 From there you can:
 

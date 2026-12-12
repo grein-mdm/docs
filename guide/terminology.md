@@ -58,7 +58,7 @@ A transformation is a processing step applied to incoming field values before va
 
 ## Enrichment
 
-An enrichment adds data to a record automatically when its input fields (such as a phone number and the record's country) are saved, and writes it to its own source. It either uses one of Grein's built-in enrichments (for example a phone number's standard formats, an address's parts, or a country's details) or calls a web service of your own and maps the response back into the record's fields. For example, you could look up a company's timezone from its country code. Enrichments were formerly called API lookups. See [Enrichments](validation-and-lookups.md#enrichments).
+An enrichment adds data to a record automatically when its input fields (such as a phone number and the record's country) are saved, and writes it to its own source. It either uses one of Grein's built-in enrichments (for example a phone number's standard formats, an address's parts, a country's details, or if–then rules you define) or calls a web service of your own and maps the response back into the record's fields. For example, you could look up a company's timezone from its country code. Enrichments were formerly called API lookups. See [Enrichments](validation-and-lookups.md#enrichments).
 
 ## Background processing
 

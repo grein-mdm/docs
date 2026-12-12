@@ -52,7 +52,7 @@ Type a search term into the search box and press **Enter**. The grid filters to 
 
 ## Advanced filters
 
-Click the filter icon in the search box to open the advanced filter panel, which opens over the grid. Click **+ Add filter** to add a condition: pick a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **is empty** or **is not empty**) and a value. Add as many conditions as you need — a record must match all of them — and click **Apply** (or press Enter in a value). Filters apply to the values in the selected source. While filters are applied, the filter icon shows how many. Click **Clear all** to remove them. Press Esc or click outside the panel to close it without applying your changes.
+Click the filter icon in the search box to open the advanced filter panel, which opens over the grid. Click **+ Add filter** to add a condition: pick a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty** or **is not empty**) and a value. **Contains** and **starts with** match the text exactly as typed: `%` and `_` have no special meaning. Add as many conditions as you need — a record must match all of them — and click **Apply** (or press Enter in a value). Filters apply to the values in the selected source. While filters are applied, the filter icon shows how many. Click **Clear all** to remove them. Press Esc or click outside the panel to close it without applying your changes.
 
 ## Inline editing
 

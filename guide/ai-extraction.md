@@ -25,10 +25,10 @@ Click **Enrichments** in the sidebar, then **+ New enrichment**, and choose **AI
 
 | Setting | Description |
 |---|---|
-| **Instructions** | A plain-language description of what to extract, for example *"Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded."* Required. |
 | **Entity type** | The entity type whose records it reads and fills. |
 | **Text** | The field with the free text. Click **+ Add field** to have the model read several fields, such as a name and a description: it then gets each with its field name. |
 | **Run on changes in** | Optional: run it only when the text changes in one [source](sources.md), for example only for descriptions that come from the CRM. |
+| **Instructions** | A plain-language description of what to extract, for example *"Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded."* Required. |
 | **Source** | The source that the extracted values are written to. Use a source of its own, such as "AI extraction": see [Where extracted values go](#where-extracted-values-go). |
 | **Fields to fill** | Tick the fields the model should fill. |
 
