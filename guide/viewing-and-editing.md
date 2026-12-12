@@ -103,6 +103,52 @@ Deleting from the grid removes the record's Manual entry values. If no other sou
 
 A deleted record's earlier values stay in its change history until they're [purged](audit.md#retention). To remove a record and all of its history at once, for example when a person asks for their data to be erased, [delete it permanently](#permanently-deleting-a-record).
 
+To delete many records at once, use [Bulk actions](#bulk-actions).
+
+## Bulk actions
+
+To change or delete many records at once, click **Bulk actions** in the grid's header. A checkbox appears next to each record's ID, and a bar above the grid shows how many records are selected. Click **Bulk actions** again to hide the checkboxes; this also clears the selection. Editors and admins see the button, in any source, unless the entity type is [deactivated](#deactivated-entity-types).
+
+### Selecting records
+
+- Tick the records you want, or tick the checkbox in the `#` column's header to select every record loaded in the grid.
+- When every loaded record is ticked and more records match than are loaded, the bar offers **Select all *N* records**. This selects every record the grid lists, with the current source, search and filters, including those that haven't been loaded yet.
+- **Clear selection** unticks them all.
+
+Narrow the list down first with the source dropdown, the [search](#searching) and the [advanced filters](#advanced-filters). A bulk action can change at most 10,000 records at a time.
+
+> **Screenshot:** The data grid with Bulk actions on: a checkbox next to each ID, a few records ticked, and the bar above the grid with Edit fields…, Delete… and Clear selection.
+> <!-- screenshot: images/viewing-and-editing-bulk-actions.png -->
+
+### Editing fields in bulk
+
+1. Click **Edit fields…**.
+2. Choose a field under **Add a field to change**, and either enter the value to **Set to**, or choose **Clear the value**. Add as many fields as you need. **Don't change** takes a field out again.
+3. Click **Review the change**. The values are checked as they would be when you edit a cell; for example, a required field can't be cleared. The dialog shows how many records will be changed, and how.
+4. Click **Change *N* records**.
+
+Every selected record gets the same values. That's why the fields of the unique key can't be edited in bulk. If a value fails validation, nothing is saved.
+
+The values are saved to the **Manual entry** source, whichever source you are viewing. Records that already have those values in Manual entry are left unchanged. Whether a record's merged value changes depends on the field's [survivorship rule](merging.md#survivorship-rules). If a source with a higher priority than Manual entry has a value for the field, the merged value stays the same. The review says how many records that applies to, and which sources.
+
+[Enrichments](validation-and-lookups.md#enrichments) whose inputs changed run afterwards, as they do after an import.
+
+### Deleting in bulk
+
+1. Click **Delete…** and choose what to delete:
+   - **Their values in Manual entry.** This does for each record what [deleting a record](#deleting-a-record) does: values from other sources stay, and a record with no values left in any source is deleted.
+   - **Their values in another source** (admins only). This removes the values that one source contributed. The source's next import can bring them back.
+   - **The whole records, in every source** (admins only). If a source still has them, its next import adds them again, as new records.
+2. Click **Review**. The dialog shows how many records have values to delete, and how many records will be deleted.
+3. If records outside the selection refer to records that will be deleted, choose whether to **Clear their references** or **Delete those records too**.
+4. Click the delete button.
+
+### Confirming large changes
+
+For more than 100 records, you type the number of records to confirm. If the set of records changes between the review and the confirmation, for example because an import added records that match the filters, nothing is changed and you're asked to review again.
+
+Each bulk action is recorded in the [privileged action log](audit.md#privileged-action-log): who made the change, when, how many records it affected and which fields, but not the values. Each record's [history](#record-history) shows the change as usual.
+
 ## Record history
 
 [Expand a record](#comparing-a-records-sources) and click **Version history** to view its history. The history page shows:

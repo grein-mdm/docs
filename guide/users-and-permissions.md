@@ -25,6 +25,7 @@ Everything a viewer can do, plus:
 
 - Create and edit records in the data grid.
 - Delete records.
+- Change or delete many records at once with [Bulk actions](viewing-and-editing.md#bulk-actions): set or clear fields, and delete their Manual entry values.
 - [Import data](importing-data.md) by pasting it or uploading a file.
 - Review and fix records in [data stewardship](stewardship.md) (**Fix data errors** in the sidebar): consolidate incomplete records and duplicates, accept or reject reference candidates, and correct deferred validation errors.
 
@@ -38,6 +39,7 @@ Everything an editor can do, plus:
 - Create and manage [API keys](api-keys.md).
 - Configure [enrichments](validation-and-lookups.md#enrichments), [AI extraction](ai-extraction.md) included.
 - Trigger [merges](merging.md) from the data grid.
+- With [Bulk actions](viewing-and-editing.md#deleting-in-bulk), delete the values of any source, or whole records.
 - Change workspace settings: the external AI model, billing, [audit exports](audit.md), purging history data, and [deleting the workspace](#deleting-a-workspace).
 
 ## Inviting a user

@@ -30,7 +30,7 @@ Security-relevant operations made in the web interface are logged separately. En
 | **api_key** | API key created, rotated, enabled, disabled, deleted. |
 | **schema** | Entity type created, updated, deactivated, activated, deleted. Field created, updated, removed, reordered. Source created, deleted. |
 | **config** | AI settings updated or removed, default currency and units changed, sign-in methods changed, match threshold changed, subscription cancelled, workspace deleted. |
-| **data** | Data purged, records merged by hand, record permanently deleted, records that referenced a deleted record deleted or cleared. |
+| **data** | Data purged, records merged by hand, record permanently deleted, records that referenced a deleted record deleted or cleared, records changed or deleted with bulk actions. |
 | **privacy** | A former user's account anonymised, or the email address of someone who never accepted their invitation replaced (logged by the system, without a user). |
 
 Each log entry records:
