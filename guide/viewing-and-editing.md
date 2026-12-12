@@ -6,7 +6,7 @@ The data grid is the main interface for browsing, editing and managing records.
 
 Click an entity type's name under **Data** in the sidebar to open its data grid. Admins can also click an entity type's name on the **Schemas** page, or **View Records** on its schema page.
 
-The grid shows records as rows and fields as columns. The column order matches the field order defined on the [schema page](entities-and-fields.md). Values of unique fields are shown in bold, and required fields are marked with an asterisk (\*). Records are sorted by their unique field values.
+The grid shows records as rows and fields as columns. The column order matches the field order defined on the [schema page](entities-and-fields.md). Values of unique fields are shown in bold, and required fields are marked with an asterisk (\*). Records are sorted by their unique field values, unless you [sort by a column](#sorting).
 
 > **Screenshot:** The data grid with the search box, source dropdown, Merge, Export and Schema buttons, and rows with green and amber left borders.
 > <!-- screenshot: images/viewing-and-editing-grid.png -->
@@ -50,6 +50,14 @@ Only fields you have [sensitivity clearance](sensitivity.md) to see are shown.
 
 Type a search term into the search box and press **Enter**. The grid filters to records that contain the term in any text value — in any field and from any source, not just the one you are viewing. Clear the search by clicking the **×** button next to the search box.
 
+## Sorting
+
+Click a column header to sort the grid by that column, in ascending order. Click it again to sort in descending order. An arrow next to the column name shows the column and direction. The grid is sorted by one column at a time: clicking another column replaces the sort. Records that have the same value are listed in order of their ID (the `#` column), and records without a value in the column come last, in either direction. You can also sort by the `#` column itself.
+
+Sorting goes back to the top of the grid and loads the records again, in the new order. The sort applies to the values in the selected source, and is kept when you search or filter, switch sources, or reload the page. [Exports](#exporting-data) are in the same order. The sort isn't saved: the next time you open the grid, it is sorted by the unique field values again.
+
+Amount and quantity fields can't be sorted, since each of their values is two parts (a currency or unit, and a number). Neither can reference fields or custom list types, whose stored values aren't what the grid shows. Their column headers can't be clicked.
+
 ## Advanced filters
 
 Click the filter icon in the search box to open the advanced filter panel, which opens over the grid. Click **+ Add filter** to add a condition: pick a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty** or **is not empty**) and a value. **Contains** and **starts with** match the text exactly as typed: `%` and `_` have no special meaning. Add as many conditions as you need — a record must match all of them — and click **Apply** (or press Enter in a value). Filters apply to the values in the selected source. While filters are applied, the filter icon shows how many. Click **Clear all** to remove them. Press Esc or click outside the panel to close it without applying your changes.
@@ -76,7 +84,7 @@ Edits through the grid are saved to the Manual entry source. Fields you don't ha
 
 There are two ways to create a record:
 
-- **Inline:** when viewing the Manual entry source with edit access, an empty row marked with `*` is always present at the bottom of the grid. Fill in the fields, and the record is created as soon as the row is saved.
+- **Inline:** when viewing the Manual entry source with edit access, an empty row marked with `*` is always present at the top of the grid. Fill in the fields, and the record is created as soon as the row is saved. The new record stays where it is, and a new empty row appears above it once you leave the row.
 - **Form:** add `/new` to the end of the grid's address to open a full-page form. It shows all fields with labels, validation hints and error messages.
 
 If the unique field values you enter match exactly one existing record — for example, one that was created by an import — your values are added to that record under Manual entry instead of creating a new one.
@@ -134,15 +142,15 @@ The [privileged action log](audit.md#privileged-action-log) records that the rec
 
 ## Exporting data
 
-Click the **Export** button in the data grid header to download the data as a CSV file. The export uses the current source selection, search and advanced filters, but includes all matching records rather than just the current page (up to 100,000 records).
+Click the **Export** button in the data grid header to download the data as a CSV file. The export uses the current source selection, search and advanced filters, and is sorted as the grid is, but includes all matching records rather than just those loaded in the grid (up to 100,000 records).
 
 The CSV uses the field display names as column headers. Values are formatted for readability: dates as `YYYY-MM-DD`, booleans as `true`/`false`, amounts as `USD 1234.56`, and quantities as `100 km`. Reference fields contain the ID number of the referenced record.
 
 Only fields you have [sensitivity clearance](sensitivity.md) to see are included in the export. All roles, including viewers, can export.
 
-## Pagination
+## Loading more records
 
-The grid shows 50 records per page. Use the pagination controls below the grid to move between pages. The total number of records is shown above the grid.
+The grid first shows 100 records. When you scroll to the end of the grid, the next 100 are loaded and added below, until every matching record is shown. The total number of matching records is shown above the grid.
 
 ## Deactivated entity types
 
