@@ -8,6 +8,8 @@ Click **Import data** in the sidebar. You need editor or admin access.
 
 Choose an **Entity type** and a **Destination**. The entity type dropdown only shows active entity types that you have [sensitivity clearance](sensitivity.md) to access. The destination determines which [source](sources.md) the imported values are attributed to; you can choose any source except Merged results.
 
+Admins can also choose **+ New entity type…** to create the entity type from the data as part of the import. See [Importing into a new entity type](#importing-into-a-new-entity-type).
+
 > **Screenshot:** The import page with the Entity type and Destination dropdowns and the paste area.
 > <!-- screenshot: images/importing-data-start.png -->
 
@@ -47,6 +49,28 @@ Reference fields are not available for mapping, and only fields you have [sensit
 
 > **Screenshot:** The column mapping table with auto-matched fields, a skipped column and a unit dropdown for a quantity field, followed by the preview summary.
 > <!-- screenshot: images/importing-data-mapping-preview.png -->
+
+## Importing into a new entity type
+
+If you are an admin, you can design the entity type and load its data in one step, which is a quick way to get started or to try Grein out with your own data. Choose **+ New entity type…** in the **Entity type** dropdown and type a **Name of the new entity type**. If you loaded a file, its name is suggested.
+
+The column mapping table then lets you name a field for each column instead of choosing an existing one:
+
+- **Field name** — the field's display name, filled in from the column header. Clear it to skip the column. The field's API name is derived from it, as when [adding a field](entities-and-fields.md#adding-a-field); names that are reserved or already taken get a number appended (`id` becomes `id_2`).
+- **Unique** — tick it for the column that identifies a record, such as a customer number. Unique fields are also required. Without one, every later import adds new records instead of updating the existing ones (see [Upsert behaviour](#upsert-behaviour)).
+
+Each field's [type](entities-and-fields.md#field-types) is chosen from the column's values:
+
+| Values in the column | Field type |
+|---|---|
+| Only `true` and `false` (any case) | `boolean` |
+| Only numbers, such as `42`, `-3.5` or `1e3` | `number` |
+| Only dates written as `YYYY-MM-DD` | `date` |
+| Anything else | `text` |
+
+Empty cells are ignored when choosing. Numbers with a leading zero or a leading `+` (postcodes, phone numbers, zero-padded codes) are kept as `text`, so that nothing is lost. The chosen types are shown next to the column names in the preview's sample rows.
+
+Nothing is created until you click **Confirm import**. Then the entity type is created with the same defaults as on the New Entity Type form (auto-merge on, sensitivity "Internal", 50% minimum match), with the fields you named, and the rows are imported into it. Your plan's limit on the number of entity types applies. Afterwards you can change the entity type and its fields like any other, for example to make a column a [lookup type](entities-and-fields.md#lookup-types) or add validation rules, on its [schema page](entities-and-fields.md#the-schema-page).
 
 ## Previewing
 
