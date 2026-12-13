@@ -4,7 +4,7 @@ When data arrives from external sources, it may be missing the unique key fields
 
 The stewardship overview surfaces four kinds of problems:
 
-- **Records to compare** — pairs of records that may be the same thing: an incomplete record (one missing part of its unique key) and an existing record it may belong to, or two records that look like the same thing entered twice. You decide for each pair whether they are the same.
+- **Records to compare** — pairs of records that may be the same thing: an incomplete record (one missing part of its unique key) and an existing record it may belong to, or two records that look like the same thing entered twice (once you have [set up finding duplicates](#finding-duplicates)). You decide for each pair whether they are the same.
 - **Incomplete records** — records missing one or more unique key fields. These cannot be merged into the golden record because the platform does not know which record they belong to. If Grein finds a record one may belong to, the pair is among the records to compare; you can also [fill in the missing key](#correcting-values) yourself.
 - **References to link** — text in [soft reference](entities-and-fields.md#soft-references) fields that is close to, but not exactly, the name of a record in the target entity type, so the link has not been made yet. You decide on the Compare page too.
 - **Deferred validation errors** — records that were saved despite failing validation, because [Defer Errors](validation-and-lookups.md#deferred-errors) was enabled for the failing fields. These records contain values that need [correcting](#correcting-values), together with the incomplete records' missing keys.
@@ -14,6 +14,8 @@ The stewardship overview surfaces four kinds of problems:
 Match candidates (the records to compare, and the references to link) are computed in the background rather than when you load the page. Whenever a field value is created, updated or deleted — through the web UI, the API or an import — the affected record is picked up by a background process shortly afterwards, which looks for match candidates.
 
 For fields with vector embeddings enabled, the embeddings are generated first, since matching on those fields depends on them.
+
+Records that haven't changed aren't looked at again on their own. When you change how duplicates are found, Grein offers to [check all records again](#checking-all-records-again).
 
 ## Home: Needs your attention
 
@@ -31,25 +33,65 @@ Within each kind, the entity type with the most issues (or the limit closest to 
 
 ## The stewardship overview
 
-Click **Fix data errors** in the sidebar. The link is shown to editors and admins. The overview lists every active entity type you have [sensitivity clearance](sensitivity.md) for (deactivated entity types are left out, as their records can't be changed), with action buttons that show how many issues there are to resolve. Hover over a button, or move to it with the keyboard, for a short explanation of what it opens:
+Click **Fix data errors** in the sidebar. The link is shown to editors and admins. The overview lists every active entity type you have [sensitivity clearance](sensitivity.md) for (deactivated entity types are left out, as their records can't be changed). The **Finding duplicates** column says which fields Grein compares to find duplicate records, or **Not looked for yet**. Beside it, admins get a **Set up** or **Change** button that opens the [Find duplicates](#finding-duplicates) page. The last column has action buttons that show how many issues there are to resolve. Hover over a button, or move to it with the keyboard, for a short explanation of what it opens:
 
 | Button | Opens |
 |---|---|
 | **Compare (n)** | The [Compare](#comparing-records) page, with the pairs of records that may be the same thing and the [references to link](#linking-references). The count includes both. |
 | **Correct values (n)** | The data grid, showing the records with something to [correct](#correcting-values): values that break a field's rule, and incomplete records' missing key values. The count is of records. When records in several sources need correcting, the button opens a list of those sources, each with its count: pick the one to work on. |
 
-While records of an entity type are still being processed in the background, the row shows badges such as **12 embedding…** or **40 queued…**. These badges disappear once processing has finished.
+While records of an entity type are still being processed in the background, the row shows badges such as **12 embedding…** or **40 queued…**. These badges disappear once processing has finished. While all records are being checked for duplicates, the Finding duplicates column says how far it has come, for example **Checking 640 of 1,000 records…**.
 
 The page refreshes the counts every 10 seconds, so you do not need to reload it.
 
 > **Screenshot:** The stewardship overview, listing entity types with Compare and Correct values buttons, the list of sources open under one of them, and a "queued…" processing badge.
 > <!-- screenshot: images/stewardship-overview.png -->
 
-## Match threshold
+## Finding duplicates
 
-Each entity type has a **match threshold**, shown as **Min. Match** on the entity type's edit page (admins only). It sets the minimum similarity two records must have to be suggested as a match; the default is 50%. Lower values catch more potential matches but include more false positives.
+Grein looks for duplicate records (the same customer entered twice, or created in two systems under slightly different names) only once an admin has told it which fields show that two records are the same thing. Until then, the overview says **Not looked for yet**, and the Compare page only has [incomplete records](#what-makes-a-record-incomplete) and [references](#linking-references) to ask about.
 
-The threshold is applied when records are processed in the background. Changing it does not recompute existing suggestions straight away: records are evaluated against the new threshold the next time they change.
+To set it up, click **Set up** (or **Change**) beside the entity type's Finding duplicates column on the overview. The **Find duplicates** button on the entity type's [schema page](entities-and-fields.md#the-schema-page) opens the same page, and so does the **Choose how duplicates are found** step in Home's Getting started panel, once there are records. Only admins can change these settings.
+
+The import preview also points out [possible duplicates](importing-data.md#previewing) in a file before you import it: rows that share an identifier with another row or an existing record, under a different unique key.
+
+> **Screenshot:** The Find duplicates page, with a table of fields, each with a few example values and a choice of Not used, Same value or Similar value, the minimum match slider below it, and the Save and check all records button.
+> <!-- screenshot: images/stewardship-find-duplicates.png -->
+
+### Choosing the fields
+
+The page lists the entity type's fields with a few of their most common values, so you can see what each holds. For each field, choose how it's used to find duplicates:
+
+- **Same value**: two records with the same value are likely the same, such as the same VAT number, organisation number, email address or phone number. Case, spaces and punctuation don't count, and numbers written with or without a prefix ("+46", "SE") count as the same. A different value counts against the pair, but other fields can outweigh it: a company can have several phone numbers or email addresses. Tick **A different value rules out a match** for values each thing has only one of, such as an organisation number: two records whose values differ are then never suggested, however alike the rest is. If either record has no value, it has no effect.
+- **Similar value**: values spelled alike count, such as "Polartrans UK PLC" and "POLARTRAN UK PLC". Use it for names and addresses. For text fields, tick **Also compare by meaning** to also count values that mean the same but are written differently, such as "Volvo Cars" and "Volvo Personvagnar". This turns on [vector embeddings](entities-and-fields.md#matching) for the field, and is only offered when your workspace has an embedding service.
+- **Not used**: the field plays no part.
+
+The first time you open the page, Grein suggests settings from your data: fields whose values look like identifiers are set to Same value, names and addresses to Similar value. Check the suggestions before you save.
+
+How two records score: the score is the average over the fields set up that both records have a value for. Fields where the values differ count against the pair, and a field only one of the records has a value for counts neither way. A shared Same value counts double, since sharing an identifier says a lot, while a different one counts once, since it is often a typo or an old value. A pair is only suggested when the records agree closely on at least one field.
+
+> [!NOTE]
+> The [unique key](entities-and-fields.md#identity) decides which record an imported row or a value from another source updates. It doesn't hide duplicates: two records with different key values can still be suggested, since imports often give the same thing two ids. The page marks the unique key fields, and you can use them to find duplicates too.
+
+### How alike records must be
+
+The **Minimum match** slider sets how alike two records must be to be suggested, from 40% to 100% (the default is 50%). Lower values give more suggestions, and more pairs that turn out to be different; higher values give fewer. Once the records have been checked, the line below the slider says how many pairs each setting would suggest. For duplicates, changing it applies at once, without checking the records again.
+
+The minimum match also sets how alike an incomplete record and an existing record must be, and reference text and a record. Those suggestions follow a new minimum the next time the records change.
+
+### Checking all records again
+
+When you change which fields are compared, or how, the records need to be checked again with the new settings. **Save and check all records** saves and checks every record of the entity type in the background; the overview shows the progress, and pairs show up on the Compare page as they are found. **Save only** saves without checking: new and changed records are checked with the new settings as they come in, and the page and the overview say that the other records haven't been checked yet, with a **Check all records** button for later.
+
+Your earlier answers are kept: a pair you said was **Different** isn't suggested again by a new check, unless one of the records has changed since and the pair is more alike than before.
+
+Changing **Also compare by meaning** on a field's own [Matching](entities-and-fields.md#matching) settings also changes how duplicates are found, so the records are marked as not checked with the current settings.
+
+### When nothing shows up
+
+If the Compare page has no pairs, it says why: finding duplicates isn't set up yet, the records are still being checked, or they haven't been checked with the current settings. Each comes with a button to fix it. If they have been checked and nothing was found, try a lower minimum match, or more fields.
+
+Records are compared on their merged values. With [auto-merge](merging.md#triggering-a-merge) off, merged values only change when you run a merge, so new and changed records aren't checked until then; the overview and the Find duplicates page say so.
 
 ## What makes a record incomplete?
 
@@ -64,9 +106,9 @@ An entity type without any unique key fields has no incomplete records: each of 
 Click **Compare (n)** on the overview, or **Compare** on Home. The Compare page shows one pair of records at a time, the most likely match first, and asks: **are these the same?** Once the pairs are answered, it goes on to the [references to link](#linking-references). A pair is one of:
 
 - **An incomplete record and an existing record it may belong to.** The incomplete record is missing part of its unique key, so it isn't in the golden records yet.
-- **Two possible duplicates**: two complete records that look like the same thing entered twice, for example the same customer created in two systems under slightly different names. Records are suggested even when their unique key values differ, since imports often give the same thing two ids; two whose unique key values are identical always are.
+- **Two possible duplicates**: two complete records that look like the same thing entered twice, for example the same customer created in two systems under slightly different names. They are found on the fields [set up for finding duplicates](#finding-duplicates). Records are suggested even when their unique key values differ, since imports often give the same thing two ids; two whose unique key values are identical always are.
 
-Duplicates are found by comparing the records' merged values: text by spelling (or by meaning, for fields with vector embeddings enabled), numbers and dates by how close they are.
+Duplicates are found by comparing the records' merged values on the fields set up for it: text by spelling (or also by meaning, where that is ticked), numbers and dates by how close they are. Incomplete records are compared with existing records on those fields and the unique key fields; for an entity type that isn't set up yet, on every field.
 
 > **Screenshot:** The Compare page with a pair of records side by side, kept values ticked and the others struck through, a choice between two values in one row, and the Same, Different and Skip buttons.
 > <!-- screenshot: images/stewardship-compare.png -->

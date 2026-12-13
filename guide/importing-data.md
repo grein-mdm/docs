@@ -79,6 +79,7 @@ Click **Preview** to validate the data without writing anything. Each row is pro
 - **Rows** — how many data rows were parsed.
 - **Valid** — how many rows passed validation.
 - **Errors** — rows that failed validation, with row numbers and error messages (the first 20 are listed).
+- **Possible duplicates** — shown when rows share an identifier, such as a VAT number or a phone number, with another row in the file or with an existing record, but have a different unique key. Such rows become separate records, even though they may be the same thing: a second system's export with its own ids, for example. The note says how many rows share a value, per field, and what happens next: if [finding duplicates](stewardship.md#finding-duplicates) is set up for the entity type, they are suggested on the Compare page after the import; if not, the note says so, and admins get a link to set it up. Rows with the same unique key are one record, so they don't count. The fields checked are the ones set up as **Same value** for finding duplicates; until any are, the fields whose values look like identifiers.
 - **Sample rows** — up to 5 valid rows in a table, for visual confirmation.
 
 If you change the mappings, click **Preview** again.

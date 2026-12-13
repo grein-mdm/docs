@@ -15,16 +15,17 @@ Navigate to **Schemas** under **Configure** in the sidebar and click **+ New Ent
 - **Auto-merge** — when checked (the default), the golden record is recalculated automatically from the survivorship rules whenever source data changes. Clear it if you want to trigger merges yourself. See [Merging Data Sources](merging.md#triggering-a-merge).
 - **Sensitivity** — the baseline [sensitivity label](sensitivity.md) for this entity type. Defaults to "Internal".
 - **Retention period (days)** — optional. Data whose last edit is older than this many days is purged automatically. Leave blank to keep data indefinitely. Individual fields can set their own, shorter retention period. See [Retention policies](#retention-policies).
-- **Min. Match** — the minimum match score for records to be suggested as the same thing, or as a reference, in data stewardship. Defaults to 50%. Lower values catch more potential duplicates but may include false positives. See [Match threshold](stewardship.md#match-threshold).
 
 Sensitivity labels and retention policies depend on your plan; if they are not included, the settings are shown but disabled. Your plan may also limit how many entity types you can create.
+
+Which fields show that two records are duplicates, and how alike they must be (the minimum match, 50% for a new entity type), are set on the entity type's **Find duplicates** page. The edit form links to it. See [Finding duplicates](stewardship.md#finding-duplicates).
 
 > **Screenshot:** The New Entity Type form, filled in for a "Company" entity type with the auto-generated slug visible.
 > <!-- screenshot: images/entities-and-fields-new-entity-type.png -->
 
 ## The schema page
 
-After creating an entity type, you land on its **schema page**. This shows all fields in a table, along with their API names, types, sensitivity labels, required and unique settings, and survivorship rules. From here, admins can add, edit, reorder, and remove fields, and edit the entity type itself. Click **View Records** to open the [data grid](viewing-and-editing.md).
+After creating an entity type, you land on its **schema page**. This shows all fields in a table, along with their API names, types, sensitivity labels, required and unique settings, how they are used to find duplicates (**Same value** or **Similar value**), and survivorship rules. From here, admins can add, edit, reorder, and remove fields, edit the entity type itself, and set up [finding duplicates](stewardship.md#finding-duplicates) with **Find duplicates**. Click **View Records** to open the [data grid](viewing-and-editing.md).
 
 Admins can drag fields by the handle at the start of each row to reorder them, or tab to a handle and press the up or down arrow key. The field order determines the column order in the data grid and the API response.
 
@@ -50,7 +51,7 @@ Click **+ Add Field** on the schema page. The **Identity** settings are shown di
 - **API name** — the key used in the API and as the column name in the [OData feed](odata.md). Auto-generated from the display name, or set your own. Same rules as the entity type slug (lowercase letters, digits, underscores, starting with a letter, at most 100 characters); `id`, `created_at`, `updated_at`, `source` and `source_id` are reserved, and the name must be unique within the entity type. Cannot be changed after creation. Amount and quantity fields also get a currency or unit column in the OData feed (`price` → `price_currency`, `weight` → `weight_unit`), so those names can't be used for other fields in the same entity type.
 - **Field Type** — determines what kind of data the field holds. See [Field types](#field-types) below. Cannot be changed after creation.
 - **Required** — when checked, a value must be provided for this field when creating or updating a record. This is the default for all sources; it can be overridden per source (see below).
-- **Unique** — marks the field as part of the entity type's unique key. Records with the same key value are treated as the same record: [imports](importing-data.md) and [API upserts](api.md) update the existing record instead of creating a new one, and values from different sources are matched and merged together. If you mark several fields as unique, together they form a composite key. Marking a field as unique automatically makes it required. Amount and quantity fields cannot be unique.
+- **Unique** — marks the field as part of the entity type's unique key. Records with the same key value are treated as the same record: [imports](importing-data.md) and [API upserts](api.md) update the existing record instead of creating a new one, and values from different sources are matched and merged together. If you mark several fields as unique, together they form a composite key. Marking a field as unique automatically makes it required. Amount and quantity fields cannot be unique. The unique key doesn't decide which records are duplicates: two records with different key values can still be the same thing, and Grein finds those on the fields you choose under [Finding duplicates](stewardship.md#finding-duplicates).
 
 ### Source Key Overrides
 
@@ -79,7 +80,7 @@ This section is not shown for lookup and custom field types, whose validation is
 
 This section is only shown for **text** fields.
 
-- **Enable vector embeddings for matching** — values are converted into vector embeddings in the background and used for duplicate detection, similarity search and [soft reference](#soft-references) matching. Enable this for free-text fields like names and addresses; leave it off for codes, keys, and other structured identifiers. If you enable it on an existing field, embeddings for the field's existing values are generated in the background. Fields with vector embeddings enabled are shown with a sparkle icon on the schema page.
+- **Enable vector embeddings for matching** — values are converted into vector embeddings in the background and used for similarity search, [soft reference](#soft-references) matching, and for finding duplicates by meaning when the field is compared as a **Similar value** (the **Also compare by meaning** option on the [Find duplicates](stewardship.md#finding-duplicates) page sets this too). Enable this for free-text fields like names and addresses; leave it off for codes, keys, and other structured identifiers. If you enable it on an existing field, embeddings for the field's existing values are generated in the background. Fields with vector embeddings enabled are shown with a sparkle icon on the schema page.
 - **Soft reference** — links this text field to a text field on another entity type for cross-entity fuzzy matching. When you choose a target, you also choose the **Target source for matched references**. See [Soft references](#soft-references) below.
 
 ### Data Governance
@@ -149,7 +150,7 @@ To set up a soft reference:
 
 On the text field's edit page, open **Matching** and set the **Soft reference** dropdown to the target field on the other entity type. Also select a **Target source for matched references** — the source under which matched reference values will be written.
 
-Once configured, match candidates are computed automatically in the background, comparing your values against the golden records of the target entity type. Exact text matches are written immediately as reference values. Near matches above the entity type's **Min. Match** threshold are stored as suggestions, which the [Compare](stewardship.md#linking-references) page asks someone to confirm. Records whose reference is already set are not matched again.
+Once configured, match candidates are computed automatically in the background, comparing your values against the golden records of the target entity type. Exact text matches are written immediately as reference values. Near matches at least as alike as the entity type's [minimum match](stewardship.md#how-alike-records-must-be) are stored as suggestions, which the [Compare](stewardship.md#linking-references) page asks someone to confirm. Records whose reference is already set are not matched again.
 
 Enabling vector embeddings on **both** the source and target text fields improves matching quality, because embeddings capture what a value means rather than just how it is spelled. Without embeddings on both fields, a plain text similarity comparison is used, which handles small spelling differences (e.g. "Jonh Smith" matching "John Smith").
 
