@@ -28,7 +28,7 @@ Each row is one change to one value: timestamp (UTC), user ID, entity type, reco
 
 ## 3. Who has access, and who granted it?
 
-1. For the current state, open **Settings > Users > Configure**: every user with their role and access level. API keys and their sensitivity levels are under **Settings > API Access**.
+1. For the current state, open **Settings > Users > Manage**: every user with their role and access level. API keys and their sensitivity levels are under **Settings > API Access**.
 2. For how it got that way, download the **Privileged action log** from the same Audit Exports dialog. It lists every invitation, role change, access-level change, user removal, API key change, schema change and data purge, with who did it, when, and from which IP address.
 
 The privileged action log can't be edited or deleted, by anyone, and it's kept indefinitely.

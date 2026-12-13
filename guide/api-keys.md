@@ -2,11 +2,11 @@
 
 API keys authenticate requests to the [REST API](api.md) and the read-only [OData feed](odata.md). Each key has its own [sensitivity level](sensitivity.md), which controls what data it can access.
 
-API keys are managed by admins under **Settings**. API access is not included in every plan: if your plan doesn't include it, the **API Access** section says so and its **Configure** button is disabled, and existing keys are rejected with `403 Forbidden`.
+API keys are managed by admins under **Settings**. API access is not included in every plan: if your plan doesn't include it, the **API Access** section says so and its button is disabled, and existing keys are rejected with `403 Forbidden`.
 
 ## Creating an API key
 
-1. Go to **Settings** in the sidebar and click **Configure** in the **API Access** section.
+1. Go to **Settings** in the sidebar and click **Add** in the **API Access** section (**Manage** once the workspace has keys).
 2. Under **New API Key**, enter a **Label** (e.g. "Data Pipeline" or "CRM Sync") and choose a **Sensitivity level** (Internal by default).
 3. Click **Create API Key**.
 

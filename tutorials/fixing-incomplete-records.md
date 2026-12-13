@@ -9,7 +9,7 @@ Source systems don't always send the unique key. In this tutorial a CRM sends an
 By default, a row without a value for a unique field is rejected. Allow it for the CRM, flagged for review:
 
 1. Open the **Company** schema page and click **Edit** next to **Org number**.
-2. Click **Configure** in the **Source Key Overrides** section.
+2. Click **Add** in the **Source Key Overrides** section.
 3. Pick **CRM** in the **— add source override —** dropdown.
 4. Leave **Required** and **Unique** as they are and check **Defer Errors**. Save the field.
 
@@ -26,27 +26,26 @@ The row couldn't be matched to an existing company, so it became a new, **incomp
 
 ## 3. Find it in data stewardship
 
-Click **Fix data errors** in the sidebar. After a few seconds, the Company row shows **Incomplete: Match (1)**. Grein has compared the record with the existing companies in the background and found candidates.
+Click **Fix data errors** in the sidebar. After a few seconds, the Company row shows **Compare (1)**. Grein has compared the record with the existing companies in the background and found one it may belong to.
 
-> **Screenshot:** The stewardship overview with Incomplete: Match (1) and Deferred errors (1) on the Company row.
+> **Screenshot:** The stewardship overview with Compare (1) and Correct values (1) on the Company row.
 > <!-- screenshot: images/tutorial-fixing-incomplete-records-overview.png -->
 
-## 4. Consolidate it into the right company
+## 4. Add it to the right company
 
-1. Click **Incomplete: Match (1)**, then **Review** on the Fjällvind Energi row.
-2. The tray shows the incoming values and, below them, candidate records ranked by match score. **Fjällvind Energi AB** (556100-0002) should be at the top.
-3. Click **Select →** next to it. The conflicts list shows the fields where the CRM already has a different value: city (Umeå or Luleå), phone and company name.
-4. Keep the incoming city and phone, which are the new ones, and choose the existing company name, which is the full legal name.
-5. Click **Consolidate**.
+1. Click **Compare (1)**. The page asks **Are these the same?** about the incomplete Fjällvind Energi record and **Fjällvind Energi AB** (556100-0002). The table shows the two records side by side: the incomplete one is missing its org number, and its city and phone differ.
+2. Below the table, the page asks about the fields where the CRM has two values: city (Umeå or Luleå), phone and company name. The newer values, from your import, are selected.
+3. Keep the new city and phone, and choose the existing company name, which is the full legal name. The **After combining** column shows the result.
+4. Click **Same: combine them**.
 
 The values are moved to company 556100-0002 under the CRM source, and the incomplete record is deleted. Open Company in **Merged results**: Fjällvind Energi AB is now in Luleå.
 
 > [!TIP]
-> If you already know the missing key, there's a quicker way: click **Incomplete: Edit** on the stewardship overview and type the org number into the highlighted cell. The record then becomes complete and is matched like any other.
+> If you already know the missing key, there's a quicker way: click **Correct values** on the stewardship overview (or **Fill in the missing key instead** on the Compare page) and type the org number into the highlighted cell. The record then becomes complete and is matched like any other.
 
 ## Next steps
 
-- [Data Stewardship](../guide/stewardship.md) covers potential duplicates and reference candidates, which you review the same way.
+- [Data Stewardship](../guide/stewardship.md) covers possible duplicates, which you compare the same way, and references to link, which the Compare page asks about too.
 - [Deferred validation errors](../guide/validation-and-lookups.md#deferred-errors) explains which errors can be deferred.
 
 ---

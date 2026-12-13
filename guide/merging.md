@@ -69,7 +69,7 @@ Records that have received new data since the last merge are shown with an amber
 
 To see which source's value won for each field of a record, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the data grid.
 
-If merging changes a record's merged values, the record is checked again for [potential duplicates](stewardship.md#reviewing-potential-duplicates), since duplicate detection compares merged values.
+If merging changes a record's merged values, the record is checked again for [possible duplicates](stewardship.md#comparing-records), since duplicate detection compares merged values.
 
 ## Merging and record matching
 

@@ -7,7 +7,7 @@ The natural language query feature lets you ask questions about your data in pla
 
 ## Setup
 
-Before anyone can use queries, a workspace admin must connect an external AI model under **Settings > External AI Model**, by clicking **Configure**. The following providers are supported:
+Before anyone can use queries, a workspace admin must connect an external AI model under **Settings > External AI Model**, by clicking **Add** (**Change** once a model is connected). The following providers are supported:
 
 - OpenAI
 - Anthropic

@@ -4,7 +4,7 @@ Grein provides three layers of data quality control: **transformations** normali
 
 ## Transformations
 
-Transformations are processing steps applied to incoming field values *before* validation. They are configured per field on the [field edit page](entities-and-fields.md): click **Configure** in the **Data Processing** section and build the chain under **Transformations**. Add a step with the **+ add…** dropdown, drag steps to reorder them, and remove a step with its remove button.
+Transformations are processing steps applied to incoming field values *before* validation. They are configured per field on the [field edit page](entities-and-fields.md): click **Add** in the **Data Processing** section (**Change** if it already has settings) and build the chain under **Transformations**. Add a step with the **+ add…** dropdown, drag steps to reorder them, and remove a step with its remove button.
 
 Transformations run in order as a chain — the output of one step becomes the input to the next. The following transformations are available:
 
@@ -39,7 +39,7 @@ Transformations are applied whenever values come in: when records are created or
 
 ## Validation rules
 
-Validation rules are constraints that incoming values must satisfy. If a value fails validation, the record is rejected with a descriptive error message (unless the error is [deferred](#deferred-validation-errors)). Rules are configured per field on the [field edit page](entities-and-fields.md): click **Configure** in the **Format** section and fill in the inputs under **Validation Rules**. Leave an input empty to not apply that rule.
+Validation rules are constraints that incoming values must satisfy. If a value fails validation, the record is rejected with a descriptive error message (unless the error is [deferred](#deferred-validation-errors)). Rules are configured per field on the [field edit page](entities-and-fields.md): click **Add** in the **Format** section (**Change** if it already has settings) and fill in the inputs under **Validation Rules**. Leave an input empty to not apply that rule.
 
 The available rules depend on the [field type](entities-and-fields.md#field-types):
 
@@ -109,7 +109,7 @@ By default, a record that fails validation is rejected outright — the API retu
 
 ### Configuring deferred errors
 
-Deferred errors are configured per field, per source. On the [field edit page](entities-and-fields.md), click **Configure** in the **Source Key Overrides** section, pick a source in the **— add source override —** dropdown, and check **Defer Errors** for that source.
+Deferred errors are configured per field, per source. On the [field edit page](entities-and-fields.md), click **Add** in the **Source Key Overrides** section (**Change** if it already has overrides), pick a source in the **— add source override —** dropdown, and check **Defer Errors** for that source.
 
 Deferred errors can only be enabled for individual named sources — not as the field's default, and not for the built-in **Manual** and **Merged** [sources](sources.md). Source Key Overrides are not available for amount and quantity fields.
 
@@ -121,11 +121,11 @@ Deferred errors can only be enabled for individual named sources — not as the 
 
 ### Reviewing and fixing deferred errors
 
-Records with deferred validation errors appear on the [data stewardship](stewardship.md) page (**Fix data errors** in the sidebar). The stewardship overview shows the number of records with validation errors for each entity type. Click **Deferred errors** to open the data grid filtered to the affected records, with the cells that need correcting highlighted and editable. See [Fixing deferred validation errors](stewardship.md#fixing-deferred-validation-errors) for details.
+Records with deferred validation errors appear on the [data stewardship](stewardship.md) page (**Fix data errors** in the sidebar). The stewardship overview counts them, together with incomplete records, on each entity type's **Correct values** button, which opens the data grid filtered to the records with something to correct, with the cells that need correcting highlighted and editable. See [Correcting values](stewardship.md#correcting-values) for details.
 
 ## Unit conversion
 
-Quantity fields (e.g. distance, weight) can be configured to automatically **convert incoming values to a target unit**. On the field edit page, click **Configure** in the **Format** section and choose a unit under **Convert incoming values to**. Choose **— no conversion (keep original unit) —** to store values in whatever unit they arrive in.
+Quantity fields (e.g. distance, weight) can be configured to automatically **convert incoming values to a target unit**. On the field edit page, click **Add** or **Change** in the **Format** section and choose a unit under **Convert incoming values to**. Choose **— no conversion (keep original unit) —** to store values in whatever unit they arrive in.
 
 When set, all incoming values — regardless of their original unit — are converted to the target unit before they are stored. This ensures consistency across sources that use different units. For example, if a distance field is set to convert to `km`, a value of `100 mi` is stored as `160.9344 km`.
 

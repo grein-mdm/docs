@@ -27,7 +27,7 @@ Everything a viewer can do, plus:
 - Delete records.
 - Change or delete many records at once with [Bulk actions](viewing-and-editing.md#bulk-actions): set or clear fields, and delete their Manual entry values.
 - [Import data](importing-data.md) by pasting it or uploading a file.
-- Review and fix records in [data stewardship](stewardship.md) (**Fix data errors** in the sidebar): consolidate incomplete records and duplicates, accept or reject reference candidates, and correct deferred validation errors.
+- Review and fix records in [data stewardship](stewardship.md) (**Fix data errors** in the sidebar): compare records that may be the same thing and combine them, link text in reference fields to the records it names, and correct deferred validation errors.
 
 ### Admin
 
@@ -99,7 +99,7 @@ People who sign in with Microsoft can add a passkey here too.
 
 ### If someone loses their passkey
 
-An admin of their workspace can send them a new set-up link. In the **Users** section of the settings page, click **Configure**, then **Reset passkey** next to the user (**Send passkey link** if they have none yet) and confirm. The link goes to the user's own email address, works once, and expires after 72 hours. When they set up a new passkey with it, their old passkeys stop working and they are signed out everywhere else, in case a lost device fell into the wrong hands. Until the link is used, nothing changes, so a reset sent by mistake does no harm. You can send one at most every 10 minutes for the same user. Sending it is recorded in the [privileged action log](audit.md#privileged-action-log).
+An admin of their workspace can send them a new set-up link. In the **Users** section of the settings page, click **Manage**, then **Reset passkey** next to the user (**Send passkey link** if they have none yet) and confirm. The link goes to the user's own email address, works once, and expires after 72 hours. When they set up a new passkey with it, their old passkeys stop working and they are signed out everywhere else, in case a lost device fell into the wrong hands. Until the link is used, nothing changes, so a reset sent by mistake does no harm. You can send one at most every 10 minutes for the same user. Sending it is recorded in the [privileged action log](audit.md#privileged-action-log).
 
 If the only admin of a workspace loses their passkey, contact Grein support, who can send the link.
 
@@ -107,7 +107,7 @@ The **Sign-in** column of the user list shows how each user signs in: **Microsof
 
 ## Sign-in methods
 
-Admins can choose how members may sign in to their workspace. In the **Sign-in methods** section of the settings page, click **Configure**, and tick the methods you allow. By default, every method is allowed.
+Admins can choose how members may sign in to their workspace. In the **Sign-in methods** section of the settings page, click **Restrict** (**Change** once the methods are limited), and tick the methods you allow. By default, every method is allowed.
 
 The two methods differ when someone leaves your organisation:
 
@@ -126,7 +126,7 @@ You can't turn off the method you signed in with yourself, so you can't lock you
 
 ## Changing a user's role
 
-In the **Users** section of the settings page, click **Configure** to open the user list. Choose a new value in the **Role** dropdown next to the user. The change is saved immediately.
+In the **Users** section of the settings page, click **Manage** to open the user list. Choose a new value in the **Role** dropdown next to the user. The change is saved immediately.
 
 > **Screenshot:** The Users dialog, listing users with their Role and Access Level dropdowns and a Remove button.
 > <!-- screenshot: images/users-and-permissions-user-list.png -->

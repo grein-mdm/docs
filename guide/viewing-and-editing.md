@@ -15,7 +15,7 @@ The grid shows records as rows and fields as columns. The column order matches t
 
 The **source dropdown** in the header switches between the data from different [sources](sources.md). The grid opens on **Merged results**: the golden records, as the API, the OData feed and exports serve them. Select **Manual entry** to see, and edit, the values entered through the web UI. Other sources show data contributed by imports and external systems.
 
-Merged results only list records that have been merged. If there are none yet, the page says why: the entity type isn't [merged automatically](merging.md#automatically) and needs a click on **Merge**, merging is still under way, or the records are [incomplete](stewardship.md#what-makes-a-record-incomplete). The lists of incomplete records and of records with validation errors open on a source instead, since those records have no merged values to show.
+Merged results only list records that have been merged. If there are none yet, the page says why: the entity type isn't [merged automatically](merging.md#automatically) and needs a click on **Merge**, merging is still under way, or the records are [incomplete](stewardship.md#what-makes-a-record-incomplete). The list of records to correct opens on a source instead, since incomplete records have no merged values and values that break a rule aren't merged.
 
 The grid only lists records that have at least one value in the selected source.
 

@@ -50,7 +50,7 @@ A vector embedding is a numeric representation of a text value that captures its
 
 ## Data stewardship
 
-Data stewardship is the process of reviewing and correcting data quality issues. In Grein, this includes reviewing incomplete records (records missing one or more unique key fields), resolving potential duplicates (merged records that appear to represent the same entity), reviewing [reference candidates](stewardship.md#reference-candidates) (soft reference matches that need manual confirmation), and fixing deferred validation errors. See [Data Stewardship](stewardship.md).
+Data stewardship is the process of reviewing and correcting data quality issues. In Grein, this includes comparing records that may be the same thing (an incomplete record, missing one or more unique key fields, and a record it may belong to, or two possible duplicates) and combining them, filling in missing key values, linking [references](stewardship.md#linking-references) (text in soft reference fields that is close to a record's name, for someone to confirm), and fixing deferred validation errors. See [Data Stewardship](stewardship.md).
 
 ## Transformation
 
@@ -62,7 +62,7 @@ An enrichment adds data to a record automatically when its input fields (such as
 
 ## Background processing
 
-Some work happens in the background rather than while you wait: generating vector embeddings for text fields, computing match candidates (for incomplete records, potential duplicates, and soft reference candidates), merging records into golden records for entity types with auto-merge enabled, and applying retention policies. Background processing picks up changes continuously, so results usually appear shortly after data is saved. A large import may take a little longer to work through.
+Some work happens in the background rather than while you wait: generating vector embeddings for text fields, computing match candidates (records that may be the same thing, and soft reference candidates), merging records into golden records for entity types with auto-merge enabled, and applying retention policies. Background processing picks up changes continuously, so results usually appear shortly after data is saved. A large import may take a little longer to work through.
 
 ## Tenant
 

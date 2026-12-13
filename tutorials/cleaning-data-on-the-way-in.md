@@ -23,7 +23,7 @@ Leave the import page open in a separate tab.
 Transformations run before validation, on every value that comes in: imports, the API and the web UI.
 
 1. On the **Company** schema page, click **Edit** next to **Company name**.
-2. Click **Configure** in the **Data Processing** section.
+2. Click **Add** in the **Data Processing** section.
 3. Under **Transformations**, add **Trim**, then **Collapse spaces**. Save.
 
 > **Screenshot:** The Data Processing dialog for Company name with the Trim → Collapse spaces chain.
@@ -31,7 +31,7 @@ Transformations run before validation, on every value that comes in: imports, th
 
 ## 3. Add a validation rule to the org number
 
-1. Click **Edit** next to **Org number**, then **Configure** in the **Format** section.
+1. Click **Edit** next to **Org number**, then **Add** in the **Format** section.
 2. Under **Validation Rules**, set **Regex Pattern** to `^\d{6}-\d{4}$`.
 3. Set **Custom Error Message** to *Org number must be written as 123456-7890.* Save.
 

@@ -15,7 +15,7 @@ Navigate to **Schemas** under **Configure** in the sidebar and click **+ New Ent
 - **Auto-merge** — when checked (the default), the golden record is recalculated automatically from the survivorship rules whenever source data changes. Clear it if you want to trigger merges yourself. See [Merging Data Sources](merging.md#triggering-a-merge).
 - **Sensitivity** — the baseline [sensitivity label](sensitivity.md) for this entity type. Defaults to "Internal".
 - **Retention period (days)** — optional. Data whose last edit is older than this many days is purged automatically. Leave blank to keep data indefinitely. Individual fields can set their own, shorter retention period. See [Retention policies](#retention-policies).
-- **Min. Match** — the minimum match score for duplicate and reference candidates shown in data stewardship. Defaults to 50%. Lower values catch more potential duplicates but may include false positives. See [Match threshold](stewardship.md#match-threshold).
+- **Min. Match** — the minimum match score for records to be suggested as the same thing, or as a reference, in data stewardship. Defaults to 50%. Lower values catch more potential duplicates but may include false positives. See [Match threshold](stewardship.md#match-threshold).
 
 Sensitivity labels and retention policies depend on your plan; if they are not included, the settings are shown but disabled. Your plan may also limit how many entity types you can create.
 
@@ -35,12 +35,12 @@ If any field has [source key overrides](#source-key-overrides), a **Key Constrai
 
 ## Adding a field
 
-Click **+ Add Field** on the schema page. The **Identity** settings are shown directly on the form; the remaining settings are grouped into sections that you open with their **Configure** button.
+Click **+ Add Field** on the schema page. The **Identity** settings are shown directly on the form; the remaining settings are grouped into sections that you open with their button. The button reads **Add** while the section holds only the defaults a new field starts with, and **Change** once something in it is set, so you can see at a glance which sections of a field have settings of their own.
 
 > [!TIP]
 > Start with at least one unique field. Without a unique key, imports and API upserts can't match incoming data to existing records, and values from different sources can't be merged.
 
-> **Screenshot:** The New Field form, showing the Identity settings and the collapsed Source Key Overrides, Format, Data Processing, Matching and Data Governance sections with their Configure buttons.
+> **Screenshot:** The New Field form, showing the Identity settings and the collapsed Source Key Overrides, Format, Data Processing, Matching and Data Governance sections with their Add buttons.
 > <!-- screenshot: images/entities-and-fields-new-field.png -->
 
 ### Identity
@@ -149,7 +149,7 @@ To set up a soft reference:
 
 On the text field's edit page, open **Matching** and set the **Soft reference** dropdown to the target field on the other entity type. Also select a **Target source for matched references** — the source under which matched reference values will be written.
 
-Once configured, match candidates are computed automatically in the background, comparing your values against the golden records of the target entity type. Exact text matches are written immediately as reference values. Near matches above the entity type's **Min. Match** threshold are stored as candidates for manual review on the [reference candidates](stewardship.md#reference-candidates) page in the data stewardship workflow. Records whose reference is already set are not matched again.
+Once configured, match candidates are computed automatically in the background, comparing your values against the golden records of the target entity type. Exact text matches are written immediately as reference values. Near matches above the entity type's **Min. Match** threshold are stored as suggestions, which the [Compare](stewardship.md#linking-references) page asks someone to confirm. Records whose reference is already set are not matched again.
 
 Enabling vector embeddings on **both** the source and target text fields improves matching quality, because embeddings capture what a value means rather than just how it is spelled. Without embeddings on both fields, a plain text similarity comparison is used, which handles small spelling differences (e.g. "Jonh Smith" matching "John Smith").
 

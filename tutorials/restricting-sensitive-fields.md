@@ -11,7 +11,7 @@ Not everyone who works with company data should see revenue figures. In this tut
 ## 1. Label the field
 
 1. On the **Company** schema page, click **Edit** next to **Annual revenue**.
-2. Click **Configure** in the **Data Governance** section and set **Sensitivity** to **Sensitive**. Save.
+2. Click **Add** in the **Data Governance** section and set **Sensitivity** to **Sensitive**. Save.
 
 The schema page now shows a Sensitive badge on the field. The entity type itself stays Internal, so everything else about a company is still visible to Internal users.
 

@@ -83,7 +83,7 @@ Click **Preview** to validate the data without writing anything. Each row is pro
 
 If you change the mappings, click **Preview** again.
 
-Rows whose only errors are in fields with [Defer Errors](validation-and-lookups.md#deferred-errors) enabled count as valid. They are imported with the error flagged, so that it can be fixed later in [data stewardship](stewardship.md#fixing-deferred-validation-errors).
+Rows whose only errors are in fields with [Defer Errors](validation-and-lookups.md#deferred-errors) enabled count as valid. They are imported with the error flagged, so that it can be fixed later in [data stewardship](stewardship.md#correcting-values).
 
 ## Committing the import
 
@@ -110,7 +110,7 @@ When a row updates a record:
 - Empty cells and unmapped columns leave the existing value unchanged — an import does not clear values.
 - If nothing actually changed, the record is not touched.
 
-The imported values are then merged into the golden record — automatically if [auto-merge](merging.md#triggering-a-merge) is enabled for the entity type, otherwise the next time a merge is run. New and changed records are also checked for [potential duplicates and other data issues](stewardship.md) in the background.
+The imported values are then merged into the golden record — automatically if [auto-merge](merging.md#triggering-a-merge) is enabled for the entity type, otherwise the next time a merge is run. New and changed records are also checked for [possible duplicates and other data issues](stewardship.md) in the background.
 
 ---
 
