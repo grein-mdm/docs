@@ -34,8 +34,8 @@ Click **Fix data errors** in the sidebar. After a few seconds, the Company row s
 ## 4. Add it to the right company
 
 1. Click **Compare (1)**. The page asks **Are these the same?** about the incomplete Fjällvind Energi record and **Fjällvind Energi AB** (556100-0002). The table shows the two records side by side: the incomplete one is missing its org number, and its city and phone differ.
-2. Below the table, the page asks about the fields where the CRM has two values: city (Umeå or Luleå), phone and company name. The newer values, from your import, are selected.
-3. Keep the new city and phone, and choose the existing company name, which is the full legal name. The **After combining** column shows the result.
+2. In the rows where the CRM has two values (city, phone and company name), you choose between the two values in the table itself. The newer values, from your import, are selected and marked **Newer value**.
+3. Keep the new city and phone, and select the existing company name, which is the full legal name. The value you select gets a green background, and the other is struck through.
 4. Click **Same: combine them**.
 
 The values are moved to company 556100-0002 under the CRM source, and the incomplete record is deleted. Open Company in **Merged results**: Fjällvind Energi AB is now in Luleå.

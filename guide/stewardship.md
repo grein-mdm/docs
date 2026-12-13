@@ -64,19 +64,23 @@ An entity type without any unique key fields has no incomplete records: each of 
 Click **Compare (n)** on the overview, or **Compare** on Home. The Compare page shows one pair of records at a time, the most likely match first, and asks: **are these the same?** Once the pairs are answered, it goes on to the [references to link](#linking-references). A pair is one of:
 
 - **An incomplete record and an existing record it may belong to.** The incomplete record is missing part of its unique key, so it isn't in the golden records yet.
-- **Two possible duplicates**: two complete records that look like the same thing entered twice, for example the same customer created in two systems under slightly different names. Two records whose unique key values differ are never suggested; two whose unique key values are identical always are.
+- **Two possible duplicates**: two complete records that look like the same thing entered twice, for example the same customer created in two systems under slightly different names. Records are suggested even when their unique key values differ, since imports often give the same thing two ids; two whose unique key values are identical always are.
 
 Duplicates are found by comparing the records' merged values: text by spelling (or by meaning, for fields with vector embeddings enabled), numbers and dates by how close they are.
 
-> **Screenshot:** The Compare page with a pair of records, the comparison table, the choice of which record to keep, and the Same, Different and Skip buttons.
+> **Screenshot:** The Compare page with a pair of records side by side, kept values ticked and the others struck through, a choice between two values in one row, and the Same, Different and Skip buttons.
 > <!-- screenshot: images/stewardship-compare.png -->
 
 ### Reading a pair
 
-The card shows how likely the match is in words (**Very likely the same**, **Possibly the same**, **Probably not the same**) and a one-line summary, such as "Same Org number. Different City. Name almost the same." Below it, a table lists every field either record has a value for, unique key fields first:
+The card shows how likely the match is in words (**Very likely the same**, **Possibly the same**, **Perhaps the same**) and a one-line summary, such as "Same Org number. Different City. Name almost the same." Below it, a table puts the two records side by side, with a row for every field either record has a value for: unique key fields first, then the fields duplicate detection compares, then the rest. Under each field's name it says **Same**, **Almost the same** (only case, spacing or punctuation differ), **Different** or **Only in one**.
 
-- the value in each record, with **Same**, **Almost the same** (only case, spacing or punctuation differ), **Different** or **Only in one** under the field's name. Differing values are highlighted.
-- **After combining**: what the record will hold if you combine the two, worked out with the fields' [survivorship rules](merging.md#survivorship-rules).
+Where the two values differ:
+
+- **The parts that differ are highlighted**, as in a code review, so you can see at a glance that "Madras 600032" became "Chennai 600 032".
+- **The table shows what combining would keep.** The value the combined record gets has a tick (or a selected choice) and a green background. The other is struck through. The result comes from the fields' [survivorship rules](merging.md#survivorship-rules). Next to a value kept that way, the **i** button says why, for example "From Enrichments, the source that comes first for this field." When the result is neither record's value (an average, or another source's value), it shows under the row as **After combining**.
+
+Long values show three lines; **Show all** under the field's name shows the rest.
 
 Each record's column header says where it comes from: which sources have values for it, when it was added, and for an incomplete record which key fields it is missing.
 
@@ -104,9 +108,9 @@ Undoing **Same** or **Yes: link them** isn't possible once one of the values it 
 
 Combining moves every value of one record, from every source, into the other, and removes the record that is no longer needed:
 
-- **Which record is kept**: for an incomplete record, the existing record is always kept. For two duplicates, the older record is kept, because other systems may already refer to its number. Only when the two records hold different values from the same source (below) are you asked which one to keep, with the older one selected.
+- **Which record is kept**: what matters is which values the combined record holds, and you choose those (below). The record number that stays is the existing record's, for an incomplete record, or the older one's, for two duplicates, because other systems are likelier to have saved it. The card says which. Systems that saved the other number no longer find it.
 - **Values from different sources** are all kept, and the survivorship rules decide the golden record's value, as they always do. Nothing is thrown away.
-- **Values from the same source**: when both records hold a different value from the same source for a field, only one can stay. The card asks which is right (for example, "CRM has two values for City. Which is right?"), with the newer value selected. If you can't see the field, the newer value stays.
+- **Values from the same source**: when both records hold a different value from the same source for a field, only one can stay. If that changes what the combined record gets, you choose in the row itself, by selecting one of the two values; the newer value, marked **Newer value**, is selected to begin with. When the two values can't be shown in their records' cells (for example, two sources each hold two values for the field), the question is asked under the row instead, such as "CRM has two values for City. Which is right?". You aren't asked when your answer wouldn't change the result, because a source that comes first holds the value anyway: then the newer value stays, and the other is still in the record's history. If you can't see the field, the newer value stays.
 
 Combining then:
 
@@ -144,7 +148,7 @@ Once all of an incomplete record's unique key fields have a value, it becomes co
 
 When an entity type has [soft reference](entities-and-fields.md#soft-references) fields, the background process matches their text against the target entity type. Exact matches are linked automatically. For text that is only close to a record's name, the Compare page asks you, once the pairs are answered: **Which record in Companies does “Fjallvind” refer to?**, or **Does “Fjallvind” refer to this record in Companies?** when there is one suggestion. One question covers every record whose field says that text: if 15 records contain the same misspelling, you answer once for all of them.
 
-The card says which field holds the text and in how many records. Below, the closest records of the target entity type are side by side, the closest first: their values, how likely each one is a match (**Very likely a match**, **Possibly a match**, **Probably not a match**), and, for the field the text is compared with, whether it is the same, almost the same or different. When there are several, choose the right one.
+The card says which field holds the text and in how many records. Below, the closest records of the target entity type are side by side, the closest first: their values, how likely each one is a match (**Very likely a match**, **Possibly a match**, **Perhaps a match**), and, for the field the text is compared with, whether it is the same, almost the same or different. When there are several, choose the right one.
 
 - **Yes: link them** links every record that says the text to the chosen record. The link is written to the source configured as the field's target source for matched references (Manual entry if none is set).
 - **No** (**None of them** when there are several) writes nothing. The question isn't asked again, unless the text later becomes more like one of the records than it was.
