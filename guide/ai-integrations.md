@@ -44,11 +44,11 @@ Claude uses the skill on its own when a task is about Grein. You can also start 
 
 **Other agents** that support Agent Skills (several coding agents do) take the same folder; their documentation says where to put it. For an agent without skills, put the folder in your project and tell it to read `skills/grein/SKILL.md` before it starts.
 
-**Claude, ChatGPT and other chat apps:** an uploaded skill gives the assistant Grein's concepts and rules, but it can only call the API if its code environment may reach `app.grein.se`, and you can't give it the key safely there. Use a coding agent on your own computer for work in Grein, and chat apps for planning and reviewing, for example by giving them the output of `/api/v1/context.md`.
+**Claude, ChatGPT and other chat apps:** [connect them to Grein with MCP](mcp.md#connecting-as-yourself): you sign in to Grein, choose a workspace and what the app may do, and it works as you. Don't give a chat app an API key: an uploaded skill can only call the API if its code environment may reach `app.grein.se`, and you can't give it the key safely there.
 
 ### Or connect it with MCP
 
-Tools that support MCP, such as Claude Code, VS Code, Cursor and Codex, can connect to Grein at `https://app.grein.se/mcp` with the agent's API key, and then use Grein's tools directly, without the skill's script. [Connecting AI Agents with MCP](mcp.md) shows the setup for each tool. The skill and MCP work well together: the skill tells the agent how to approach each job, MCP gives it the tools.
+Apps that support MCP, such as Claude, ChatGPT, Claude Code, VS Code, Cursor and Codex, can connect to Grein at `https://app.grein.se/mcp`, as you (you sign in) or with the agent's API key, and then use Grein's tools directly, without the skill's script. [Connecting AI Agents with MCP](mcp.md) shows the setup for each tool. The skill and MCP work well together: the skill tells the agent how to approach each job, MCP gives it the tools.
 
 ### What to ask
 

@@ -97,6 +97,8 @@ Click your name at the top right of the page and choose **Your account**. It lis
 
 People who sign in with Microsoft can add a passkey here too.
 
+The same page lists the AI apps you [connected to a workspace](mcp.md#connecting-as-yourself), such as Claude or ChatGPT, and lets you disconnect them.
+
 ### If someone loses their passkey
 
 An admin of their workspace can send them a new set-up link. In the **Users** section of the settings page, click **Manage**, then **Reset passkey** next to the user (**Send passkey link** if they have none yet) and confirm. The link goes to the user's own email address, works once, and expires after 72 hours. When they set up a new passkey with it, their old passkeys stop working and they are signed out everywhere else, in case a lost device fell into the wrong hands. Until the link is used, nothing changes, so a reset sent by mistake does no harm. You can send one at most every 10 minutes for the same user. Sending it is recorded in the [privileged action log](audit.md#privileged-action-log).
@@ -137,7 +139,7 @@ Use the **Access Level** dropdown in the same user list. The change is saved imm
 
 ## Removing a user
 
-Click **Remove** next to a user in the user list and confirm. This revokes their access to the workspace. Their changes are preserved and remain attributed to them in the record history and [audit trail](audit.md).
+Click **Remove** next to a user in the user list and confirm. This revokes their access to the workspace, and disconnects the AI apps they connected to it. Their changes are preserved and remain attributed to them in the record history and [audit trail](audit.md).
 
 ### What happens to a removed user's personal data
 
@@ -145,7 +147,7 @@ When someone has been removed from every Grein workspace they belonged to, and h
 
 Anonymising an account:
 
-- Removes their name, email address, Microsoft sign-in identity and passkeys from Grein.
+- Removes their name, email address, Microsoft sign-in identity and passkeys from Grein, and disconnects any AI apps they connected.
 - Shows them as **Former user #&lt;number&gt;** in record history, in place of their name.
 - Replaces their email address in the privileged action log with the same **Former user #&lt;number&gt;**, and removes the IP addresses of their own actions. The entries themselves stay, so the log still shows what happened and which actions were taken by the same person. An entry with the action `user_anonymised` records that this was done.
 

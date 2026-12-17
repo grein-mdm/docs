@@ -26,7 +26,7 @@ Security-relevant operations made in the web interface are logged separately. En
 
 | Category | Events |
 |---|---|
-| **authorization** | User invited, invitation revoked, user removed, role changed, sensitivity level changed, passkey reset sent. |
+| **authorization** | User invited, invitation revoked, user removed, role changed, sensitivity level changed, passkey reset sent. An AI app [connected](mcp.md#connecting-as-yourself) to the workspace (`app_connected`, with what it may do) or disconnected (`app_disconnected`). |
 | **api_key** | API key created, rotated, enabled, disabled, deleted. |
 | **schema** | Entity type created, updated, deactivated, activated, deleted. Field created, updated, removed, reordered. Source created, deleted. How duplicates are found, or the minimum match, changed. |
 | **config** | AI settings updated or removed, default currency and units changed, sign-in methods changed, subscription cancelled, workspace deleted. |
