@@ -2,7 +2,7 @@
 
 AI assistants and agents, such as Claude Code, GitHub Copilot, Cursor, Codex or ChatGPT, can work with Grein in two ways:
 
-- **Do the work in Grein.** An agent with an API key finds and analyses records, loads data from a file, proposes corrections and answers to stewardship questions, or sets up entity types and fields, through the [REST API](api.md). The **Grein skill** teaches it how.
+- **Do the work in Grein.** An agent with an API key finds and analyses records, loads data from a file, proposes corrections and answers to stewardship questions, or sets up entity types and fields, through the [REST API](api.md). The **Grein skill** teaches it how, and [MCP](mcp.md) connects it to Grein's tools.
 - **Write an integration.** A coding assistant writes a script or program that loads data into Grein or reads it out, from your workspace's [OpenAPI description](api.md#openapi-descriptions).
 
 Either way, the agent can only do what its [API key](api-keys.md) allows, and Grein gives it ways to check a change before making it. This page shows how to set both up, and how to keep your data safe.
@@ -45,6 +45,10 @@ Claude uses the skill on its own when a task is about Grein. You can also start 
 **Other agents** that support Agent Skills (several coding agents do) take the same folder; their documentation says where to put it. For an agent without skills, put the folder in your project and tell it to read `skills/grein/SKILL.md` before it starts.
 
 **Claude, ChatGPT and other chat apps:** an uploaded skill gives the assistant Grein's concepts and rules, but it can only call the API if its code environment may reach `app.grein.se`, and you can't give it the key safely there. Use a coding agent on your own computer for work in Grein, and chat apps for planning and reviewing, for example by giving them the output of `/api/v1/context.md`.
+
+### Or connect it with MCP
+
+Tools that support MCP, such as Claude Code, VS Code, Cursor and Codex, can connect to Grein at `https://app.grein.se/mcp` with the agent's API key, and then use Grein's tools directly, without the skill's script. [Connecting AI Agents with MCP](mcp.md) shows the setup for each tool. The skill and MCP work well together: the skill tells the agent how to approach each job, MCP gives it the tools.
 
 ### What to ask
 

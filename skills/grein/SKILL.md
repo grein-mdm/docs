@@ -27,6 +27,8 @@ python3 scripts/grein.py PUT "/api/v1/company?dryRun=true" --data @rows.json
 python3 scripts/grein.py UPLOAD /api/v1/company/upload data.csv --source erp
 ```
 
+If Grein's MCP tools are available to you (`describe_workspace`, `search_records`, `write_records` and the like), you may use them instead of the script: they call the same API with the same key, and the rules below apply to them too.
+
 Run `python3 scripts/grein.py --help` for everything it does. Paths are relative to this skill's folder. `curl` works too: send `Authorization: Bearer $GREIN_API_KEY`, and expand the variable in the shell rather than writing the key out.
 
 ## Start every task by reading the workspace

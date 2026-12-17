@@ -60,10 +60,11 @@ A typical setup follows these steps. For admins, the **Getting started** panel o
 **Integrations**
 - [The REST API](guide/api.md)
 - [Working with AI Tools](guide/ai-integrations.md)
+- [Connecting AI Agents with MCP](guide/mcp.md)
 - [The OData Feed (Power BI, Fabric)](guide/odata.md)
 
 > [!TIP]
-> Want an AI agent to work in Grein, or to write an integration for you? Install the [Grein skill](skills/grein/SKILL.md) in your agent (see [Working with AI Tools](guide/ai-integrations.md)), or point it to [`llms.txt`](llms.txt), an index of this documentation for AI tools, and to your workspace's [OpenAPI description](guide/api.md#openapi-descriptions).
+> Want an AI agent to work in Grein, or to write an integration for you? Install the [Grein skill](skills/grein/SKILL.md) in your agent (see [Working with AI Tools](guide/ai-integrations.md)), connect it [with MCP](guide/mcp.md), or point it to [`llms.txt`](llms.txt), an index of this documentation for AI tools, and to your workspace's [OpenAPI description](guide/api.md#openapi-descriptions).
 
 ## Tutorials
 

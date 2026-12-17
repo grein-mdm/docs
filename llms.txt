@@ -17,12 +17,14 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 - Every write takes `?dryRun=true`: checked in full, answered with what would be saved, nothing written. Dry-run every change first.
 - Stewardship: `GET /api/v1/{entityType}/corrections`, `GET|POST /api/v1/{entityType}/review/pairs` and `/review/references`. API answers can't be undone; propose them to a person first.
 - The data model (`/api/v1/entities…`, `/api/v1/sources`) changes only with an Admin key; removing a field deactivates it.
+- An MCP server (Streamable HTTP) is at `https://app.grein.se/mcp`, authenticated with the API key as a Bearer token. Its tools call the same API, and only those the key's role allows are listed.
 
 ## API and integrations
 
 - [The REST API](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md): endpoints, parameters, value formats, upsert, dry runs, conditions and search, the data model, stewardship, incremental sync, errors, rate limits, OpenAPI descriptions
 - [Working with AI tools](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-integrations.md): API keys for agents, installing the Grein skill, agents that work in Grein, writing integrations with an AI assistant, keeping data safe
 - [The Grein skill](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/SKILL.md): instructions for AI agents that work in a Grein workspace (Agent Skills format), with references for [analysing](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/analysing.md), [loading](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/loading.md), [stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/stewardship.md), [modelling](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/modelling.md), [a short API reference](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/api.md) and [concepts](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/concepts.md)
+- [Connecting AI agents with MCP](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/mcp.md): the MCP endpoint, setup for Claude Code, VS Code, Cursor and Codex, the tools per key role
 - [Configuring API keys](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api-keys.md): creating keys, roles (Viewer, Editor, Admin), sensitivity levels, rotation
 - [The OData feed](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/odata.md): read-only OData v4 for Power BI, Fabric and Excel; $filter, $select, paging
 
