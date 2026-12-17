@@ -2,7 +2,7 @@
 
 The REST API can export an entity type as an [Apache Parquet](https://parquet.apache.org) file: one compact file with column types, which analysis tools read directly. In this tutorial you download the golden company records and query them with DuckDB, pandas and Polars.
 
-**You need:** an [API key](../guide/api-keys.md), the Company data from [Your First Golden Record](first-golden-record.md), and at least one of the tools below.
+**You need:** an [API key](../guide/api-keys.md) (the read-only Viewer role is enough), the Company data from [Your First Golden Record](first-golden-record.md), and at least one of the tools below.
 
 ## 1. Download the file
 

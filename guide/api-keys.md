@@ -1,13 +1,13 @@
 # Configuring API Keys
 
-API keys authenticate requests to the [REST API](api.md) and the read-only [OData feed](odata.md). Each key has its own [sensitivity level](sensitivity.md), which controls what data it can access.
+API keys authenticate requests to the [REST API](api.md) and the read-only [OData feed](odata.md). Each key has its own [role](#api-key-roles), which controls what it can do, and its own [sensitivity level](sensitivity.md), which controls what data it can access.
 
 API keys are managed by admins under **Settings**. API access is not included in every plan: if your plan doesn't include it, the **API Access** section says so and its button is disabled, and existing keys are rejected with `403 Forbidden`.
 
 ## Creating an API key
 
 1. Go to **Settings** in the sidebar and click **Add** in the **API Access** section (**Manage** once the workspace has keys).
-2. Under **New API Key**, enter a **Label** (e.g. "Data Pipeline" or "CRM Sync") and choose a **Sensitivity level** (Internal by default).
+2. Under **New API Key**, enter a **Label** (e.g. "Data Pipeline" or "CRM Sync"), choose a **Role** (Editor by default) and a **Sensitivity level** (Internal by default).
 3. Click **Create API Key**.
 
 The new key is shown at the top of the API Access dialog. Click **Copy** to copy it, then **I've copied it — dismiss**. The key is not shown again after you dismiss it.
@@ -32,6 +32,19 @@ Tools that can't send a Bearer token, such as Power BI and Microsoft Fabric, can
 
 See [The REST API](api.md) for full endpoint documentation and [The OData Feed](odata.md) for connecting reporting tools.
 
+## API key roles
+
+A key's role decides what requests made with it may do:
+
+| Role | Can |
+|---|---|
+| **Viewer** | Read entity types, sources and records, and the OpenAPI description. Every request that writes is refused with `403 Forbidden`. |
+| **Editor** | Everything a Viewer can, and also create, update, upsert and delete records, upload files and trigger a merge. |
+
+Give a key the Viewer role when it only needs to read, for example for a reporting tool, a website, or an AI assistant that answers questions about your data. The [OData feed](odata.md) is read-only and works with either role.
+
+Like the sensitivity level, a key's role is chosen when the key is created and can't be changed afterwards. To change it, create a new key and delete the old one.
+
 ## API key sensitivity
 
 Each API key has a sensitivity level (Public, Internal, Sensitive or Secret) that works the same way as a [user's access level](sensitivity.md). The key can only read and write fields within its clearance: other fields are left out of responses and ignored in request bodies. If none of an entity type's fields are visible to the key, the API returns `403 Forbidden` for that entity type, and the OData feed leaves it out.
@@ -42,7 +55,7 @@ A key's sensitivity level is chosen when the key is created and cannot be change
 
 ## Managing API keys
 
-The key list in the API Access dialog shows each key's label, prefix, sensitivity, status (**Active** or **Disabled**) and when it was last used.
+The key list in the API Access dialog shows each key's label, prefix, role, sensitivity, status (**Active** or **Disabled**) and when it was last used.
 
 > [!NOTE]
 > Changes to a key — rotating, disabling or deleting it — can take up to a minute to take effect for requests that used the key very recently. The **Last used** time is likewise accurate to within about a minute.
@@ -65,9 +78,9 @@ Creating, rotating, disabling, enabling and deleting keys are recorded in the [p
 
 You can create multiple API keys with different labels and sensitivity levels. This is useful when different integrations need different levels of data access. For example:
 
-- A "Data Warehouse" key with **Secret** sensitivity for full data replication.
-- A "Public Website" key with **Public** sensitivity for displaying non-confidential data.
-- A "CRM Sync" key with **Internal** sensitivity for a two-way CRM integration.
+- A "Data Warehouse" key with the **Viewer** role and **Secret** sensitivity for full data replication.
+- A "Public Website" key with the **Viewer** role and **Public** sensitivity for displaying non-confidential data.
+- A "CRM Sync" key with the **Editor** role and **Internal** sensitivity for a two-way CRM integration.
 
 ## Audit attribution
 

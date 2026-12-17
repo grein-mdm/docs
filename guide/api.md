@@ -18,6 +18,8 @@ All `POST` and `PUT` requests must send `Content-Type: application/json`. The on
 
 A missing, unknown or disabled key returns `401 Unauthorized`. A valid key for a workspace that doesn't have API access returns `403 Forbidden`.
 
+What a key may do depends on its [role](api-keys.md#api-key-roles): a **Viewer** key can only read, so every `POST`, `PUT` and `DELETE` request with it returns `403 Forbidden`. An **Editor** key can also create, change and delete records.
+
 ## OpenAPI descriptions
 
 The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) format, which code generators (such as OpenAPI Generator or NSwag), API tools (such as Postman) and AI coding assistants can read. There are two descriptions:
@@ -35,7 +37,7 @@ The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) form
 - `source` lists your workspace's sources, and for writes only the ones the API can write to.
 - Field descriptions explain how values are written, for example that a reference field takes the referenced record's ID or its unique key value, and that a unit field's value is converted to the field's unit.
 
-Like the rest of the API, the workspace description only includes the entity types and fields within the key's [sensitivity clearance](sensitivity.md). It reflects the data model when you fetch it: fetch it again after adding or changing entity types, fields or sources.
+Like the rest of the API, the workspace description only includes the entity types and fields within the key's [sensitivity clearance](sensitivity.md), and only the endpoints its [role](api-keys.md#api-key-roles) may call: a Viewer key's description has no endpoints that write. It reflects the data model when you fetch it: fetch it again after adding or changing entity types, fields or sources.
 
 ```bash
 curl -s "https://<your Grein address>/api/v1/openapi.json" \
@@ -283,7 +285,7 @@ The API uses standard HTTP status codes:
 |---|---|
 | `400` | Bad request: a request body that isn't valid JSON, unknown filter field, malformed filter value, invalid `since` value, unknown `source` when reading, or no file in an upload. |
 | `401` | Unauthorised: missing, invalid or disabled API key. |
-| `403` | Forbidden: the workspace doesn't have API access, the key's sensitivity clearance doesn't cover any of the entity type's fields, the entity type is deactivated (read-only), or a plan limit on storage or records has been reached. |
+| `403` | Forbidden: the workspace doesn't have API access, the key's role doesn't allow the request (a Viewer key writing), the key's sensitivity clearance doesn't cover any of the entity type's fields, the entity type is deactivated (read-only), or a plan limit on storage or records has been reached. |
 | `404` | Not found: the entity type or record doesn't exist. |
 | `409` | Conflict: ambiguous upsert match, or the record has dependents that prevent deletion. |
 | `415` | Unsupported media type: write requests must use `Content-Type: application/json` (uploads: `multipart/form-data`). |

@@ -5,7 +5,7 @@ Connecting Power BI to the [OData feed](../guide/odata.md) takes a minute. For a
 **You need:**
 
 - Power BI Desktop, and a workspace in the Power BI service to publish to.
-- An [API key](../guide/api-keys.md). Its sensitivity level decides which tables and columns Power BI can see.
+- An [API key](../guide/api-keys.md), ideally with the read-only Viewer role. Its sensitivity level decides which tables and columns Power BI can see.
 - The Company data from [Your First Golden Record](first-golden-record.md), or any entity type of your own.
 
 ## 1. Connect to the feed

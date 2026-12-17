@@ -5,7 +5,7 @@ Excel can read the [OData feed](../guide/odata.md) directly, so you get a table 
 **You need:**
 
 - Excel for Microsoft 365 on Windows. Excel for Mac has the same feature, but the menus are named differently.
-- An [API key](../guide/api-keys.md). Ask an admin for one with the lowest sensitivity level you need.
+- An [API key](../guide/api-keys.md). Ask an admin for a read-only one (the Viewer role) with the lowest sensitivity level you need.
 - The Company data from [Your First Golden Record](first-golden-record.md), or any entity type of your own.
 
 ## 1. Connect

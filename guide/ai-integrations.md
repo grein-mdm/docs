@@ -16,7 +16,7 @@ An assistant writes better code from exact information than from guesses. Grein 
 
 ### 1. Create an API key and a source for the integration
 
-Create a [new API key](api-keys.md#creating-an-api-key) for this integration only, with the lowest [sensitivity level](sensitivity.md) that covers the fields it needs. If the integration writes data, also create a [source](sources.md) for it, for example `erp_sync`. Writing to its own source keeps the integration's values apart from everything else, so you can see exactly what it wrote.
+Create a [new API key](api-keys.md#creating-an-api-key) for this integration only, with the lowest [sensitivity level](sensitivity.md) that covers the fields it needs. Give it the **Viewer** [role](api-keys.md#api-key-roles) if it only reads, and **Editor** only if it writes. If the integration writes data, also create a [source](sources.md) for it, for example `erp_sync`. Writing to its own source keeps the integration's values apart from everything else, so you can see exactly what it wrote.
 
 ### 2. Download your workspace's description
 
@@ -59,6 +59,7 @@ Run the integration on a handful of records first. Open the entity type in Grein
 > Never paste an API key into a chat with an AI assistant. Keep it in an environment variable or a secret store, and have the generated code read it from there. If a key has been exposed, [rotate it](api-keys.md#rotating-a-key).
 
 - **Give the integration its own key.** You can then disable it without affecting other integrations, and its changes are [attributed to that key](api-keys.md#audit-attribution) in the record history and audit log.
+- **Use a read-only key when you can.** A key with the Viewer role can't create, change or delete anything, whatever the generated code tries. While you are only exploring the data, or asking an assistant questions about it, use one.
 - **Use the lowest sensitivity level that works.** A key can't read or write fields above its level, and the OpenAPI description leaves them out, so the assistant never sees them.
 - **Review the code before you run it**, as you would any code you didn't write. Look in particular at what it deletes: deleting a record's values for a source can't be undone through the API.
 - **Write to a dedicated source.** The integration then can't overwrite values from other systems or from manual edits, and [survivorship rules](merging.md#survivorship-rules) decide how its values combine with the rest.
