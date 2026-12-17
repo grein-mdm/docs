@@ -39,9 +39,10 @@ A key's role decides what requests made with it may do:
 | Role | Can |
 |---|---|
 | **Viewer** | Read entity types, sources and records, and the OpenAPI description. Every request that writes is refused with `403 Forbidden`. |
-| **Editor** | Everything a Viewer can, and also create, update, upsert and delete records, upload files and trigger a merge. |
+| **Editor** | Everything a Viewer can, and also create, update, upsert and delete records, upload files, trigger a merge, and answer [stewardship](api.md#stewardship) questions (combining records, linking references). |
+| **Admin** | Everything an Editor can, and also change [the data model](api.md#the-data-model): create and change entity types and fields, remove fields, create sources, and set up duplicate detection. |
 
-Give a key the Viewer role when it only needs to read, for example for a reporting tool, a website, or an AI assistant that answers questions about your data. The [OData feed](odata.md) is read-only and works with either role.
+Give a key the Viewer role when it only needs to read, for example for a reporting tool, a website, or an AI assistant that answers questions about your data. Keep the Admin role for keys that set up or maintain the data model, and give them to as few tools as possible: an Admin key can change what every other key and every person in the workspace works with. The [OData feed](odata.md) is read-only and works with either role.
 
 Like the sensitivity level, a key's role is chosen when the key is created and can't be changed afterwards. To change it, create a new key and delete the old one.
 
@@ -81,6 +82,7 @@ You can create multiple API keys with different labels and sensitivity levels. T
 - A "Data Warehouse" key with the **Viewer** role and **Secret** sensitivity for full data replication.
 - A "Public Website" key with the **Viewer** role and **Public** sensitivity for displaying non-confidential data.
 - A "CRM Sync" key with the **Editor** role and **Internal** sensitivity for a two-way CRM integration.
+- A "Modelling assistant" key with the **Admin** role and **Internal** sensitivity, used for a while to let an AI agent set up new entity types, then deleted.
 
 ## Audit attribution
 

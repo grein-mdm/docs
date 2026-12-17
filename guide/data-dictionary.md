@@ -49,7 +49,7 @@ A field's effective sensitivity is the stricter of the field's own label and its
 
 ## Exporting and printing
 
-The data dictionary has no export or download option of its own. To get a copy, use your browser's print function, or retrieve the schema programmatically through the [REST API's schema endpoints](api.md#schema-endpoints) or the [OData feed's](odata.md) metadata. Keep in mind that a printout shows only the entity types and fields visible at your own sensitivity level.
+The data dictionary has no export or download option of its own. To get a copy, use your browser's print function, or retrieve the schema programmatically through the [REST API's data model endpoints](api.md#the-data-model) or the [OData feed's](odata.md) metadata. Keep in mind that a printout shows only the entity types and fields visible at your own sensitivity level.
 
 ---
 

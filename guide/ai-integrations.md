@@ -1,6 +1,6 @@
 # Building Integrations with AI Tools
 
-AI coding assistants such as Claude Code, GitHub Copilot, Cursor or ChatGPT can write a working Grein integration for you, provided they know how your workspace's API works. This page shows how to give them that information, and how to keep your data safe while they work.
+AI coding assistants such as Claude Code, GitHub Copilot, Cursor or ChatGPT can write a working Grein integration for you, provided they know how your workspace's API works. They can also do the work in Grein themselves: find and analyse records, load data, answer stewardship questions or set up entity types, through the same API (see [Agents that work in Grein](#agents-that-work-in-grein)). This page shows how to give them what they need, and how to keep your data safe while they work.
 
 The short version: give the assistant your workspace's [OpenAPI description](api.md#openapi-descriptions), the [API guide](api.md), and a clear description of the job.
 
@@ -8,7 +8,8 @@ The short version: give the assistant your workspace's [OpenAPI description](api
 
 An assistant writes better code from exact information than from guesses. Grein provides three things:
 
-- **Your workspace's OpenAPI description** (`/api/v1/openapi.json`): every entity type, field, data type, required and unique field, and source, in a format assistants and code generators understand. This is the most important one.
+- **Your workspace's OpenAPI description** (`/api/v1/openapi.json`): every entity type, field, data type, required and unique field, and source, in a format assistants and code generators understand. This is the most important one for writing code.
+- **A short description of your workspace** (`/api/v1/context.md`): the data model, sources and what the key may do, in Markdown. It is much shorter than the OpenAPI description, so it is the better choice for an agent that works in Grein rather than writes code for it.
 - **The user documentation**, as plain Markdown. [The REST API](api.md) explains behaviour that a schema can't express, such as how upserts match records, how incremental sync works, and how to handle rate limits.
 - **An index of the documentation for AI tools**, [`llms.txt`](https://raw.githubusercontent.com/grein-mdm/docs/main/llms.txt), which lists every page with a one-line summary. Assistants that can browse the web can start there and fetch the pages they need.
 
@@ -63,6 +64,23 @@ Run the integration on a handful of records first. Open the entity type in Grein
 - **Use the lowest sensitivity level that works.** A key can't read or write fields above its level, and the OpenAPI description leaves them out, so the assistant never sees them.
 - **Review the code before you run it**, as you would any code you didn't write. Look in particular at what it deletes: deleting a record's values for a source can't be undone through the API.
 - **Write to a dedicated source.** The integration then can't overwrite values from other systems or from manual edits, and [survivorship rules](merging.md#survivorship-rules) decide how its values combine with the rest.
+
+## Agents that work in Grein
+
+An AI agent with an API key can do the work itself instead of writing code for it. The [REST API](api.md) has what it needs:
+
+- **Understand the workspace:** [`/api/v1/context.md`](api.md#a-description-for-ai-tools) to start, then [`/api/v1/entities?detail=full`](api.md#list-entity-types-and-fields) and [lookup values](api.md#lookup-values) for the details.
+- **Find and analyse data:** [conditions and text search](api.md#list-records) on the list, [counts](api.md#count-records), and a record's [values per source](api.md#a-records-values-in-every-source) and [history](api.md#a-records-history), to explain where a value came from.
+- **Load and edit data:** the upsert, checked first with [`?dryRun=true`](api.md#checking-records-before-writing-them).
+- **Steward data:** [values to correct](api.md#values-to-correct), [pairs to compare](api.md#pairs-of-records-to-compare) and [reference questions](api.md#reference-questions).
+- **Set up the data model:** [entity types, fields, sources and duplicate settings](api.md#change-the-data-model), with an Admin key.
+
+Some rules make this safe:
+
+- **Give the agent the lowest role that does the job.** Viewer to explore and answer questions, Editor to load data or answer stewardship questions, Admin only while it sets up the data model. Delete the key when the work is done.
+- **Dry run first.** Ask the agent to run every change with `?dryRun=true`, show you the result, and only then make it. Changes to the data model come with `warnings` about what they affect, such as reports that use a renamed column.
+- **Let a person confirm stewardship answers.** Answers given through the API can't be undone, unlike those on the Compare page. Ask the agent to propose answers, with its reasons, for you to confirm.
+- **Have it write to its own source**, as an integration does, so you can see what it changed and its values can't overwrite anyone else's.
 
 ## When your data model changes
 
