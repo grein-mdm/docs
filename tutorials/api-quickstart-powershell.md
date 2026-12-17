@@ -11,7 +11,7 @@ A short PowerShell script that uses the [REST API](../guide/api.md) to list your
 ## 1. Set your address and key
 
 ```powershell
-$env:GREIN_URL = "https://<your Grein address>"
+$env:GREIN_URL = "https://app.grein.se"
 $env:GREIN_API_KEY = "mdm_..."
 ```
 

@@ -11,10 +11,10 @@ You work in Grein through its REST API, with an API key. Read [references/concep
 
 ## Setup
 
-The API needs two environment variables, which the user sets:
+Grein runs at `https://app.grein.se`. The API needs an API key in an environment variable, which the user sets:
 
-- `GREIN_URL`: the workspace's Grein address, such as `https://app.grein.se`.
 - `GREIN_API_KEY`: an API key, created in Grein under **Settings → API Access**.
+- `GREIN_URL` (optional): another Grein address, such as a test server. Without it, `https://app.grein.se` is used.
 
 Never ask the user to paste the key into the conversation, never print it, and never write it into a file or code. If it is missing, ask the user to set the variable. If a key has been exposed, tell the user to rotate it in Grein.
 

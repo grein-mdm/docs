@@ -16,14 +16,13 @@ Create a [new API key](api-keys.md#creating-an-api-key) for the agent, and choos
 
 If the agent will write data, also agree on a [source](sources.md) for it to write to, such as `ai_assistant`, or the source of the system the data comes from. An admin can create one under **Sources**. Writing to its own source keeps the agent's values apart, so you can see exactly what it wrote, and [survivorship rules](merging.md#survivorship-rules) decide how they combine with the rest.
 
-Give the agent the key through environment variables, never in the conversation:
+Give the agent the key through an environment variable, never in the conversation:
 
 ```bash
-export GREIN_URL="https://<your Grein address>"
 read -s GREIN_API_KEY && export GREIN_API_KEY   # paste the key; it isn't shown
 ```
 
-In PowerShell: `$env:GREIN_URL = "https://<your Grein address>"` and `$env:GREIN_API_KEY = Read-Host -MaskInput`.
+In PowerShell: `$env:GREIN_API_KEY = Read-Host -MaskInput`. The skill's script calls `https://app.grein.se`; set `GREIN_URL` only to use another Grein address.
 
 > [!WARNING]
 > Never paste an API key into a chat with an AI assistant, and don't let it write the key into a file or code. If a key has been exposed, [rotate it](api-keys.md#rotating-a-key). Delete keys you made for a single task when the task is done.
@@ -45,7 +44,7 @@ Claude uses the skill on its own when a task is about Grein. You can also start 
 
 **Other agents** that support Agent Skills (several coding agents do) take the same folder; their documentation says where to put it. For an agent without skills, put the folder in your project and tell it to read `skills/grein/SKILL.md` before it starts.
 
-**Claude, ChatGPT and other chat apps:** an uploaded skill gives the assistant Grein's concepts and rules, but it can only call the API if its code environment may reach your Grein address, and you can't give it the key safely there. Use a coding agent on your own computer for work in Grein, and chat apps for planning and reviewing, for example by giving them the output of `/api/v1/context.md`.
+**Claude, ChatGPT and other chat apps:** an uploaded skill gives the assistant Grein's concepts and rules, but it can only call the API if its code environment may reach `app.grein.se`, and you can't give it the key safely there. Use a coding agent on your own computer for work in Grein, and chat apps for planning and reviewing, for example by giving them the output of `/api/v1/context.md`.
 
 ### What to ask
 
@@ -94,7 +93,7 @@ For a recurring job, such as a nightly sync from an ERP, ask an assistant to wri
 ### 1. Download your workspace's description
 
 ```bash
-curl -s "https://<your Grein address>/api/v1/openapi.json" \
+curl -s "https://app.grein.se/api/v1/openapi.json" \
   -H "Authorization: Bearer $GREIN_API_KEY" -o grein-openapi.json
 ```
 

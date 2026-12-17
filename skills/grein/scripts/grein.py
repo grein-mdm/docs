@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Call the Grein REST API with the key in GREIN_API_KEY, at the address in GREIN_URL.
+"""Call the Grein REST API with the key in GREIN_API_KEY, at https://app.grein.se (or GREIN_URL).
 
 Usage:
   grein.py GET  PATH [--all] [--out FILE]
@@ -30,6 +30,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
+DEFAULT_URL = "https://app.grein.se"
 MAX_TRIES = 6
 MAX_WAIT = 120
 
@@ -40,10 +41,8 @@ def fail(message):
 
 
 def settings():
-    base = os.environ.get("GREIN_URL", "").rstrip("/")
+    base = (os.environ.get("GREIN_URL") or DEFAULT_URL).rstrip("/")
     key = os.environ.get("GREIN_API_KEY", "")
-    if not base:
-        fail("GREIN_URL is not set. Ask the user to set it to the Grein address, e.g. https://app.grein.se.")
     if not key:
         fail("GREIN_API_KEY is not set. Ask the user to create an API key in Grein (Settings > API Access) "
              "and put it in that environment variable. Don't ask for the key itself.")
@@ -55,7 +54,7 @@ def settings():
 def request(method, path, body=None, content_type=None):
     """Send one request, retrying on 429 and 503. Returns (status, headers, bytes)."""
     if not path.startswith("/api/"):
-        fail("PATH must start with /api/ (the address comes from GREIN_URL).")
+        fail("PATH must start with /api/ (the address is https://app.grein.se, or GREIN_URL).")
     base, key = settings()
     headers = {"Authorization": f"Bearer {key}", "Accept": "application/json, text/markdown, */*",
                "User-Agent": "grein-skill"}

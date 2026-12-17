@@ -4,7 +4,7 @@
 
 Notes for AI coding assistants building integrations:
 
-- Each workspace has its own, typed OpenAPI 3.0 description at `GET https://<grein address>/api/v1/openapi.json` (needs an API key). It lists the workspace's entity types, fields, data types, required and unique fields and sources. Prefer it over guessing field names. A generic description, without workspace fields, is at `/api/openapi.json`.
+- Each workspace has its own, typed OpenAPI 3.0 description at `GET https://app.grein.se/api/v1/openapi.json` (needs an API key). It lists the workspace's entity types, fields, data types, required and unique fields and sources. Prefer it over guessing field names. A generic description, without workspace fields, is at `/api/openapi.json`.
 - Write to the integration's own source, usually with the batch upsert `PUT /api/v1/{entityType}` (matched on the entity type's unique fields). `merged` and `manual` can't be written through the API.
 - Read changes with `?since=` and follow `page` up to `totalPages`. On 429 or 503, wait `Retry-After` seconds and retry.
 - Read the API key from the environment; never hard-code it.

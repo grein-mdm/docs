@@ -48,7 +48,7 @@ The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) form
 Like the rest of the API, the workspace description only includes the entity types and fields within the key's [sensitivity clearance](sensitivity.md), and only the endpoints its [role](api-keys.md#api-key-roles) may call: a Viewer key's description has no endpoints that write. It reflects the data model when you fetch it: fetch it again after adding or changing entity types, fields or sources.
 
 ```bash
-curl -s "https://<your Grein address>/api/v1/openapi.json" \
+curl -s "https://app.grein.se/api/v1/openapi.json" \
   -H "Authorization: Bearer $GREIN_API_KEY" -o grein-openapi.json
 ```
 

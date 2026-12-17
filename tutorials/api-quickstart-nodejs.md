@@ -11,7 +11,7 @@ A short Node.js script that uses the [REST API](../guide/api.md) to list your en
 ## 1. Set your address and key
 
 ```bash
-export GREIN_URL="https://<your Grein address>"
+export GREIN_URL="https://app.grein.se"
 export GREIN_API_KEY="mdm_..."
 ```
 

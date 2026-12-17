@@ -13,7 +13,7 @@ In this tutorial you build a Microsoft Fabric notebook that copies the golden co
 
 ## 1. Create the notebook
 
-Create a notebook, attach it to your lakehouse and paste this into the first cell. Fill in your Grein address and the Key Vault details.
+Create a notebook, attach it to your lakehouse and paste this into the first cell. Fill in the Key Vault details.
 
 ```python
 import os
@@ -23,7 +23,7 @@ import requests
 from delta.tables import DeltaTable
 from pyspark.sql import functions as F
 
-GREIN_URL = "https://<your Grein address>"
+GREIN_URL = "https://app.grein.se"
 API_KEY = notebookutils.credentials.getSecret("https://<your-vault>.vault.azure.net/", "grein-api-key")
 ENTITY = "company"
 TABLE = f"grein_{ENTITY}"

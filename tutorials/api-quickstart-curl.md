@@ -11,7 +11,7 @@ The quickest way to try the [REST API](../guide/api.md): list your entity types,
 ## 1. Set your address and key
 
 ```bash
-export GREIN_URL="https://<your Grein address>"
+export GREIN_URL="https://app.grein.se"
 export GREIN_API_KEY="mdm_..."
 ```
 
@@ -67,7 +67,7 @@ See [Analysing a Parquet Export](analysing-a-parquet-export.md) for what to do w
 ## Next steps
 
 - [The REST API](../guide/api.md) documents every endpoint, filter and error code.
-- Interactive API documentation is at `/api/docs` on your Grein address.
+- Interactive API documentation is at <https://app.grein.se/api/docs>.
 
 ---
 

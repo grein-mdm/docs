@@ -11,7 +11,7 @@ Excel can read the [OData feed](../guide/odata.md) directly, so you get a table 
 ## 1. Connect
 
 1. On the **Data** tab, choose **Get Data → From Other Sources → From OData Feed**.
-2. Enter `https://<your Grein address>/odata/v1` and click **OK**.
+2. Enter `https://app.grein.se/odata/v1` and click **OK**.
 3. In the credentials dialog, choose **Basic**, enter `api` as the user name and paste the API key as the password. Click **Connect**.
 
 > **Screenshot:** Excel's OData feed credentials dialog with Basic selected.

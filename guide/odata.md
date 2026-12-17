@@ -2,7 +2,7 @@
 
 The OData feed is a read-only connection to your master data, for Power BI, Microsoft Fabric, Excel and any other tool that can read an OData v4 feed. Every entity type becomes a table with one row per record and one column per field.
 
-The feed address is `https://<your Grein address>/odata/v1`. It's available to every workspace with API access, and uses the same [API keys](api-keys.md) as the [REST API](api.md).
+The feed address is `https://app.grein.se/odata/v1`. It's available to every workspace with API access, and uses the same [API keys](api-keys.md) as the [REST API](api.md).
 
 ## What the feed contains
 
@@ -38,7 +38,7 @@ Reference fields are plain ID columns. To link two tables in Power BI, create a 
 ## Connecting from Power BI
 
 1. In Power BI Desktop, choose **Get data → OData feed**.
-2. Enter `https://<your Grein address>/odata/v1` and click **OK**.
+2. Enter `https://app.grein.se/odata/v1` and click **OK**.
 3. When asked for credentials, choose **Basic**. Enter anything as the user name (for example `api`) and paste your API key as the password.
 4. Select the tables you want and click **Load** or **Transform Data**.
 

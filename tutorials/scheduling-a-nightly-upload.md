@@ -15,7 +15,7 @@ Save this as `C:\Scripts\Upload-Companies.ps1`:
 ```powershell
 $ErrorActionPreference = 'Stop'
 $file   = 'C:\Exports\companies.csv'
-$url    = 'https://<your Grein address>/api/v1/company/upload'
+$url    = 'https://app.grein.se/api/v1/company/upload'
 $key    = [Environment]::GetEnvironmentVariable('GREIN_API_KEY', 'User')
 $log    = 'C:\Scripts\upload-companies.log'
 

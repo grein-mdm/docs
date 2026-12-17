@@ -13,7 +13,7 @@ A short C# program that uses the [REST API](../guide/api.md) to list your entity
 ```bash
 dotnet new console -n GreinQuickstart
 cd GreinQuickstart
-export GREIN_URL="https://<your Grein address>"
+export GREIN_URL="https://app.grein.se"
 export GREIN_API_KEY="mdm_..."
 ```
 

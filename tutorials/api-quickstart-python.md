@@ -13,7 +13,7 @@ A short Python script that uses the [REST API](../guide/api.md) to list your ent
 Keep the key out of your code by putting it in an environment variable:
 
 ```bash
-export GREIN_URL="https://<your Grein address>"
+export GREIN_URL="https://app.grein.se"
 export GREIN_API_KEY="mdm_..."
 ```
 
@@ -87,7 +87,7 @@ Run it with `python grein_quickstart.py`.
 
 - [Keeping Another System in Sync](keeping-another-system-in-sync.md) turns step 3 into a reliable sync.
 - [The REST API](../guide/api.md) documents every endpoint, filter and error code.
-- Interactive API documentation is at `/api/docs` on your Grein address.
+- Interactive API documentation is at <https://app.grein.se/api/docs>.
 
 ---
 

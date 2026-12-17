@@ -11,7 +11,7 @@ Connecting Power BI to the [OData feed](../guide/odata.md) takes a minute. For a
 ## 1. Connect to the feed
 
 1. In Power BI Desktop, choose **Get data → OData feed**.
-2. Enter `https://<your Grein address>/odata/v1` and click **OK**.
+2. Enter `https://app.grein.se/odata/v1` and click **OK**.
 3. Choose **Basic**, enter `api` as the user name and paste the API key as the password.
 4. Tick **company** and click **Transform Data**.
 
