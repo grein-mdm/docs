@@ -52,7 +52,7 @@ curl -s "https://<your Grein address>/api/v1/openapi.json" \
   -H "Authorization: Bearer $GREIN_API_KEY" -o grein-openapi.json
 ```
 
-See [Building Integrations with AI Tools](ai-integrations.md) for how to use it with an AI coding assistant.
+See [Working with AI Tools](ai-integrations.md) for how to use it with an AI coding assistant.
 
 ## The data model
 
@@ -128,7 +128,7 @@ A field definition looks like this:
 }
 ```
 
-`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`. A unique field is always required.
+`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`: [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
 
 A successful change returns `{ "data": …, "warnings": [] }` with what was saved, as `GET` describes it (`201 Created` when something was created). `warnings` says what the change does for others, for example that renaming a field renames its column in the OData feed, so reports that use it must be updated. Try a change with [`?dryRun=true`](#checking-before-you-write-dry-runs) first to see them.
 
@@ -154,6 +154,25 @@ GET /api/v1/sources
 ```
 
 Returns all data sources ordered by priority, each with `slug`, `name` and `priority`.
+
+### Datatypes
+
+```http
+GET /api/v1/datatypes
+```
+
+Lists every `datatype` a field can have in this workspace, with a description of how its values are written: the built-in types, the lookup types, the unit types (`unit:mass`, with their units and the unit values are stored in) and the custom types (`custom:<name>`, with the format they check).
+
+```json
+{
+  "data": [
+    { "datatype": "amount", "kind": "builtin", "description": "An amount of money: { \"amount\": 1500, \"currency\": \"SEK\" }. Rules as for number." },
+    { "datatype": "country", "kind": "lookup", "name": "Country", "values": 249, "url": "/api/v1/lookups/country" },
+    { "datatype": "unit:mass", "kind": "unit", "units": ["kg", "g", "lb"], "stored_in": "kg" },
+    { "datatype": "custom:iban", "kind": "custom", "name": "IBAN", "format": { "pattern": "…", "message": "…" } }
+  ]
+}
+```
 
 ### Lookup values
 

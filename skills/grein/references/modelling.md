@@ -1,0 +1,74 @@
+# Designing and changing the data model
+
+Needs an Admin key. Every change here affects everyone who uses the workspace: people in Grein, integrations, and reports.
+
+## 1. Understand what's there
+
+```bash
+python3 scripts/grein.py GET /api/v1/context.md
+python3 scripts/grein.py GET "/api/v1/entities?detail=full"
+python3 scripts/grein.py GET /api/v1/datatypes
+```
+
+Reuse what exists. Before creating an entity type, check that none already covers the same thing under another name. Before adding a field, check the entity type's fields.
+
+## 2. Propose the model
+
+From a sample file, a system's documentation or the user's description, propose a model and show it to the user as a table per entity type: field name, slug, datatype, unique, required, rules, and notes. Wait for their agreement before creating anything.
+
+Guidelines:
+
+- **One entity type per kind of thing**, named in the singular: `supplier`, `product`, `contact`. Slugs are lowercase with underscores and can't change, so choose them carefully. Display names can change.
+- **The unique key** is what identifies a record across systems: an organisation number, a VAT number, a GTIN, an email address. Prefer an identifier the sources share over a system's own id, because the key is how values from different sources end up in one record. A system's own id is better kept as a field per source. If there is no shared identifier, discuss it with the user: without a key, records can't be upserted or merged across sources.
+- **Datatypes:** use the most specific one. Lookup types for countries, currencies, languages and other listed codes. `amount` for money with a currency. `unit:<type>` for measures. `date` for dates. `enum` for a short fixed list (`validation.allowedValues`). A custom type (`custom:<name>`) for formats Grein checks, such as phone numbers or IBANs. `GET /api/v1/datatypes` lists what this workspace has.
+- **Relationships:** a `reference` field points at a record of another entity type, through one of its unique fields (`{ "entity_type": "supplier", "lookup_field": "org_number" }`). Create the referenced entity type, and its unique field, first. When the data only has free text (a company name typed into a contact), use a text field with a `soft_reference` instead, so Grein suggests links for stewards to confirm.
+- **Rules:** add `transformations` (trim, uppercase…) to clean incoming values, and `validation` to refuse bad ones. Don't over-constrain: a rule that the existing data breaks makes the loads fail. Check a sample against the rules first.
+- **Survivorship:** `source-priority` (the default) suits most fields. `most-recent` suits values that change, such as an address. `average` or `median` suit measurements reported by several sources.
+- **Sensitivity:** fields with personal or confidential data get a higher sensitivity (`sensitive`, `secret`). A key can't set one above its own level.
+
+## 3. Create it, with dry runs
+
+Each request takes `?dryRun=true`; dry-run each one, then make it.
+
+```bash
+python3 scripts/grein.py POST "/api/v1/entities?dryRun=true" --data '{"name":"Supplier","description":"Companies we buy from"}'
+python3 scripts/grein.py POST /api/v1/entities --data '{"name":"Supplier","description":"Companies we buy from"}'
+python3 scripts/grein.py POST /api/v1/entities/supplier/fields --data '{"name":"Organisation number","slug":"org_number","datatype":"text","is_unique":true,"transformations":["trim","remove_whitespace"]}'
+python3 scripts/grein.py POST /api/v1/entities/supplier/fields --data '{"name":"Name","datatype":"text","is_required":true}'
+python3 scripts/grein.py POST /api/v1/entities/supplier/fields --data '{"name":"Country","datatype":"country"}'
+python3 scripts/grein.py PUT /api/v1/entities/supplier/field-order --data '{"fields":["name","org_number","country"]}'
+```
+
+Without a `slug`, one is made from the name. A `422` lists every problem at once, keyed by property; fix them all and try again.
+
+Create a source for each system that will load data, if there isn't one: `POST /api/v1/sources` with `{ "name": "ERP" }`. Its priority (`PUT /api/v1/source-order`) decides which system wins under `source-priority`; ask the user which system they trust most.
+
+## Duplicate detection
+
+Once the entity type has data, set up how duplicates are found:
+
+```bash
+python3 scripts/grein.py GET /api/v1/entities/supplier/duplicates
+python3 scripts/grein.py PUT "/api/v1/entities/supplier/duplicates?dryRun=true" --data '{"min_match":0.6,"fields":{"org_number":{"match":"same","rules_out":true},"name":{"match":"similar"},"address":{"match":"similar"}}}'
+```
+
+- `same`: for identifiers (organisation number, VAT number, email). A shared value says a lot; a different one counts against the pair, but other fields can outweigh it.
+- `rules_out: true` (with `same`): for values each thing has only one of, such as an organisation number. Records whose values differ are then never suggested.
+- `similar`: for names and addresses, compared by spelling. `by_meaning: true` also compares text by meaning, where the workspace has an embedding service.
+- `min_match`, from 0.4 to 1 (default 0.5): how alike records must be to be suggested. Raise it if too many suggestions turn out to be different.
+- The `GET` lists what each field `can` do. Records are compared on their merged values.
+- An answer of *different* is kept when duplicates are checked again, unless a record changes and the pair becomes more alike.
+
+Save it without `dryRun`, adding `"check": true` to check every record now. Possible duplicates then appear in `GET /api/v1/supplier/review/pairs`.
+
+## Changing what exists
+
+- `PATCH /api/v1/entities/{entityType}/fields/{field}` changes a field. Dry-run it and read the `warnings` to the user. Renaming a field renames its column in the OData feed, so Power BI and other reports using it must be updated.
+- A field's slug and datatype can't change. To change a datatype, add a new field, copy the values over (a load), and remove the old field once nothing uses it.
+- `DELETE /api/v1/entities/{entityType}/fields/{field}` removes a field: its values are kept but hidden, and its slug becomes free. A field used by an enrichment can't be removed until the enrichment stops using it.
+- Tightening a rule doesn't touch stored values; the next write of a record that breaks it fails.
+- Entity types are deactivated or deleted in Grein's web interface, not through the API.
+
+## Report
+
+List what was created and changed (entity types, fields, sources, duplicate settings), with the `warnings` of each change, and what the user should do next, such as loading data or updating reports.

@@ -1,0 +1,68 @@
+# Loading and updating records
+
+Needs an Editor key (an Admin key to create the source).
+
+## 1. Agree where the data goes
+
+- **Entity type:** which one the rows belong to. If none fits, the data model needs changing first ([modelling.md](modelling.md)).
+- **Source:** the system the data comes from, such as `erp`. Every value you write is stored under that source, and merged with the other sources' values by survivorship. Check `GET /api/v1/sources`. If there's no fitting source, ask the user whether to create one (`POST /api/v1/sources`, Admin key). Never write to a source that belongs to another system without asking.
+- **Unique key:** `context.md` lists the entity type's unique fields. Upserts match on them, and refuse rows without them. Rows that lack a key value are refused: leave them out and list them for the user. (An admin can make a key field not required for one source, under `source_keys`; such rows can then be created with `POST` as incomplete records, for a steward to match to the record they belong to.)
+
+## 2. Map the columns
+
+Map each column of the file to a field slug, and show the user the mapping as a table: column, field, datatype, and an example value before and after.
+
+- Columns without a field: leave them out, or propose new fields ([modelling.md](modelling.md)).
+- Values: write them in the field's format ([api.md](api.md#writing-records-e)). Convert dates to `YYYY-MM-DD`, numbers to JSON numbers, amounts to `{ "amount", "currency" }`. Leave lookup values (country names, currency codes) as they are: Grein translates them, and a dry run shows the result.
+- Reference fields: the referenced record's unique key value (such as the supplier's organisation number) is enough, if that record already exists. Load the referenced entity type first.
+- Empty cells: leave the field out of the row. `null` clears a value that is already stored.
+
+## 3. Dry run a sample
+
+Send the first 20–50 rows as an array upsert with `?dryRun=true`:
+
+```bash
+python3 scripts/grein.py PUT "/api/v1/company?dryRun=true" --data @sample.json
+```
+
+Check every result:
+
+- `action` `create` or `update`: does it match what the user expects? Many unexpected `create`s mean the key values don't match the stored records (formatting, leading zeros, spaces).
+- `values`: how the values would be stored, after transformations and lookups.
+- `warnings`: values that would be stored but flagged as breaking a rule.
+- Rows with `errors`: fix the mapping, or show the user which rows are wrong.
+
+Show the user a summary (creates, updates, warnings, errors) before writing anything.
+
+## 4. Write
+
+- **Up to a few thousand rows:** array upserts of about 500 rows each, without `dryRun`:
+
+  ```bash
+  python3 scripts/grein.py PUT /api/v1/company --data @batch-001.json
+  ```
+
+  A `207` answer means some rows failed. Collect them, with their errors, and report them at the end. Don't stop the load for them.
+
+- **Larger files:** upload the file in one request. It is much faster, but has no dry run, so dry-run a sample through the upsert first:
+
+  ```bash
+  python3 scripts/grein.py UPLOAD /api/v1/company/upload companies.csv --source erp
+  ```
+
+  Columns are matched to field slugs (case doesn't matter); other columns are ignored. The answer counts created, updated and skipped rows, and lists the errors by row.
+
+On `429` or `503`, the script waits and retries; a write that got one of those wasn't saved.
+
+## 5. Check the result
+
+- `GET /api/v1/{entityType}/count?source=<your source>`: as many records as rows?
+- Merging runs shortly after the load. To check golden records at once, `POST /api/v1/{entityType}/merge` first, then read without `source`.
+- `GET /api/v1/{entityType}/corrections?source=<your source>`: records left incomplete, or with values that break a rule.
+- New possible duplicates appear in `GET /api/v1/{entityType}/review/pairs` as they are found (if duplicate detection is set up).
+
+Report what was created, updated and skipped, which rows failed and why, and what is left to correct.
+
+## Keeping another system in sync
+
+For a recurring sync, write code rather than doing it by hand. The tutorial shows the pattern: <https://raw.githubusercontent.com/grein-mdm/docs/main/tutorials/keeping-another-system-in-sync.md>. Read changes with `?since=` (the highest `updatedAt` seen, minus a few minutes), and upsert in batches.

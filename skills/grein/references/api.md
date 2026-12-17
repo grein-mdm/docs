@@ -1,0 +1,122 @@
+# API reference (short)
+
+All endpoints are under `/api/v1`, with `Authorization: Bearer <key>`. Bodies are JSON (`Content-Type: application/json`). The full guide: <https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md>. The workspace's own OpenAPI description, with typed schemas of its fields: `GET /api/v1/openapi.json`.
+
+The minimum role is in brackets: V = viewer, E = editor, A = admin.
+
+## The workspace
+
+| Request | Role | Returns |
+|---|---|---|
+| `GET /context.md` | V | The workspace in Markdown: role, sources, entity types, fields. |
+| `GET /entities?detail=full` | V | Every entity type and field in full (rules, references, lookups, survivorship, source keys, duplicates). |
+| `GET /entities/{entityType}` | V | One entity type, in full. |
+| `GET /sources` | V | Sources in priority order: `slug`, `name`, `priority`. |
+| `GET /datatypes` | V | The datatypes a field can have, with how values are written. |
+| `GET /lookups` | V | Lookup types (country, currency…). |
+| `GET /lookups/{type}?q=Sweden` | V | The code a name or alternative code stands for (`SE`); without `q`, every value. |
+
+## Reading records
+
+| Request | Role | Returns |
+|---|---|---|
+| `GET /{entityType}` | V | A page of records: `{ data, page, pageSize, total, totalPages }`. |
+| `GET /{entityType}/count` | V | `{ count }` for the same parameters. |
+| `GET /{entityType}/{id}` | V | One record. |
+| `GET /{entityType}/{id}/sources` | V | Merged values, where each came from (`merged.from`), and every source's values, `invalid` fields and `updatedAt`. |
+| `GET /{entityType}/{id}/history` | V | Changes, newest first: `field`, `source`, `value`, `changedAt`, `changedBy`. |
+| `GET /{entityType}/export` | V | A Parquet file of every matching record (same parameters as the list). |
+
+Parameters of the list, count and export:
+
+- `source`: the source to read (default `merged`). With another source, only records with values from it.
+- `page` (from 1) and `pageSize` (1–200, default 50).
+- `q`: text search in every field the key may see.
+- `{field}={value}`: exact match. Dates `YYYY-MM-DD`, booleans `true`/`false`, percentages as the percentage. On an amount field it matches the currency; on a unit field, the unit.
+- `{field}.{op}={value}`: a condition. `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like` (contains, text only), `starts` (text only), and `null` / `notnull` (no value given).
+- `since`: ISO 8601 time; records created or changed after it.
+
+All conditions are combined with AND. For OR, make several requests. An unknown field or operator is a `400`, never ignored.
+
+A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field slug>": value, … }`. A field without a value is left out.
+
+## Writing records [E]
+
+| Request | Does |
+|---|---|
+| `PUT /{entityType}` | Upsert one object, or an array of objects, matched on the unique fields. `200` updated, `201` created; an array answers `200`, or `207` when some rows failed (each failed row has `error` or `errors`). |
+| `POST /{entityType}` | Create a record (no matching: prefer the upsert). |
+| `PUT /{entityType}/{id}` | Update a record's values in a source. Fields left out keep their values; `null` clears one. |
+| `DELETE /{entityType}/{id}?source=<slug>` | Delete the record's values in that source (the record, when no source has values left). `409` if other records reference it. |
+| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, skipped, errors: [{ row, messages }] }`. No dry run. |
+| `POST /{entityType}/merge` | Merge the entity type now; returns when done. |
+
+Every row needs `source` (or `?source=`). Value formats:
+
+| Datatype | Write |
+|---|---|
+| `text`, `enum`, `custom:*` | A string. |
+| `number` | A number. |
+| `percent` | The percentage: `12.5`. |
+| `date` | `"2026-03-19"`. |
+| `boolean` | `true` / `false`. |
+| `amount` | `{ "amount": 1500, "currency": "SEK" }` |
+| `unit:*` | `{ "value": 12.5, "unit": "kg" }`, converted to the field's unit. |
+| lookup (`country`…) | The code, or a name that translates to one. |
+| `reference` | The referenced record's `id`, or its unique key value. |
+
+**Dry run:** add `?dryRun=true` to `POST`, `PUT` and `DELETE`. The answer is `{ "dryRun": true, "action": "create" | "update", "id", "values", "warnings" }` (an array of them for an array upsert): `values` as they would be stored, `warnings` the values that would be stored but flagged. Errors are the same as without `dryRun`. Rows of one array are checked against stored records, not against each other.
+
+## Stewardship
+
+| Request | Role | Does |
+|---|---|---|
+| `GET /{entityType}/corrections?source=` | V | Counts, and records to correct in a source: `incomplete`, `missing` key fields, `invalid` fields with `errors`, `values`. |
+| `GET /{entityType}/review/pairs` | V | Pairs to compare, most alike first: `kind`, `a`, `b`, `score`, `keep`, `records`, `preview`, `reasons`, `collisions`. `pageSize` up to 20. |
+| `POST /{entityType}/review/pairs` | E | `{ kind, a, b, answer: "same" \| "different", keep, choices }`. `same` answers `{ keptId, removedId }`. |
+| `GET /{entityType}/review/references` | V | Texts that may name a record of another type: `field`, `text`, `records`, `entityType`, `candidates`. |
+| `POST /{entityType}/review/references` | E | `{ field, text, answer: "link" \| "not_linked", referenceId }`. |
+
+`?dryRun=true` works on both `POST`s; for `same` it answers with the combined record (`pair`). An answered pair or question is `404`. There is no undo.
+
+## The data model [A]
+
+| Request | Does |
+|---|---|
+| `POST /entities` | `{ name, slug?, description?, sensitivity?, auto_merge?, retention_days? }`. |
+| `PATCH /entities/{entityType}` | Change those properties (not the slug). |
+| `POST /entities/{entityType}/fields` | `{ name, datatype, slug?, description?, is_unique?, is_required?, validation?, transformations?, survivorship?, default_value?, sensitivity?, reference?, soft_reference?, source_keys?, embeddings?, retention_days? }`. |
+| `PATCH /entities/{entityType}/fields/{field}` | Change a field (not its slug or datatype). |
+| `DELETE /entities/{entityType}/fields/{field}` | Remove a field (deactivated; its values are kept but hidden). |
+| `PUT /entities/{entityType}/field-order` | `{ "fields": [every slug once] }`. |
+| `GET` / `PUT /entities/{entityType}/duplicates` | `{ min_match, fields: { slug: { match: "same" \| "similar" \| null, rules_out, by_meaning } }, check }`. |
+| `POST /sources` | `{ name, slug? }`. |
+| `PUT /source-order` | `{ "sources": [every slug but merged once] }`. |
+
+All take `?dryRun=true`. They answer `{ data, warnings }`, or `422 { errors }` with every problem keyed by property. Unknown properties are refused. A key can't set a sensitivity above its own.
+
+Field properties:
+
+- `validation`, by datatype:
+  - text: `minLength`, `maxLength`, `pattern`, `customMessage`.
+  - number, percent, amount: `min`, `max`, `precision`, `customMessage`.
+  - unit: the same, plus `convertToUnit`.
+  - date: `min`, `max` (YYYY-MM-DD), `customMessage`.
+  - enum: `allowedValues`.
+- `transformations`: `trim`, `uppercase`, `lowercase`, `title_case`, `remove_whitespace`, `replace_whitespace_with_space`, `collapse_spaces`, `keep_numeric`, `remove_numeric`, `first_word`, `last_word`, `unquote`.
+- `survivorship`: `source-priority`, `most-recent`, `consensus`, `average`, `median`.
+- `reference`: `{ "entity_type": slug, "lookup_field": a unique field's slug }`.
+- `soft_reference`: `{ "entity_type", "field", "source" }`.
+- `source_keys`: `[{ "source", "is_required", "is_unique", "deferred_errors" }]`.
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `400` | Bad parameter: unknown filter field or operator, bad value, unknown source when reading, `dryRun` where it isn't supported. |
+| `401` | Missing or invalid key. |
+| `403` | The key's role or sensitivity doesn't allow it, the entity type is deactivated, or a plan limit was reached. |
+| `404` | No such entity type, field, record, or open question. |
+| `409` | Upsert matched several records, or the record is referenced by others. |
+| `422` | Validation errors `{ "errors": { field: message } }`, or a missing or unwritable source. |
+| `429`, `503` | Rate limit or maintenance: wait `Retry-After` seconds and retry. |
