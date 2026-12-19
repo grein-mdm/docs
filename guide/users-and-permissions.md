@@ -137,13 +137,24 @@ One account can belong to several workspaces, with a separate role and access le
 
 ## Creating a workspace
 
-When you first sign in without belonging to any workspace, Grein asks you to create one; otherwise, choose **Create new workspace** in the workspace list. Give it a name and the details of the organisation it belongs to. You become its admin and [owner](#the-workspace-owner), with the **Secret** access level so you see all its data; you can lower it later in the Users dialog. A workspace that Grein sets up for you works the same way: its first admin gets Secret too.
+To start, sign in at [app.grein.se/start](https://app.grein.se/start), or click **Start for free** or a plan's **Start with** button on the Grein website. New to Grein? Sign in with your Microsoft work or school account. If you already use Grein, sign in as usual to add another workspace.
 
-If you were given a promo code, enter it in **Promo code (optional)**. It puts the new workspace on the plan it was made for. A code may be limited to a number of workspaces or have an expiry date; if it's no longer valid, you'll see a message, and you can try again or leave the field empty to start on the Free plan. After 10 wrong codes, wait 15 minutes before trying another.
+When you don't belong to any workspace yet, Grein then asks you to create one; otherwise, choose **Create new workspace** in the workspace list. Give it a name and the details of the organisation it belongs to. You become its admin and [owner](#the-workspace-owner), with the **Secret** access level so you see all its data; you can lower it later in the Users dialog. A workspace that Grein sets up for you works the same way: its first admin gets Secret too.
 
-If you're already in a workspace on the Free plan, you can't create another one on it: upgrade the one you're in, or ask its admin to remove you. A promo code for another plan still works.
+### Choosing a plan
 
-A code applies only when the workspace is created. If the workspace later subscribes and cancels, or is deleted and restored, it moves to the Free plan like any other.
+Choose the workspace's **Plan**. The website's buttons choose it for you, and you can change it here. For a paid plan, also choose monthly or annual **Billing**. The workspace is created on the Free plan, and you then go straight to the payment page. If you leave the payment page, the workspace stays on Free, and you can upgrade later under **Settings** → **Billing**.
+
+If you're already in a workspace on the Free plan, you can't create another one: upgrade the one you're in, or ask its admin to remove you. A promo code for another plan still works.
+
+### Promo codes
+
+A promo code puts a workspace on the plan it was made for, at no charge. A code may be limited to a number of workspaces or have an expiry date; if it's no longer valid, you'll see a message, and you can try again or leave it out. After 10 wrong codes, wait 15 minutes before trying another.
+
+- **For a new workspace:** enter the code in **Promo code (optional)** when you create it. A link you were given with the code fills it in for you. A valid code decides the plan, whichever plan is selected.
+- **For a workspace you have:** an admin enters it under **Settings** → **Billing** → **Have a promo code?**. This isn't possible while the workspace has a subscription: cancel the subscription first.
+
+The workspace keeps the code's plan. If it later subscribes and cancels, or is deleted and restored, it moves to the Free plan like any other.
 
 ## Deleting a workspace
 
