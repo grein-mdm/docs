@@ -1,68 +1,93 @@
-# Enriching Records from an External API
+# Enriching records from an external API
 
-An enrichment can call a web service when a record is saved and copy values from the response into the record. In this tutorial you use the free [REST Countries](https://restcountries.com) service to fill in the region of each company's country.
+An enrichment fills in fields a record doesn't have yet, from data it does have. You connect the free [World Bank API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries) so that every company gets its country's region and income level, for existing companies and for every new or changed one.
 
-**You need:** the Company entity type from [Your First Golden Record](first-golden-record.md), the **admin** role, and a plan that includes enrichments.
+## What you need
+
+- The Company entity type and its data from [Your first golden record](first-golden-record.md).
+- The admin role, and a plan that includes enrichments.
 
 > [!NOTE]
-> REST Countries is a free third-party service, used here because it needs no account. Grein has no control over it; if it's unavailable, try the same steps with any JSON API you have access to.
+> The World Bank API is a third-party service, used here because it needs no account or key. If it's down, follow the same steps with any JSON API you can reach. For a country's region alone you don't need a web service at all: Grein's built-in **Country details** enrichment has it.
 
 ## 1. Add the target fields
 
-On the **Company** schema page, add two **text** fields: **Region** (`region`) and **Subregion** (`subregion`).
+On the Company schema page, add two text fields: **Region** (`region`) and **Income level** (`income_level`).
 
-## 2. Create the enrichment
+## 2. Describe the call
 
-1. Click **Enrichments** in the sidebar, then **+ New enrichment**.
-2. **Display name:** *Region from country*.
-3. **Kind:** Custom API.
-4. Under **Input**, **Entity type:** Company. **Value:** Country.
-5. **Method:** GET. **URL template:**
+1. In the sidebar, under **Configure**, click **Enrichments**, then **New enrichment**.
+2. Under **Basic**, enter `Region from country` as the **Display name**.
+3. Under **Kind**, choose **Custom API**.
+4. Under **Input**, choose **Company** as the **Entity type** and **Country** as the **Value**. Leave **Run on changes in** at **Any source**.
+5. Under **Request**, leave **Method** at **GET** and enter this **URL template**:
 
    ```text
-   https://restcountries.com/v3.1/alpha/{value}?fields=region,subregion
+   https://api.worldbank.org/v2/country/{value}?format=json
    ```
 
-   `{value}` is replaced by the record's country code, for example `SE`.
+   Grein replaces `{value}` with the company's country code, for example `SE`.
 
 ## 3. Test the call
 
-Under **Test your API call**, enter `SE` as the **Value** and click **Send test**. The response looks something like this:
+Under **Try it out**, enter `SE` as the **Value** and click **Send test**. The response is a list of two parts, paging details and then the country, and looks like this (shortened):
 
 ```json
-{ "region": "Europe", "subregion": "Northern Europe" }
+[
+  { "page": 1, "pages": 1, "per_page": "50", "total": 1 },
+  [
+    {
+      "iso2Code": "SE",
+      "name": "Sweden",
+      "region": { "id": "ECS", "value": "Europe & Central Asia" },
+      "incomeLevel": { "id": "HIC", "value": "High income" },
+      "capitalCity": "Stockholm"
+    }
+  ]
+]
 ```
 
-> **Screenshot:** The Test your API call panel with SE as the sample value and the JSON response.
-> <!-- screenshot: images/tutorial-enriching-test.png -->
+![Try it out with SE as the value, and the World Bank API's response.](../images/tutorial-enriching-test.png)
 
-## 4. Choose the target
+## 4. Choose where the results go
 
-Under **Target**, choose **Create a new source** with the name *REST Countries* and slug `restcountries`.
+An enrichment writes to a source of its own, so you can always tell its values from your systems' values.
 
-Then, under **Fields**, click **+ Add mapping** twice:
+1. Under **Target**, choose **Create a new source**.
+2. Enter `World Bank` as the **Source display name**. The **Source slug** fills in.
+3. Under **Fields**, click **Add mapping** twice and fill in the two rows:
 
-| JSON path | Target field |
-|---|---|
-| `region` | Region |
-| `subregion` | Subregion |
+   | JSON path | Field |
+   |---|---|
+   | `1.0.region.value` | Region |
+   | `1.0.incomeLevel.value` | Income level |
 
-If your test response was a list (it starts with `[`), use `0.region` and `0.subregion` instead.
+   A path counts from 0 and steps into the response one part at a time: `1` is the second part of the list, `0` the first country in it, then the `region` object and its `value`.
+4. Leave **Also run for the records that already exist** ticked.
+5. Click **Create enrichment**.
 
-Leave **Also run for the records that already exist** checked, and save the enrichment.
+## 5. See the results
 
-## 5. Run it
+Grein enriches the existing companies in the background, a batch at a time. The **Queued** column on the Enrichments page counts down to 0. Then open Company: in **Merged results** each company has its region and income level. Choose **World Bank** in the source menu to see only what the enrichment wrote. The new source ranks last, so these values fill the empty fields in the golden records without overriding anything.
 
-Because **Also run for the records that already exist** was checked, the companies you imported earlier are enriched in the background, a batch at a time. After a minute or so, open **Company** under **Data** and switch to the **REST Countries** source: each company has its region and subregion.
+![The Company grid in Merged results with each company's region and income level.](../images/tutorial-enriching-results.png)
 
-From now on the enrichment runs whenever a company is saved in the web interface, written through the [REST API](../guide/api.md) or imported. Add a new company in the empty row at the bottom of the Manual entry source: org number `556100-0010`, name *Test Company AB*, country `FI`. When the row is saved, the enrichment runs, and the **REST Countries** source shows region *Europe* and subregion *Northern Europe*. Shortly afterwards, the values are merged into the golden record too.
+From now on the enrichment runs whenever a company's country is saved: in the web interface, through the [REST API](../guide/api.md) or by an import. Try it:
 
-If you add mappings later, use **Run for all existing records** on the enrichment's edit page to fill them in for the records already enriched (**Run for records not yet enriched** would skip them). See [Running an enrichment for existing records](../guide/validation-and-lookups.md#running-an-enrichment-for-existing-records).
+1. Choose **Manual entry** in the source menu.
+2. In the blank row at the top of the grid (marked `*`), enter org number `556100-0010`, then name `Test Company AB` and country `FI`. Each value is saved as you leave its cell.
+3. Choose **World Bank** in the source menu. Test Company AB has the region Europe & Central Asia and the income level High income, and a few seconds later the golden record has them too.
+
+![Saving a company with country FI runs the Region from country enrichment, which asks the World Bank API for the region and income level and writes them to the World Bank source, and both sources are merged into the golden record.](../images/tutorial-enriching-flow.svg)
+
+If you add mappings later, open the enrichment and click **Run for all existing records** to fill them in. **Run for records not yet enriched** skips the companies it has already done.
 
 ## Next steps
 
-- [Enrichments](../guide/validation-and-lookups.md#enrichments) in the guide covers the built-in enrichments, POST requests, headers for authenticated APIs and timeouts.
-- [Extracting Attributes with AI](extracting-attributes-with-ai.md)
+Every company now gets its region and income level automatically, from a service outside Grein.
+
+- [Enrichments](../guide/enrichments.md): the built-in enrichments, POST requests, headers for APIs that need a key, and timeouts.
+- [Extracting attributes with AI](extracting-attributes-with-ai.md): fill fields from free text.
 
 ---
 

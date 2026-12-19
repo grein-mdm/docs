@@ -1,91 +1,84 @@
-# Merging Data Sources
+# Merging and survivorship
 
-When multiple [sources](sources.md) contribute values for the same record, the platform consolidates them into a single golden record. This process is called **merging**, and it is controlled by **survivorship rules** configured on each field. The golden record is shown as the **Merged results** source.
+Merging turns each record's source values into its golden record. For every field, the field's survivorship rule picks one value from the record's [sources](sources.md), and the result is stored in the source **Merged results**. That's what the [REST API](api.md), the [OData feed](odata.md) and exports serve by default, so the rules decide what your reports show.
+
+![A CRM and an ERP row for customer 556677-8899 are matched on the org number, each field's survivorship rule picks a value, and the resulting golden record feeds the REST API, the OData feed and exports.](../images/merging-golden-record.svg)
+
+## Matching rows to records
+
+Before anything can be merged, the values from different sources have to land on the same record. Grein matches them on the entity type's unique key. When a row arrives through an [import](importing-data.md), the [API](api.md) or the web app, Grein looks for a record with the same key values: if there is one, the row's values are added to it under the row's source; if not, a new record is created. So when the CRM and the ERP both send org number `556677-8899`, their values end up side by side in one record.
+
+Records with different keys stay apart, even when they're the same customer. Grein finds those as [possible duplicates](stewardship.md#comparing-records) for someone to combine.
 
 ## Survivorship rules
 
-Each field has a survivorship rule that determines how conflicting values from different sources are resolved. You choose it under **Data Processing** when adding or editing a field. The available rules are:
+Each field has a survivorship rule that picks its merged value when sources disagree. Choose it with **Survivorship Rule** under **Data Processing** when you add or edit a field. The default is **Source Priority**.
 
-### Source Priority
+| Rule | Which value wins | Ties | Field types |
+|---|---|---|---|
+| **Source Priority** | The value from the highest-priority source that has one, by the order on the [Sources page](sources.md#source-priority). | Can't happen. | All |
+| **Most Recent** | The value changed most recently, whichever source it's in. | Source priority decides. | All |
+| **Consensus** | The value the most sources agree on. Values that differ only in letter case count as the same. | Source priority decides. | All |
+| **Average** | The mean of the sources' values. | Can't happen. | Number, percent and date |
+| **Median** | The middle value once the sources' values are sorted; with an even number of values, the higher of the two middle ones. Less affected by an outlier than Average. | Can't happen. | All (text sorts alphabetically) |
 
-The default rule. The value from the highest-priority source that has a value for the field wins. Source priority is determined by the order on the [Sources page](sources.md#source-priority) — sources higher in the list have higher priority.
+For example, take a Credit limit field that three sources fill in for the same customer:
 
-### Most Recent
+| Source (priority) | Value | Last changed |
+|---|---|---|
+| CRM (1) | 50,000 | 3 March |
+| ERP (2) | 80,000 | 14 November |
+| Credit agency (3) | 80,000 | 1 June |
 
-The most recently updated value wins, regardless of which source it came from. If two values were updated at the same time, source priority breaks the tie. This is useful for fields where the latest information is always the most accurate.
+| Rule | Merged value | Why |
+|---|---|---|
+| Source Priority | 50,000 | The CRM ranks first. |
+| Most Recent | 80,000 | The ERP's value is the newest. |
+| Consensus | 80,000 | Two sources agree on it. |
+| Average | 70,000 | (50,000 + 80,000 + 80,000) / 3 |
+| Median | 80,000 | The middle of 50,000, 80,000 and 80,000. |
 
-### Consensus
+As a rule of thumb, use Source Priority where one system is authoritative (the legal name from your ERP), Most Recent for details that change and are updated in several places (a phone number), Consensus when several sources report the same fact independently, and Average or Median for estimates (a headcount).
 
-The value that the most sources agree on wins. If there is a tie, source priority decides among the tied values.
-
-### Average
-
-For number, percent and date fields only. The merged value is the arithmetic mean of all source values. This rule cannot be selected for other field types.
-
-### Median
-
-The merged value is the middle value when all source values are sorted (with an even number of values, the higher of the two middle values). Unlike Average, this works with any field type and is more robust against outliers.
+A source that has no value for the field takes no part, so the golden record is filled from whichever sources have one. A field none of them has a value for stays empty.
 
 ### Changing a rule
 
-When you change a field's survivorship rule and the entity type has [auto-merge](#automatically) on, the existing golden records that have a value for the field are recalculated under the new rule in the background. Records whose merged value changes as a result count as changed for [incremental sync](api.md#incremental-sync) and the [OData feed](odata.md#loading-only-changed-records).
+When you change a field's survivorship rule and the entity type has [auto-merge](#automatically) on, Grein merges the records that have a value for the field again, in the background. Records whose merged value changes count as changed for [incremental sync](api.md#incremental-sync) and the [OData feed](odata.md#loading-only-changed-records).
 
-With auto-merge off, the new rule is used the next time you [trigger a merge](#manually) for a record that has unmerged changes. Changing the source order on the Sources page doesn't recalculate existing golden records either: the new order is used for each record the next time one of its values changes.
+With auto-merge off, the new rule applies the next time a record with unmerged changes is merged. Changing the order on the Sources page doesn't merge anything again either: each record gets the new order the next time one of its values changes.
 
 ## What is merged
 
-- Only **complete** records are merged — records that have a value for every unique key field. Incomplete records are left out until they are resolved through [data stewardship](stewardship.md#what-makes-a-record-incomplete). Entity types without unique fields are merged regardless.
-- Values that have [deferred validation errors](validation-and-lookups.md#deferred-errors) are ignored by the survivorship rules until they are fixed.
-- When a record is deleted, its merged values are removed.
+- Only complete records: those with a value, in any source, for every field of the unique key. An incomplete record has no golden record until it's resolved through [data stewardship](stewardship.md#what-makes-a-record-incomplete). In an entity type without a unique key, every record is merged.
+- Values with [deferred validation errors](validation-and-lookups.md#deferred-validation-errors) are left out until they're fixed. If every source's value for a field has an error, the golden record has no value for it.
+- Values in a [removed source](sources.md#removing-a-source) don't count.
+- When a record is deleted, its golden record goes too.
+
+A merge that changes a record's merged values counts as a change to the record for [incremental sync](api.md#incremental-sync) and the OData feed. A merge that changes nothing doesn't, so merging often is harmless. A record whose merged values change is also checked again for [possible duplicates](stewardship.md#comparing-records), as duplicates are found by comparing merged values.
 
 ## Triggering a merge
 
 ### Automatically
 
-Each entity type has an **Auto-merge** setting on its create and edit pages. It is enabled by default. With auto-merge on, a background process brings the golden records up to date shortly after source data changes — whether through the web UI, the API, an import or a stewardship action. You do not need to do anything.
+Each entity type has an **Auto-merge** setting, on by default, on its create and edit pages. With it on, Grein brings the golden records up to date shortly after source data changes, whether the change came from the web app, the API, an import, an enrichment or a stewardship answer.
 
 ### Manually
 
-If auto-merge is turned off, or you want to bring the golden records up to date immediately, you can trigger a merge yourself:
+With auto-merge off, golden records change only when you merge. Merge after an integration has pushed a batch, after an import, and after you've answered questions in [data stewardship](stewardship.md). You can also merge to bring golden records up to date at once rather than wait for the background.
 
-- **From the web UI:** open the [data grid](viewing-and-editing.md) for an entity type. Admins see a **Merge** button in the header. Click it and confirm.
-- **From the API:** send a `POST` request to `/api/v1/{entityTypeName}/merge`. See [Trigger a merge](api.md#trigger-a-merge) in the REST API documentation.
+- **In the web app:** open the entity type's [data grid](viewing-and-editing.md) and click **Merge** in the header (admins only), then confirm.
+- **Through the API:** send `POST /api/v1/{entityTypeName}/merge`, which returns when the merge has finished. See [Trigger a merge](api.md#trigger-a-merge).
 
-A merge processes every record of the entity type that has unmerged changes.
+A merge processes every record of the entity type that has unmerged changes. Records that are already up to date are left as they are.
 
-> **Screenshot:** The data grid header with the Merge button, and rows showing the green (merged) and amber (unmerged changes) left borders.
-> <!-- screenshot: images/merging-grid-merge-button.png -->
+## Seeing what was merged
 
-## What happens during a merge
+In the data grid, the left edge of each row's ID shows its state: green when the record is merged, amber when it has changes that haven't been merged yet.
 
-For each record with unmerged changes:
+![The Customer grid in Merged results, with the Merge button in the toolbar.](../images/merging-grid-merge-button.png)
 
-1. For each field, the values from all sources are collected.
-2. The field's survivorship rule picks the winning value.
-3. The winning value is written to the **Merged results** source.
-4. The record is marked as merged (shown with a green left border in the data grid).
-
-Records that have received new data since the last merge are shown with an amber left border, indicating they have unmerged changes.
-
-To see which source's value won for each field of a record, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the data grid.
-
-If merging changes a record's merged values, the record is checked again for [possible duplicates](stewardship.md#comparing-records), since duplicate detection compares merged values.
-
-## Merging and record matching
-
-When data arrives through the [API](api.md), an [import](importing-data.md) or manual entry, the platform uses the entity type's **unique fields** to match incoming data to existing records. If a match is found, the incoming values are added to that record under the source they came from. If no match is found, a new record is created.
-
-New data is then merged into the golden record — automatically if auto-merge is on, otherwise the next time a merge is triggered.
-
-## When to merge manually
-
-If auto-merge is turned off for an entity type, consider merging after:
-
-- An API integration pushes a batch of new data.
-- You import data from a file or spreadsheet.
-- You resolve issues in [data stewardship](stewardship.md).
-
-There is no harm in merging frequently. If nothing has changed since the last merge, the golden records stay the same.
+To see which source's value won for each field of a record, and why, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the grid.
 
 ---
 

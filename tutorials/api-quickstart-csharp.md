@@ -1,14 +1,16 @@
-# API Quickstart: C#
+# API quickstart: C#
 
-A short C# program that uses the [REST API](../guide/api.md) to list your entity types, write two companies and read back what changed. The same script is available for [Python](api-quickstart-python.md), [Node.js](api-quickstart-nodejs.md), [PowerShell](api-quickstart-powershell.md) and [curl](api-quickstart-curl.md).
+A C# program that lists your entity types through the [REST API](../guide/api.md), writes two companies and reads back the golden records that changed. It's the shortest path from an API key to working integration code. The same steps are available in [Python](api-quickstart-python.md), [Node.js](api-quickstart-nodejs.md), [PowerShell](api-quickstart-powershell.md) and [curl](api-quickstart-curl.md).
 
-**You need:**
+## What you need
 
-- The .NET 8 SDK or later. No extra packages are needed.
-- An [API key](../guide/api-keys.md). Creating one needs the **admin** role, and your plan must include API access.
-- The Company entity type and the CRM source from [Your First Golden Record](first-golden-record.md), or your own; adjust the names in the program.
+- The .NET 8 SDK or later. You don't need any extra packages.
+- An [API key](../guide/api-keys.md) with the **Editor** role. Admins create keys under **Settings** → **API Access**. If your plan lets API keys only read, step 3 is refused with `403`.
+- The Company entity type and the CRM source from [Your first golden record](first-golden-record.md). To use your own entity type, change the names in the code.
 
-## 1. Create the project and set your key
+## 1. Set the address and key
+
+Create a console project, and keep the key out of your code by putting it in environment variables:
 
 ```bash
 dotnet new console -n GreinQuickstart
@@ -17,11 +19,9 @@ export GREIN_URL="https://app.grein.se"
 export GREIN_API_KEY="mdm_..."
 ```
 
-On Windows, set the variables with `setx` and open a new terminal.
+On Windows, run `setx GREIN_URL "https://app.grein.se"` and `setx GREIN_API_KEY "mdm_..."`, then open a new terminal.
 
-## 2. The program
-
-Replace the contents of `Program.cs` with:
+Replace the contents of `Program.cs` with a helper that sends every request with the key. When the [rate limit](../guide/api.md#rate-limiting) is hit, the API answers `429` with the time to wait in `Retry-After`; the helper waits that long and tries again.
 
 ```csharp
 using System.Net;
@@ -52,13 +52,25 @@ async Task<JsonNode> Call(HttpMethod method, string path, object? body = null)
     }
     throw new Exception("Still rate-limited after 5 attempts");
 }
+```
 
-// 1. Which entity types and fields can this key see?
+Add the code from steps 2 to 4 to the end of the same file.
+
+## 2. List entity types and fields
+
+```csharp
+// Which entity types and fields can this key see?
 var entities = await Call(HttpMethod.Get, "entities");
 foreach (var et in entities["data"]!.AsArray())
     Console.WriteLine($"{et!["slug"]}: {string.Join(", ", et["fields"]!.AsArray().Select(f => f!["slug"]))}");
+```
 
-// 2. Create or update two companies in the CRM source, matched on org_number.
+`GET /entities` returns the entity types and fields the key is cleared to see. Their `slug` values are the names you use in URLs, request bodies and filters: here the entity type `company` and fields such as `org_number` and `employees`.
+
+## 3. Create or update two companies
+
+```csharp
+// Create or update two companies in the CRM source, matched on org_number.
 var started = DateTimeOffset.UtcNow;
 var results = await Call(HttpMethod.Put, "company?source=crm", new object[]
 {
@@ -66,8 +78,14 @@ var results = await Call(HttpMethod.Put, "company?source=crm", new object[]
     new { org_number = "556100-0011", company_name = "Granskog Data AB", country = "SE" },
 });
 Console.WriteLine(results.ToJsonString());
+```
 
-// 3. Read the golden records that changed since just before the write.
+A `PUT` with an array is a batch upsert into one source, here `crm`, matched on the unique field `org_number`. Nordlys Analytics AB already exists, so its CRM employee count changes from 42 to 44. Granskog Data AB is new, so it's created. Each row gets its own result: if a row fails, the response status is `207 Multi-Status`, that row's result has `error` or `errors`, and the other rows are still written.
+
+## 4. Read the changed golden records
+
+```csharp
+// Read the golden records that changed since just before the write.
 var since = Uri.EscapeDataString(started.AddMinutes(-5).ToString("o"));
 for (var page = 1; ; page++)
 {
@@ -78,23 +96,28 @@ for (var page = 1; ; page++)
 }
 ```
 
-Run it with `dotnet run`.
+A golden record is what Grein merges from all the sources that know a company: the one row per company you'd want in a dimension table. `source=merged` reads golden records, and `since` returns only the records changed after the given time. The program starts five minutes before the write, to allow for a difference between your clock and the server's. Results come in pages of up to 200 records; the loop follows `page` up to `totalPages`.
 
-## 3. What happens
+Run the program:
 
-1. **`GET /entities`** lists the entity types and field names the key is cleared to see.
-2. **`PUT /company`** with an array is a batch upsert. Nordlys Analytics already exists, so its CRM employee count is updated; Granskog Data is new and is created. Each row gets its own result, so one bad row doesn't stop the others.
-3. **`GET /company?source=merged&since=…`** returns golden records changed since the given time, page by page.
+```bash
+dotnet run
+```
 
-The program uses `JsonNode` to keep it short. In a real integration, define a class for your entity type and use `ReadFromJsonAsync<T>()`. Fields without a value can be missing from a record, so make every property nullable.
+Nordlys Analytics AB now has 44 employees in its golden record, because the CRM has priority over the ERP, and Granskog Data AB is listed as a new company.
+
+The program reads responses as `JsonNode` to stay short. In a real integration, define a class for your entity type and use `ReadFromJsonAsync<T>()`. A record can leave out fields that have no value, so make every property nullable.
 
 > [!NOTE]
-> Merging runs in the background, a few seconds after a write. If step 3 doesn't show the new values yet, run it again a moment later, or call `POST /company/merge` first to merge straight away.
+> Grein merges in the background, usually within half a minute of a write. If step 4 still shows the old values, run the program again a little later, or call `POST /company/merge` before step 4: it returns once the merge has finished.
+
+![The history of Nordlys Analytics AB: 44 employees in the merged values, and the CRM change to 44 made by API — Quickstart.](../images/tutorial-api-quickstart-history.png)
 
 ## Next steps
 
-- [Keeping Another System in Sync](keeping-another-system-in-sync.md) turns step 3 into a reliable sync.
-- [The REST API](../guide/api.md) documents every endpoint, filter and error code.
+- [Keeping another system in sync](keeping-another-system-in-sync.md) turns step 4 into a reliable incremental sync.
+- [Analysing a Parquet export](analysing-a-parquet-export.md) downloads all golden records as one file instead of pages of JSON.
+- [REST API](../guide/api.md) documents every endpoint, filter and error code. The interactive reference is at <https://app.grein.se/api/docs>.
 
 ---
 

@@ -1,196 +1,102 @@
-# The REST API
+# REST API
 
-The REST API lets you read, write and manage records programmatically, look after their quality, and set up the data model. All endpoints are under `/api/v1` and require an [API key](api-keys.md). The API is available to workspaces whose plan includes API access.
+The REST API gives scripts and integrations full access to your master data: load records from an ERP or CRM, read golden records back incrementally, export Parquet files, set up entity types and fields, and work through stewardship questions. All endpoints are under `/api/v1`, take an [API key](api-keys.md), and are available if your plan includes API access.
 
-Interactive API documentation with request and response examples is available at `/api/docs` (Swagger UI). The API is also described in OpenAPI format, for code generators and AI coding tools: see [OpenAPI descriptions](#openapi-descriptions).
+Interactive documentation with request and response examples is at `/api/docs` (Swagger UI). For code generators and AI coding tools, the API is also described in OpenAPI format: see [OpenAPI descriptions](#openapi-descriptions).
 
-To load data into Power BI, Microsoft Fabric or other reporting tools, use the read-only [OData feed](odata.md) instead. It uses the same API keys.
+## Which interface to use
+
+Grein has three ways in. They use the same API keys and the same rules about what a key may see.
+
+| | [OData feed](odata.md) | REST API | [MCP](mcp.md) |
+|---|---|---|---|
+| **For** | Power BI, Fabric, Excel | Scripts, ETL jobs, integrations | AI apps and agents |
+| **Reads** | Golden records | Golden records, any source's values, history, stewardship work, the data model | Everything the REST API reads |
+| **Writes** | No | Records, stewardship answers, the data model | The same, through the REST API |
+| **Signs in with** | API key (Basic or Bearer) | API key (Bearer) | API key, or your own Grein account |
+| **Limits** | Two queries at a time per workspace | Your plan's requests per minute | Same as the REST API |
+
+![Power BI, Fabric and Excel read through the OData feed, scripts read and write through the REST API, and AI apps connect through MCP, which goes through the REST API.](../images/api-ways-in.svg)
+
+## Quick start
+
+Set your key in an environment variable, then list the entity types the key can see:
+
+```bash
+export GREIN_API_KEY="mdm_..."
+
+curl -s "https://app.grein.se/api/v1/entities" \
+  -H "Authorization: Bearer $GREIN_API_KEY"
+```
+
+Create or update two companies in the CRM source, matched on their unique field `org_number`:
+
+```bash
+curl -s -X PUT "https://app.grein.se/api/v1/company?source=crm" \
+  -H "Authorization: Bearer $GREIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '[
+        {"org_number": "556100-0001", "company_name": "Nordlys Analytics AB", "employees": 44},
+        {"org_number": "556100-0011", "company_name": "Granskog Data AB", "country": "SE"}
+      ]'
+```
+
+Read the golden records changed since a point in time:
+
+```bash
+curl -s "https://app.grein.se/api/v1/company?source=merged&since=2026-03-19T09:00:00Z" \
+  -H "Authorization: Bearer $GREIN_API_KEY"
+```
+
+The tutorials walk through the same steps as a complete script in [curl](../tutorials/api-quickstart-curl.md), [Python](../tutorials/api-quickstart-python.md), [Node.js](../tutorials/api-quickstart-nodejs.md), [PowerShell](../tutorials/api-quickstart-powershell.md) and [C#](../tutorials/api-quickstart-csharp.md).
+
+## Common tasks
+
+| You want to | Use |
+|---|---|
+| Load or update records from another system | A batch [upsert](#upsert-create-or-update), or [upload a file](#upload-a-file) for large loads. |
+| Keep a warehouse or another system in step with Grein | [List records](#list-records) with `since`, as in [Incremental sync](#incremental-sync). |
+| Load a whole table into a lakehouse | The [Parquet export](#export-records-as-parquet). |
+| Find out why a golden record has a value | [A record's values in every source](#a-records-values-in-every-source). |
+| Fix data quality from a script or an AI agent | The [stewardship](#stewardship) endpoints. |
+| Set up entity types and fields from code | [The data model](#the-data-model) endpoints. |
+| Report in Power BI or Fabric | The [OData feed](odata.md), not this API. |
 
 ## Authentication
 
-Include your API key as a Bearer token in the `Authorization` header:
+Send your API key as a Bearer token in the `Authorization` header:
 
 ```http
 Authorization: Bearer mdm_your_api_key_here
 ```
 
-All `POST` and `PUT` requests must send `Content-Type: application/json`. The only exception is [file upload](#upload-a-file), which uses `multipart/form-data`.
+`POST`, `PUT` and `PATCH` requests must send `Content-Type: application/json`, except [file upload](#upload-a-file), which uses `multipart/form-data`.
 
 A missing, unknown or disabled key returns `401 Unauthorized`. A valid key for a workspace that doesn't have API access returns `403 Forbidden`.
 
-What a key may do depends on its [role](api-keys.md#api-key-roles): a **Viewer** key can only read, so every `POST`, `PUT`, `PATCH` and `DELETE` request with it returns `403 Forbidden`. An **Editor** key can also create, change and delete records and answer [stewardship](#stewardship) questions. An **Admin** key can also change [the data model](#the-data-model).
+### Roles
+
+What a key may do depends on its [role](api-keys.md#api-key-roles):
+
+| Role | May |
+|---|---|
+| **Viewer** | Read. Every `POST`, `PUT`, `PATCH` and `DELETE` returns `403 Forbidden`. |
+| **Editor** | Also create, change and delete records, upload files, run a merge and answer [stewardship](#stewardship) questions. |
+| **Admin** | Also change [the data model](#the-data-model). |
+
+On a plan with read-only API access, every key works as a Viewer key, whatever its role.
+
+### Sensitivity
+
+The key's [sensitivity level](sensitivity.md) decides which entity types and fields exist for it. Fields above its level are left out of responses and ignored in request bodies; when a record is updated, their stored values stay as they are. An entity type with no fields the key may see returns `403 Forbidden`.
 
 ## Checking before you write: dry runs
 
-Every request that changes something takes `?dryRun=true`. The request is checked in full, as it would be when saved, and the answer says what would be saved, but nothing is written: no record changes, no enrichments run, and nothing appears in the audit log. Errors come back exactly as they would without `dryRun`.
+Every request that changes something takes `?dryRun=true`. Grein checks the request in full, as it would when saving, and answers with what would be saved, but writes nothing: no record changes, no enrichments run, and nothing in the audit log. Errors come back exactly as they would without `dryRun`.
 
-Use it to try a change before making it, for example to see how values would be stored after [transformations](validation-and-lookups.md), or what a change to a field would affect. AI agents should dry-run every change first and show it to a person before writing.
+Use it to try a change first: to see how values would be stored after [transformations](validation-and-lookups.md), or what a change to a field would affect. AI agents should dry-run every change and show it to a person before writing.
 
-The few requests that can't be checked without carrying them out (running a merge, uploading a file) refuse `dryRun` with `400 Bad Request` rather than ignore it.
-
-## OpenAPI descriptions
-
-The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) format, which code generators (such as OpenAPI Generator or NSwag), API tools (such as Postman) and AI coding assistants can read. There are two descriptions:
-
-| Address | Key | What it describes |
-|---|---|---|
-| `/api/openapi.json` | Not needed | The API in general. Records are shown as free-form objects, since their fields depend on the workspace. This is what `/api/docs` shows. |
-| `/api/v1/openapi.json` | Required | Your workspace's API. Every entity type has its own endpoints (`/api/v1/company`, `/api/v1/company/{recordId}`, …) and typed schemas of its fields. |
-
-**Use the workspace description** when you generate code or ask an AI tool to build an integration. In it:
-
-- Each entity type has a record schema (for example `CompanyRecord`) with one property per field, typed after the field: amounts and units as objects, enum fields with their allowed values, dates, numbers and booleans as such. Lookup fields such as country refer to a list of the valid codes (for example `CountryCode`).
-- The request schemas for creating, updating and upserting records (`CompanyCreate`, `CompanyUpdate`, `CompanyUpsert`) mark the fields that must be present: the required fields when creating, and the unique fields when upserting. The upsert endpoint is left out for entity types without a unique field.
-- The list and export endpoints have one filter parameter per field.
-- `source` lists your workspace's sources, and for writes only the ones the API can write to.
-- Field descriptions explain how values are written, for example that a reference field takes the referenced record's ID or its unique key value, and that a unit field's value is converted to the field's unit.
-
-Like the rest of the API, the workspace description only includes the entity types and fields within the key's [sensitivity clearance](sensitivity.md), and only the endpoints its [role](api-keys.md#api-key-roles) may call: a Viewer key's description has no endpoints that write. It reflects the data model when you fetch it: fetch it again after adding or changing entity types, fields or sources.
-
-```bash
-curl -s "https://app.grein.se/api/v1/openapi.json" \
-  -H "Authorization: Bearer $GREIN_API_KEY" -o grein-openapi.json
-```
-
-See [Working with AI Tools](ai-integrations.md) for how to use it with an AI coding assistant.
-
-## The data model
-
-These endpoints describe the workspace's entity types, fields, sources and lookup values, and with an Admin key change them. They make the same changes as the pages under **Entity Types** and **Sources**, with the same rules, and every change is recorded in the [audit log](audit.md) in the API key's name.
-
-### List entity types and fields
-
-```http
-GET /api/v1/entities
-GET /api/v1/entities?detail=full
-GET /api/v1/entities/{entityType}
-```
-
-Returns the active entity types with their fields. Only entity types and fields within the API key's [sensitivity clearance](sensitivity.md) are included; an entity type with no visible fields is left out. `GET /api/v1/entities/{entityType}` returns one entity type, in full.
-
-```json
-{
-  "data": [
-    {
-      "slug": "company",
-      "name": "Company",
-      "description": null,
-      "fields": [
-        {
-          "slug": "company_name",
-          "name": "Company name",
-          "description": null,
-          "datatype": "text",
-          "is_unique": true,
-          "is_required": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-`slug` is the machine name you use in URLs and request bodies. The [data dictionary](data-dictionary.md) in the web interface shows the same names.
-
-With `detail=full`, each entity type and field is described completely, in the same form the endpoints below accept:
-
-- **Entity type:** `sensitivity`, `auto_merge`, `retention_days`, the number of `records`, and `duplicate_detection` (its status and minimum match).
-- **Field:** `sensitivity`, `default_value`, `validation` (the rules, such as `maxLength` or `allowedValues`), `transformations`, `survivorship` (how the merged value is chosen), `retention_days` and `embeddings`.
-- **Depending on the field's type:** `reference` (the entity type it references and the unique field a value may name it by), `soft_reference` (for text fields that suggest links), `lookup` (the lookup type, its number of values and where to list them), `unit` (the unit type, its units and the unit values are stored in) and `format` (for [custom field types](entities-and-fields.md)).
-- **Per source:** `source_keys`, the required and unique settings that differ for one source.
-- **Duplicates:** `duplicates`, how the field is used to [find duplicates](stewardship.md#finding-duplicates).
-
-### Change the data model
-
-These endpoints need an **Admin** key. Changes to entity types and fields regenerate what the [OData feed](odata.md) and [AI query](ai-query.md) read, as changes in the web interface do.
-
-| Request | What it does |
-|---|---|
-| `POST /api/v1/entities` | Creates an entity type: `{ "name": "Supplier" }`, optionally with `slug`, `description`, `sensitivity`, `auto_merge` and `retention_days`. Without a `slug`, one is made from the name. |
-| `PATCH /api/v1/entities/{entityType}` | Changes an entity type. Only the properties you send change; the slug can't. |
-| `POST /api/v1/entities/{entityType}/fields` | Adds a field: at least `name` and `datatype`, plus any of the properties listed above. |
-| `PATCH /api/v1/entities/{entityType}/fields/{field}` | Changes a field. Only the properties you send change. The slug and datatype can't change: add a new field and remove the old one instead. |
-| `DELETE /api/v1/entities/{entityType}/fields/{field}` | Removes a field, as **Remove** does in the web interface. Its values are kept but no longer shown, and its slug is free to use again. |
-| `PUT /api/v1/entities/{entityType}/field-order` | Puts the fields in order: `{ "fields": ["name", "org_number", "country"] }`, every field once. |
-| `GET` and `PUT /api/v1/entities/{entityType}/duplicates` | Reads and changes how [duplicates are found](stewardship.md#finding-duplicates): `{ "min_match": 0.8, "fields": { "name": { "match": "similar" }, "org_number": { "match": "same" } } }`. Add `"check": true` to check every record again at once. |
-| `POST /api/v1/sources` | Creates a [source](sources.md): `{ "name": "Warehouse system" }`, optionally with a `slug`. |
-| `PUT /api/v1/source-order` | Puts the sources in priority order: `{ "sources": ["manual", "erp", "crm"] }`, every source but merged once. |
-
-A field definition looks like this:
-
-```json
-{
-  "name": "Organisation number",
-  "datatype": "text",
-  "is_unique": true,
-  "transformations": ["trim", "remove_whitespace"],
-  "validation": { "pattern": "^\\d{6}-?\\d{4}$", "customMessage": "Use the form 556677-8899." }
-}
-```
-
-`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`: [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
-
-A successful change returns `{ "data": …, "warnings": [] }` with what was saved, as `GET` describes it (`201 Created` when something was created). `warnings` says what the change does for others, for example that renaming a field renames its column in the OData feed, so reports that use it must be updated. Try a change with [`?dryRun=true`](#checking-before-you-write-dry-runs) first to see them.
-
-A definition that can't be saved returns `422` with every problem at once, keyed by property:
-
-```json
-{
-  "errors": {
-    "validation": "Unknown validation rule(s) for a number field: maxLength. It can have: min, max, precision, customMessage.",
-    "colour": "Unknown property."
-  }
-}
-```
-
-Unknown properties are refused rather than ignored. Read-only properties sent back unchanged from `GET` (such as `records` or `lookup`) are ignored. A key can't give anything a sensitivity above its own level, and settings that the workspace's plan doesn't include (sensitivity labels, retention periods) can't be changed.
-
-Nothing here deletes data: entity types are deactivated in the web interface, and removing a field keeps its values.
-
-### List sources
-
-```http
-GET /api/v1/sources
-```
-
-Returns all data sources ordered by priority, each with `slug`, `name` and `priority`.
-
-### Datatypes
-
-```http
-GET /api/v1/datatypes
-```
-
-Lists every `datatype` a field can have in this workspace, with a description of how its values are written: the built-in types, the lookup types, the unit types (`unit:mass`, with their units and the unit values are stored in) and the custom types (`custom:<name>`, with the format they check).
-
-```json
-{
-  "data": [
-    { "datatype": "amount", "kind": "builtin", "description": "An amount of money: { \"amount\": 1500, \"currency\": \"SEK\" }. Rules as for number." },
-    { "datatype": "country", "kind": "lookup", "name": "Country", "values": 249, "url": "/api/v1/lookups/country" },
-    { "datatype": "unit:mass", "kind": "unit", "units": ["kg", "g", "lb"], "stored_in": "kg" },
-    { "datatype": "custom:iban", "kind": "custom", "name": "IBAN", "format": { "pattern": "…", "message": "…" } }
-  ]
-}
-```
-
-### Lookup values
-
-```http
-GET /api/v1/lookups
-GET /api/v1/lookups/{lookupType}
-GET /api/v1/lookups/{lookupType}?q=Sweden
-```
-
-Fields such as country, currency or language take a code from a list that Grein maintains. `GET /api/v1/lookups` lists the lookup types. `GET /api/v1/lookups/{lookupType}` lists a type's values with their codes, names and properties. With `q`, it finds the value a name or alternative code stands for, as a write would translate it: `?q=Sweden` and `?q=SWE` both find `SE`.
-
-### A description for AI tools
-
-```http
-GET /api/v1/context.md
-```
-
-Returns a short description of the workspace in Markdown, written for AI assistants and agents: what Grein does, what the key may do, the sources in priority order, and every entity type with its fields, types, unique key and rules. It is much shorter than the OpenAPI description, so it fits easily in an AI tool's context. Like everything else, it only includes what the key may see.
+Two requests, running a merge and uploading a file, can't be checked without carrying them out. They refuse `dryRun` with `400 Bad Request` rather than ignore it.
 
 ## Reading records
 
@@ -200,19 +106,19 @@ Returns a short description of the workspace in Markdown, written for AI assista
 GET /api/v1/{entityTypeName}
 ```
 
-Returns a paginated list of records. Supports the following query parameters:
+Returns a page of records.
 
 | Parameter | Default | Description |
 |---|---|---|
-| `page` | 1 | Page number (starts at 1). |
+| `page` | 1 | Page number, from 1. |
 | `pageSize` | 50 | Records per page (1–200). |
-| `source` | `merged` | Which source's values to return. With a source other than `merged`, only records that have values from that source are listed. An unknown source name returns `400`. |
-| `since` | *none* | ISO 8601 timestamp. Only returns records created or changed after this time. See [Incremental sync](#incremental-sync). |
-| `q` | *none* | Text search: only records with a text value that contains this, in any field the key may see. |
+| `source` | `merged` | Which source's values to return. With a source other than `merged`, only records that have values from that source are listed. An unknown source returns `400`. |
+| `since` | *none* | ISO 8601 timestamp: only records created or changed after it. See [Incremental sync](#incremental-sync). |
+| `q` | *none* | Text search: records with a text value that contains this, in any field the key may see. |
 
-**Field filtering:** any other query parameter is treated as a filter on the field with that machine name. For example, `?country=US&status=active` returns only records where the `country` field equals "US" and the `status` field equals "active". Filters are exact matches. Dates are written as `YYYY-MM-DD` and booleans as `true`/`false` (or `1`/`0`). A percent field is filtered on the percentage as the API returns it: `?rate=12.5` for 12.5%. On an amount field the filter matches the currency code, and on a unit field it matches the unit. An unknown field name, a field outside the key's clearance, or a value that doesn't fit the field type returns `400 Bad Request`.
+**Filters.** Any other parameter filters on the field with that machine name: `?country=SE&status=active` returns records whose `country` is `SE` and `status` is `active`. Filters are exact matches. Write dates as `YYYY-MM-DD` and booleans as `true`/`false` (or `1`/`0`). A percent field is filtered on the percentage as the API returns it (`?rate=12.5` for 12.5%), an amount field on its currency code, a unit field on its unit, a lookup field on its code and a reference field on the referenced record's ID. An unknown field, a field outside the key's clearance, or a value that doesn't fit the field type returns `400 Bad Request`.
 
-**Conditions:** for more than exact matches, add a dot and an operator to the field's machine name. These are the conditions of the record grid's advanced filters, and they mean the same:
+**Conditions.** For more than exact matches, add a dot and an operator to the field's machine name. These are the conditions of the record grid's advanced filters, and they mean the same:
 
 | Operator | Matches | Example |
 |---|---|---|
@@ -222,9 +128,9 @@ Returns a paginated list of records. Supports the following query parameters:
 | `starts` | Begins with the text (text fields only) | `?postcode.starts=11` |
 | `null`, `notnull` | Has no value, has a value (give no value) | `?vat_number.null` |
 
-Conditions and filters are combined with AND: `?country=SE&employees.gte=50&vat_number.null` finds Swedish companies with 50 or more employees and no VAT number. With a source other than `merged`, they apply to that source's values. An unknown operator, or `like` on a field that isn't text, returns `400 Bad Request`.
+Filters and conditions are combined with AND: `?country=SE&employees.gte=50&vat_number.null` finds Swedish companies with 50 or more employees and no VAT number. For OR, make several requests. With a source other than `merged`, they apply to that source's values. An unknown operator, or `like` on a field that isn't text, returns `400 Bad Request`.
 
-Response format:
+The response:
 
 ```json
 {
@@ -244,16 +150,7 @@ Response format:
 }
 ```
 
-Field values are returned under the field's machine name. Most types are plain JSON values; a few have a specific shape:
-
-| Field type | Value |
-|---|---|
-| Amount | `{ "currency": "SEK", "amount": 1500 }` |
-| Unit | `{ "unit": "kg", "value": 12.5 }` |
-| Percent | The percentage as a number: 25% is `25`. |
-| Reference | The ID of the referenced record. |
-
-A field that has no value may be missing from the record object, so treat a missing field the same as `null`.
+Values are under the field's machine name, in the formats listed in [Field values](#field-values). A field without a value may be missing from the record object, so treat a missing field as `null`.
 
 ### Get a single record
 
@@ -261,7 +158,7 @@ A field that has no value may be missing from the record object, so treat a miss
 GET /api/v1/{entityTypeName}/{recordId}
 ```
 
-Returns a single record by ID, in the same format as the items in the list. Supports the `source` query parameter.
+Returns one record, in the same format as the items in the list. Takes the `source` parameter.
 
 ### Count records
 
@@ -277,7 +174,7 @@ Returns how many records match, as `{ "count": 128 }`, without reading them. Tak
 GET /api/v1/{entityTypeName}/{recordId}/sources
 ```
 
-Returns the record's merged values, with the source each one came from, and its values in every source that has any, in priority order. Use it to explain why a merged value is what it is.
+Returns the record's merged values with the source each one came from, and its values in every source that has any, in priority order. Use it to explain why a merged value is what it is.
 
 ```json
 {
@@ -307,7 +204,7 @@ Returns the record's merged values, with the source each one came from, and its 
 GET /api/v1/{entityTypeName}/{recordId}/history
 ```
 
-Returns every change to the record's values, the newest first: the field, the source, the value it got (`null` when it was cleared), when, and who made it. Changes made with an API key are shown as made by "API — " followed by the key's label.
+Returns every change to the record's values, newest first: the field, the source, the value it got (`null` when it was cleared), when, and who made it. Changes made with an API key show as made by "API — " followed by the key's label.
 
 ```json
 {
@@ -323,11 +220,63 @@ Returns every change to the record's values, the newest first: the field, the so
 GET /api/v1/{entityTypeName}/export
 ```
 
-Downloads all matching records as an Apache Parquet file. Supports the same `source`, `since`, `q`, filter and condition parameters as the list endpoint. If no records match, the endpoint returns `404 Not Found`.
+Downloads every matching record as an Apache Parquet file. Takes the same `source`, `since`, `q`, filter and condition parameters as the list. If no records match, it returns `404 Not Found`.
 
-The file has the columns `_record_id`, `_created_at` and `_updated_at`, followed by one column per field, named after the field's machine name. Amount and unit values are written as text, currency first and unit last (`SEK 1500`, `12.5 kg`), and reference fields hold the referenced record's ID.
+The file has the columns `_record_id`, `_created_at` and `_updated_at`, then one column per field, named after the field's machine name. Amount and unit values are written as text, currency first and unit last (`SEK 1500`, `12.5 kg`), and reference fields hold the referenced record's ID.
 
-## Creating records
+## Incremental sync
+
+The `since` parameter on the list, count and export endpoints returns only records created or changed after a point in time. That includes changes Grein makes on its own: merged values being recalculated, [retention policies](entities-and-fields.md#retention-policies) removing values, and references being cleared because the referenced record was deleted.
+
+A typical sync loop:
+
+1. Fetch records with `?source=merged&since=2026-03-19T00:00:00Z`, following `page` until you reach `totalPages`.
+2. Insert or update the records by `id` in your destination.
+3. Store the highest `updatedAt` you received, for the next sync.
+
+Start each sync a few minutes before the stored timestamp, for example 5 minutes, and let the update by `id` absorb the overlap. A change that was still being saved during your previous sync can carry a slightly earlier timestamp than records you already received; the overlap makes sure you don't miss it.
+
+> [!NOTE]
+> Deleted records no longer appear in the API, so an incremental sync doesn't see deletions. Reload in full now and then to remove them from your destination.
+
+## Field values
+
+Most field types are plain JSON values. These are the formats, as the API returns them and as you write them:
+
+| Field type | Returned as | Written as |
+|---|---|---|
+| Text, enum, custom types | A string | A string |
+| Number | A number | A number |
+| Percent | The percentage: 25% is `25` | The same |
+| Date | A date-time at midnight UTC: `"2026-03-19T00:00:00.000Z"` | `"2026-03-19"` |
+| Boolean | `true` or `false` | The same |
+| Amount | `{ "currency": "SEK", "amount": 1500 }` | The same |
+| Unit | `{ "unit": "kg", "value": 12.5 }` | The same, in any unit of the type; converted to the field's unit if it has one |
+| Lookup (country, currency…) | The code: `"SE"` | The code, a name or an alternative code: `"Sweden"` and `"SWE"` are stored as `SE` |
+| Reference | The referenced record's ID, as a string: `"7"` | The referenced record's value in the reference field's lookup field, for example a product's SKU |
+
+Your workspace's [OpenAPI description](#openapi-descriptions) names each reference field's lookup field. Older reference fields without a lookup field take the referenced record's ID instead.
+
+## Writing records
+
+Every write names the [source](sources.md) the values belong to, in a `source` field or the `?source=` parameter. It can't be `merged` or `manual`. Grein applies the same [transformations and validation rules](validation-and-lookups.md) as the web interface. A value that fails validation returns `422` with a map of field errors, unless the field is set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors). The unique key is always checked, also when another field's error is deferred.
+
+### Upsert (create or update)
+
+```http
+PUT /api/v1/{entityTypeName}
+```
+
+Creates a record or updates an existing one, matched on the entity type's [unique fields](entities-and-fields.md). This is the endpoint for data integrations: it handles new and existing records in one call, so a sync can safely run again.
+
+- Every unique field must be in the body (`422` otherwise), and an entity type without a unique field can't be upserted (`422`).
+- One match: the record is updated. Fields left out of the body keep their current values.
+- No match: a new record is created.
+- Several matches: `409 Conflict`.
+
+A single object returns `200 OK` (updated) or `201 Created` (created) with the record.
+
+Send an **array** to upsert many records in one call. Each row is processed on its own, and the response is an array with one result per row, in the same order: the record, or an object with `error` or `errors` for a row that failed. The status is `200 OK` when every row succeeded and `207 Multi-Status` when at least one failed. Each row is written to the source in its own `source` field; a row without one uses `?source=`, or else the first row's source.
 
 ### Create a record
 
@@ -335,7 +284,7 @@ The file has the columns `_record_id`, `_created_at` and `_updated_at`, followed
 POST /api/v1/{entityTypeName}
 ```
 
-Creates a new record. The request body must include a `source` field naming the [source](sources.md) the data belongs to (it can't be `merged` or `manual`), plus the field values:
+Creates a new record, without matching it to existing ones:
 
 ```json
 {
@@ -348,27 +297,17 @@ Creates a new record. The request body must include a `source` field naming the 
 
 Returns `201 Created` with the new record, including its `id`. The values in the response are the ones stored for that source.
 
-Amount and unit fields take an object, for example `{ "currency": "EUR", "amount": 99.5 }` or `{ "unit": "kg", "value": 12.5 }`. A reference field accepts either the referenced record's ID or its unique key value, for example the referenced product's SKU.
-
-[Transformations and validation rules](validation-and-lookups.md) are applied as in the web interface. If a value fails validation, the request returns `422` with a map of field errors, unless the field is set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors). The unique key is checked too, also when another field's error is deferred.
-
-### Upsert (create or update)
+### Update by ID
 
 ```http
-PUT /api/v1/{entityTypeName}
+PUT /api/v1/{entityTypeName}/{recordId}
 ```
 
-Creates a new record or updates an existing one, matched by the entity type's [unique fields](entities-and-fields.md). Every unique field must be present in the body. If exactly one record matches, it is updated (fields left out of the body keep their current values). If no record matches, a new one is created. If several records match, the request fails with `409 Conflict`. An entity type without a unique field can't be upserted (`422`).
-
-A single object returns `200 OK` (updated) or `201 Created` (created) with the record.
-
-You can also send an **array** of objects to upsert many records in one call. Each row is processed on its own, and the response is an array with one result per row, in the same order: either the record, or an object with `error` or `errors` for a row that failed. The status is `200 OK` when every row succeeded and `207 Multi-Status` when at least one failed. Each row is written to the source in its own `source` field. A row without one uses the `?source=` query parameter, or else the first object's source.
-
-This is the recommended endpoint for data integrations, as it handles both new and existing records in a single call.
+Updates a record's values in the source given in `source`. This is a partial update: fields left out of the body keep their current values, and `null` clears a value.
 
 ### Checking records before writing them
 
-Add `?dryRun=true` to create, upsert or update requests to check the records without writing them. Each record is transformed and validated as it would be, and the answer says what would happen instead of returning the record:
+Add `?dryRun=true` to a create, upsert or update to check the records without writing them. Each record is transformed and validated, and the answer says what would happen instead of returning the record:
 
 ```json
 {
@@ -380,9 +319,9 @@ Add `?dryRun=true` to create, upsert or update requests to check the records wit
 }
 ```
 
-`action` is `create` or `update`, `id` the record that would be updated, and `values` the values as they would be stored for the source, after transformations and lookups (here, "Sweden" became `SE`). `warnings` lists values that break a rule of a field set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors): they would be saved, but left out of the merged record until corrected. Values that would be refused return `422` as usual.
+`action` is `create` or `update`, and `id` the record that would be updated. `values` are the values as they would be stored for the source, after transformations and lookups (here "Sweden" became `SE`). `warnings` lists values that break a rule of a field set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors): they would be saved, but left out of the merged record until corrected. Values that would be refused return `422` as usual.
 
-An upsert of an array is answered with one such result per row. Rows are checked against the records already stored, not against each other, so two rows with the same unique key both show as `create`.
+An array upsert gets one such result per row. Rows are checked against the records already stored, not against each other, so two rows with the same unique key both show as `create`.
 
 ### Upload a file
 
@@ -390,14 +329,14 @@ An upsert of an array is answered with one such result per row. Rows are checked
 POST /api/v1/{entityTypeName}/upload
 ```
 
-Bulk-imports a CSV, TSV or other delimited text file, or an Apache Parquet file. Send it as `multipart/form-data` with the file in a `file` part and the source name in a `source` part (or as a `?source=` query parameter).
+Imports a CSV, TSV or other delimited text file, or an Apache Parquet file, in one request. Send it as `multipart/form-data`, with the file in a `file` part and the source name in a `source` part (or the `?source=` parameter).
 
-- For delimited files, the delimiter is detected automatically.
-- Column headers are matched to field machine names, ignoring case. Columns that don't match a field, or that belong to a field outside the key's clearance, are ignored.
-- Rows are matched to existing records by unique key, so existing records are updated and new ones created.
-- Files can be up to 50 MB. Parquet files can have up to 100,000 rows; nested column types (arrays, maps, structs) are skipped. A Parquet file that is too large or can't be read returns `422` with the reason.
+- The delimiter is detected automatically.
+- Column headers are matched to field machine names, ignoring case. Columns that match no field, or a field outside the key's clearance, are ignored.
+- Rows are matched to existing records by unique key: existing records are updated and new ones created.
+- Files can be up to 50 MB. Parquet files can have up to 100,000 rows, and nested column types (arrays, maps, structs) are skipped. A file that can't be read, or that has no column matching a field, returns `422` with the reason.
 
-Valid rows are imported and invalid rows are skipped. The response reports what happened:
+Valid rows are imported and invalid rows skipped. The response says what happened:
 
 ```json
 {
@@ -410,27 +349,15 @@ Valid rows are imported and invalid rows are skipped. The response reports what 
 }
 ```
 
-## Updating records
-
-### Update by ID
-
-```http
-PUT /api/v1/{entityTypeName}/{recordId}
-```
-
-Updates an existing record's values for the source given in `source`. This is a **partial update**: fields not included in the request body keep their current values. Only the specified fields are overwritten.
-
-## Deleting records
-
 ### Delete a record
 
 ```http
 DELETE /api/v1/{entityTypeName}/{recordId}
 ```
 
-Deletes the record's values for one source. The source is required, as a `source` query parameter or a `source` field in a JSON body. When no other source has values for the record, the record itself is deleted. Returns `{ "ok": true }`. With `?dryRun=true`, it only checks that the record could be deleted.
+Deletes the record's values in one source, given as a `source` parameter or a `source` field in a JSON body. When no other source has values for the record, the record itself is deleted. Returns `{ "ok": true }`. With `?dryRun=true`, it only checks that the record could be deleted.
 
-If other records reference this record, the request fails with `409 Conflict` and lists the referencing fields:
+If other records refer to this one, the request fails with `409 Conflict` and lists the referring fields:
 
 ```json
 {
@@ -441,22 +368,20 @@ If other records reference this record, the request fails with `409 Conflict` an
 }
 ```
 
-## Merging
-
 ### Trigger a merge
 
 ```http
 POST /api/v1/{entityTypeName}/merge
 ```
 
-Runs the merge for the specified entity type, consolidating values from all sources into the golden record, and returns `{ "ok": true }` when it has finished. See [Merging Data Sources](merging.md).
+Merges the entity type's records now, combining every source's values into the golden records, and returns `{ "ok": true }` when it has finished. Use it when the entity type isn't merged automatically, or to read merged values straight after writing. See [Merging](merging.md).
 
 ## Stewardship
 
-These endpoints are the [stewardship](stewardship.md) work of the web interface: values to correct, and the questions of the **Compare** page. Reading them needs any key; answering needs an Editor key. Answers are recorded in the [audit log](audit.md) in the key's name.
+These endpoints are the [stewardship](stewardship.md) work of the web interface: values to correct, and the questions on the **Compare** page. Any key can read them; answering needs an Editor key. Answers are recorded in the [audit log](audit.md) in the key's name.
 
 > [!IMPORTANT]
-> In the web interface, an answer can be undone for a minute. Answers given through the API can't be undone. Combining two records can only be reversed by hand, so have an AI agent propose answers and let a person confirm them, or check each one with `?dryRun=true` first.
+> In the web interface, an answer can be undone for a minute. Answers given through the API can't. Combining two records can only be reversed by hand, so have an AI agent propose answers for a person to confirm, or check each one with `?dryRun=true` first.
 
 ### Values to correct
 
@@ -465,7 +390,7 @@ GET /api/v1/{entityTypeName}/corrections
 GET /api/v1/{entityTypeName}/corrections?source=erp&page=2
 ```
 
-Lists the records that need correcting, one source at a time, like the **Correct values** view: records missing part of their unique key (incomplete, so they can't be merged), and records with a value that breaks a field's rule (kept, but left out of the merged record until corrected). Without `source`, it shows the source with the most to correct.
+Lists the records that need correcting, one source at a time, like **Correct values** in the web interface: records missing part of their unique key (incomplete, so they can't be merged), and records with a value that breaks a field's rule (kept, but left out of the merged record until corrected). Without `source`, you get the source with the most to correct.
 
 ```json
 {
@@ -494,7 +419,7 @@ GET /api/v1/{entityTypeName}/review/pairs
 POST /api/v1/{entityTypeName}/review/pairs
 ```
 
-`GET` lists pairs of records that may be the same thing, the most alike first, ten at a time (`page`, and `pageSize` up to 20):
+`GET` lists pairs of records that may be the same thing, most alike first, ten at a time (`page`, and `pageSize` up to 20). Each pair has a `kind`:
 
 - `incomplete`: a record missing part of its unique key (`a`), and a complete record it may belong to (`b`).
 - `duplicate`: two complete records found by the entity type's [duplicate settings](stewardship.md#finding-duplicates).
@@ -507,8 +432,8 @@ Each pair comes with what combining it would give: `keep` (the record that would
 { "kind": "duplicate", "a": 41, "b": 42, "answer": "same", "keep": 42, "choices": { "17:3": 41 } }
 ```
 
-- `"answer": "same"` combines the records into one, as **Same** does on the Compare page. For a duplicate pair, `keep` chooses the record to keep (the older one otherwise); an incomplete record always joins the complete one. `choices` settles collisions: each collision's `key`, with the ID of the record whose value to keep. Without a choice, the newer value is kept. The answer gives `keptId` and `removedId`.
-- `"answer": "different"` says the records are different things: the pair isn't suggested again unless they become more alike.
+- `"answer": "same"` combines the records into one, as **Same** does on the Compare page, and returns `keptId` and `removedId`. For a duplicate pair, `keep` chooses the record to keep (otherwise the older one); an incomplete record always joins the complete one. `choices` settles collisions: each collision's `key`, with the ID of the record whose value to keep. Without a choice, the newer value is kept.
+- `"answer": "different"` says the records are different things. The pair isn't suggested again unless they become more alike.
 
 With `?dryRun=true`, a `same` answer returns the combined record (`pair`) with your `keep` and `choices`, so you can check it before combining. A pair that has already been answered returns `404 Not Found`.
 
@@ -538,46 +463,195 @@ For a text field set to suggest references, `GET` lists texts that may name a re
 }
 ```
 
-`POST` answers one: `{ "field": "company_name", "text": "Fjallvind", "answer": "link", "referenceId": 7 }` links every record whose field says the text to that candidate, and `"answer": "not_linked"` says it names none of them.
+`POST` answers one. `{ "field": "company_name", "text": "Fjallvind", "answer": "link", "referenceId": 7 }` links every record whose field says that text to the candidate, and `"answer": "not_linked"` says it names none of them. The answer gives the number of records linked, as `records`.
 
-## Incremental sync
+## The data model
 
-The `since` parameter on the list and export endpoints enables efficient incremental synchronisation. Pass the timestamp of your last sync, and only records that have been created or changed after it are returned. That includes changes the platform makes on its own: merged values being recalculated, [retention policies](entities-and-fields.md#retention-policies) removing values, and references being cleared because the referenced record was deleted.
+These endpoints describe the workspace's entity types, fields, sources and lookup values, and with an Admin key change them. They make the same changes as the **Schemas** and **Sources** pages, with the same rules, and every change is recorded in the [audit log](audit.md) in the key's name.
 
-A typical sync loop:
+### List entity types and fields
 
-1. Fetch records with `?source=merged&since=2026-03-19T00:00:00Z`, following `page` until you reach `totalPages`.
-2. Process the returned records, inserting or updating them by `id` in your destination.
-3. Store the highest `updatedAt` you received, for the next sync.
+```http
+GET /api/v1/entities
+GET /api/v1/entities?detail=full
+GET /api/v1/entities/{entityType}
+```
 
-Start each sync a few minutes *before* the stored timestamp, for example 5 minutes, and let the update by `id` absorb the overlap. A change that was still being saved during your previous sync can carry a slightly earlier timestamp than records you already received; the overlap makes sure you don't miss it.
+Returns the active entity types with their fields, within the key's [sensitivity clearance](sensitivity.md); an entity type with no visible fields is left out. `GET /api/v1/entities/{entityType}` returns one entity type, in full.
 
-> [!NOTE]
-> Deleted records no longer appear in the API, so an incremental sync doesn't see deletions. Reload in full periodically to remove them from your destination.
+```json
+{
+  "data": [
+    {
+      "slug": "company",
+      "name": "Company",
+      "description": null,
+      "fields": [
+        {
+          "slug": "company_name",
+          "name": "Company name",
+          "description": null,
+          "datatype": "text",
+          "is_unique": true,
+          "is_required": true
+        }
+      ]
+    }
+  ]
+}
+```
+
+`slug` is the machine name you use in URLs and request bodies, as shown in the [data dictionary](data-dictionary.md).
+
+With `detail=full`, each entity type and field is described completely, in the form the endpoints below accept:
+
+| Part | Properties |
+|---|---|
+| Entity type | `sensitivity`, `auto_merge`, `retention_days`, the number of `records`, and `duplicate_detection` (its status and minimum match). |
+| Field | `sensitivity`, `default_value`, `validation` (rules such as `maxLength` or `allowedValues`), `transformations`, `survivorship` (how the merged value is chosen), `retention_days` and `embeddings`. |
+| Field, by type | `reference` (the entity type it refers to and the unique field a value names it by), `soft_reference` (text fields that suggest links), `lookup` (the lookup type, its number of values and where to list them), `unit` (the unit type, its units and the unit values are stored in) and `format` (for [custom field types](entities-and-fields.md)). |
+| Field, per source | `source_keys`: required and unique settings that differ for one source. |
+| Field, duplicates | `duplicates`: how the field is used to [find duplicates](stewardship.md#finding-duplicates). |
+
+### Change the data model
+
+These endpoints need an **Admin** key. Changes to entity types and fields update what the [OData feed](odata.md) and [AI query](ai-query.md) read, as changes in the web interface do.
+
+| Request | What it does |
+|---|---|
+| `POST /api/v1/entities` | Creates an entity type: `{ "name": "Supplier" }`, optionally with `slug`, `description`, `sensitivity`, `auto_merge` and `retention_days`. Without a `slug`, one is made from the name. |
+| `PATCH /api/v1/entities/{entityType}` | Changes an entity type. Only the properties you send change; the slug can't. |
+| `POST /api/v1/entities/{entityType}/fields` | Adds a field: at least `name` and `datatype`, plus any of the properties listed above. |
+| `PATCH /api/v1/entities/{entityType}/fields/{field}` | Changes a field. Only the properties you send change. The slug and datatype can't: add a new field and remove the old one instead. |
+| `DELETE /api/v1/entities/{entityType}/fields/{field}` | Removes a field, as **Remove** does in the web interface. Its values are kept but no longer shown, and its slug is free to use again. |
+| `PUT /api/v1/entities/{entityType}/field-order` | Puts the fields in order: `{ "fields": ["name", "org_number", "country"] }`, every field once. |
+| `GET` and `PUT /api/v1/entities/{entityType}/duplicates` | Reads and changes how [duplicates are found](stewardship.md#finding-duplicates): `{ "min_match": 0.8, "fields": { "name": { "match": "similar" }, "org_number": { "match": "same" } } }`. A field's setting can also have `rules_out` (with `same`: different values mean different records) and `by_meaning` (with `similar`: compare text by meaning). `min_match` is from 0.4 to 1. Add `"check": true` to check every record again at once. |
+| `POST /api/v1/sources` | Creates a [source](sources.md): `{ "name": "Warehouse system" }`, optionally with a `slug`. |
+| `PUT /api/v1/source-order` | Puts the sources in priority order: `{ "sources": ["manual", "erp", "crm"] }`, every source except merged once. |
+
+A field definition:
+
+```json
+{
+  "name": "Organisation number",
+  "datatype": "text",
+  "is_unique": true,
+  "transformations": ["trim", "remove_whitespace"],
+  "validation": { "pattern": "^\\d{6}-?\\d{4}$", "customMessage": "Use the form 556677-8899." }
+}
+```
+
+`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`. [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
+
+A successful change returns `{ "data": …, "warnings": [] }` with what was saved, as `GET` describes it (`201 Created` when something was created). `warnings` says what the change does for others, for example that renaming a field renames its column in the OData feed, so reports that use it must be updated. A dry run answers `200` with the same body plus `"dryRun": true`: try changes with [`?dryRun=true`](#checking-before-you-write-dry-runs) first to see the warnings.
+
+A definition that can't be saved returns `422` with every problem at once, keyed by property:
+
+```json
+{
+  "errors": {
+    "validation": "Unknown validation rule(s) for a number field: maxLength. It can have: min, max, precision, customMessage.",
+    "colour": "Unknown property."
+  }
+}
+```
+
+Unknown properties are refused rather than ignored. Read-only properties sent back unchanged from `GET` (such as `records` or `lookup`) are ignored. A key can't give anything a sensitivity above its own level, and settings your plan doesn't include (sensitivity labels, retention periods) can't be changed.
+
+Nothing here deletes data: entity types are deactivated in the web interface, and removing a field keeps its values.
+
+### List sources
+
+```http
+GET /api/v1/sources
+```
+
+Returns every source in priority order, each with `slug`, `name` and `priority`.
+
+### Datatypes
+
+```http
+GET /api/v1/datatypes
+```
+
+Lists every `datatype` a field can have in this workspace, with how its values are written: the built-in types, the lookup types, the unit types (`unit:mass`, with their units and the unit values are stored in) and the custom types (`custom:<name>`, with the format they check).
+
+```json
+{
+  "data": [
+    { "datatype": "amount", "kind": "builtin", "description": "An amount of money: { \"amount\": 1500, \"currency\": \"SEK\" }. Rules as for number." },
+    { "datatype": "country", "kind": "lookup", "name": "Country", "values": 249, "url": "/api/v1/lookups/country" },
+    { "datatype": "unit:mass", "kind": "unit", "units": ["kg", "g", "lb"], "stored_in": "kg" },
+    { "datatype": "custom:iban", "kind": "custom", "name": "IBAN", "format": { "pattern": "…", "message": "…" } }
+  ]
+}
+```
+
+### Lookup values
+
+```http
+GET /api/v1/lookups
+GET /api/v1/lookups/{lookupType}
+GET /api/v1/lookups/{lookupType}?q=Sweden
+```
+
+Fields such as country, currency or language take a code from a list that Grein maintains. `GET /api/v1/lookups` lists the lookup types, and `GET /api/v1/lookups/{lookupType}` a type's values with their codes, names and properties. With `q`, it finds the value a name or alternative code stands for, as a write would translate it: `?q=Sweden` and `?q=SWE` both find `SE`.
+
+### A description for AI tools
+
+```http
+GET /api/v1/context.md
+```
+
+Returns a short Markdown description of the workspace, written for AI assistants and agents: what Grein does, what the key may do, the sources in priority order, and every entity type with its fields, types, unique key and rules. It's much shorter than the OpenAPI description, so it fits easily in an AI tool's context. It only includes what the key may see.
+
+## OpenAPI descriptions
+
+The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) format, which code generators (OpenAPI Generator, NSwag), API tools (Postman) and AI coding assistants can read. There are two descriptions:
+
+| Address | Key | What it describes |
+|---|---|---|
+| `/api/openapi.json` | Not needed | The API in general. Records are free-form objects, since their fields depend on the workspace. This is what `/api/docs` shows. |
+| `/api/v1/openapi.json` | Required | Your workspace's API. Every entity type has its own endpoints (`/api/v1/company`, `/api/v1/company/{recordId}`, …) and typed schemas of its fields. |
+
+Use the workspace description when you generate code or ask an AI tool to build an integration. In it:
+
+- Each entity type has a record schema (for example `CompanyRecord`) with one property per field, typed after the field: amounts and units as objects, enum fields with their allowed values, dates, numbers and booleans as such. Lookup fields such as country refer to a list of the valid codes (for example `CountryCode`).
+- The request schemas for creating, updating and upserting (`CompanyCreate`, `CompanyUpdate`, `CompanyUpsert`) mark the fields that must be present: the required fields when creating, the unique fields when upserting. Entity types without a unique field have no upsert endpoint.
+- The list and export endpoints have one filter parameter per field.
+- `source` lists your workspace's sources; for writes, only the ones the API can write to.
+- Field descriptions explain how values are written, for example which field a reference field looks records up by, and which unit a unit field's values are converted to.
+
+The workspace description only includes the entity types and fields within the key's [sensitivity clearance](sensitivity.md), and only the endpoints its [role](api-keys.md#api-key-roles) may call: a Viewer key's description has no endpoints that write. It reflects the data model when you fetch it, so fetch it again after adding or changing entity types, fields or sources.
+
+```bash
+curl -s "https://app.grein.se/api/v1/openapi.json" \
+  -H "Authorization: Bearer $GREIN_API_KEY" -o grein-openapi.json
+```
+
+See [AI tools](ai-integrations.md) for using it with an AI coding assistant.
 
 ## Error responses
 
-The API uses standard HTTP status codes:
-
 | Status | Meaning |
 |---|---|
-| `400` | Bad request: a request body that isn't valid JSON, unknown filter field or condition, malformed filter value, invalid `since` value, unknown `source` when reading, no file in an upload, or `dryRun` on a request that can't be checked without carrying it out. |
+| `400` | Bad request: a body that isn't valid JSON, an unknown filter field or condition, a malformed filter value, an invalid `since`, an unknown `source` when reading, an upsert's unique field value that doesn't fit the field, an invalid stewardship answer, no file in an upload, or `dryRun` on a request that can't be checked without carrying it out. |
 | `401` | Unauthorised: missing, invalid or disabled API key. |
-| `403` | Forbidden: the workspace doesn't have API access, the key's role doesn't allow the request (a Viewer key writing, or a key without the Admin role changing the data model), the key's sensitivity clearance doesn't cover any of the entity type's fields, the entity type is deactivated (read-only), or a plan limit on storage or records has been reached. |
+| `403` | Forbidden: the workspace doesn't have API access, the key's role doesn't allow the request (a Viewer key writing, any key writing on a plan with read-only API access, or a key without the Admin role changing the data model), the key's sensitivity clearance covers none of the entity type's fields, the entity type is deactivated (read-only), or a plan limit (storage, records, entity types or sources) has been reached. |
 | `404` | Not found: the entity type, field or record doesn't exist, or a stewardship question has already been answered. |
-| `409` | Conflict: ambiguous upsert match, or the record has dependents that prevent deletion. |
+| `409` | Conflict: an upsert matched several records, or the record has dependents that prevent deletion. |
 | `415` | Unsupported media type: write requests must use `Content-Type: application/json` (uploads: `multipart/form-data`). |
-| `422` | Unprocessable: field validation errors, a missing, unknown or reserved `source` when writing, or a data model change that can't be saved. |
-| `429` | Too many requests: rate limit exceeded. See [Rate limiting](#rate-limiting). |
+| `422` | Unprocessable: field validation errors, a missing, unknown or reserved `source` when writing, an upsert without every unique field, a file that can't be imported, or a data model change that can't be saved. |
+| `429` | Too many requests: see [Rate limiting](#rate-limiting). |
 | `503` | Service unavailable: the workspace is under maintenance. See [Maintenance](#maintenance). |
 
-Error response format:
+Errors have this format:
 
 ```json
 { "error": "Entity type \"foo\" not found." }
 ```
 
-Validation error format, a map of field names to error messages:
+Validation errors are a map of field names to messages:
 
 ```json
 {
@@ -590,36 +664,32 @@ Validation error format, a map of field names to error messages:
 
 ## Rate limiting
 
-API requests can be rate-limited per workspace. The limit is set by the platform administrator as a maximum number of requests per minute, shared by all API keys of the workspace. When a limit is set, every response carries the standard rate-limit headers ([IETF draft-7](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/07/)):
+Your plan can limit the API to a number of requests per minute, shared by all API keys and connected apps of the workspace. When there is a limit, every response carries the standard rate-limit headers ([IETF draft-7](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/07/)):
 
 | Header | Example | Description |
 |---|---|---|
 | `RateLimit-Policy` | `100;w=60` | The limit and the length of the window in seconds. |
 | `RateLimit` | `limit=100, remaining=42, reset=17` | The limit, the requests remaining in the current window, and the seconds until the window resets. |
 
-When the limit is exceeded, the API returns `429 Too Many Requests` with a `Retry-After` header (in seconds) and a JSON error body:
+Over the limit, the API returns `429 Too Many Requests` with a `Retry-After` header (in seconds) and this body:
 
 ```json
 { "error": "API rate limit exceeded. Please retry after the window resets." }
 ```
 
-Use `remaining` and `reset` to implement backoff in your integration. If no rate limit is set for the workspace, requests are not throttled and these headers are omitted.
+Use `remaining` and `reset` to back off in your integration. Without a limit, requests aren't throttled and the headers are left out.
+
+The [OData feed](odata.md) has no rate limit, so a Power BI refresh can't fail halfway because it fetches many pages. Instead, each workspace runs at most two OData queries at a time; further requests wait their turn.
 
 ## Maintenance
 
-The platform administrator can put a workspace under maintenance for a short time, for example to restore its data. While it is under maintenance, every request with one of its API keys returns `503 Service Unavailable` with a `Retry-After` header (in seconds). The error message may end with a note from the administrator, such as when the workspace is expected back:
+The platform administrator can put a workspace under maintenance for a short time, for example to restore its data. Meanwhile, every request with one of its API keys returns `503 Service Unavailable` with a `Retry-After` header (in seconds). The message may end with a note from the administrator, such as when the workspace is expected back:
 
 ```json
 { "error": "This workspace is undergoing maintenance. Please try again later. Back by 14:00 CET." }
 ```
 
-Nothing is written during this time, so an integration can safely retry the same request later. Treat `503` like `429`: wait at least `Retry-After` seconds before you try again.
-
-The [OData feed](odata.md) is not subject to this limit, so a Power BI refresh can't fail halfway through because it fetches many pages. Instead, each workspace can run at most two OData queries at a time; further requests wait their turn.
-
-## Sensitivity
-
-The API key's [sensitivity level](sensitivity.md) controls which entity types and fields are visible. Fields outside the key's clearance are left out of responses and ignored in request bodies; when a record is updated, their existing values are kept unchanged. If no fields of an entity type are visible, the API returns `403 Forbidden` for it.
+Nothing is written during maintenance, so an integration can safely retry the same request. Treat `503` like `429`: wait at least `Retry-After` seconds before trying again.
 
 ---
 

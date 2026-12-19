@@ -1,8 +1,12 @@
-# Analysing a Parquet Export
+# Analysing a Parquet export
 
-The REST API can export an entity type as an [Apache Parquet](https://parquet.apache.org) file: one compact file with column types, which analysis tools read directly. In this tutorial you download the golden company records and query them with DuckDB, pandas and Polars.
+The REST API exports an entity type as one [Apache Parquet](https://parquet.apache.org) file: compact, typed, and read directly by DuckDB, pandas, Polars, Spark and most BI tools. In this tutorial you download the golden company records, query them with DuckDB, pandas and Polars, and send a change back the same way.
 
-**You need:** an [API key](../guide/api-keys.md) (the read-only Viewer role is enough), the Company data from [Your First Golden Record](first-golden-record.md), and at least one of the tools below.
+## What you need
+
+- An [API key](../guide/api-keys.md). The **Viewer (read only)** role is enough for steps 1 and 2; step 3 writes, so it needs an **Editor** key.
+- The Company data from [Your first golden record](first-golden-record.md).
+- At least one of the tools below.
 
 ## 1. Download the file
 
@@ -13,9 +17,9 @@ curl -s -G "$GREIN_URL/api/v1/company/export" \
   -o company.parquet
 ```
 
-`source=merged` gives you the golden records. Use `source=crm` for one source's values only, `since=` for only the records changed since a point in time, and any field name as a filter, for example `country=SE`. See [Export records as Parquet](../guide/api.md#export-records-as-parquet).
+`source=merged` gives you the golden records: one merged row per company, the version you'd load into a dimension table. The export takes the same parameters as listing records: `source=crm` for one source's values only, `since=` for the records changed after a point in time, and any field as a filter, for example `country=SE`. When nothing matches, the export returns `404` instead of an empty file. See [Export records as Parquet](../guide/api.md#export-records-as-parquet).
 
-The file has the columns `_record_id`, `_created_at` and `_updated_at`, then one column per field, named after the field's API name. Amounts and quantities are text: the currency comes first (`SEK 38500000`) and the unit last (`12.5 kg`). Reference fields hold the referenced record's ID.
+The file has the columns `_record_id`, `_created_at` and `_updated_at`, then one column per field, named after the field's API name (`org_number`, `company_name`, `employees` and so on). Amount and unit fields are text, with the currency first and the unit last (`SEK 38500000`, `12.5 kg`). Reference fields hold the referenced record's ID.
 
 ## 2a. Query it with DuckDB
 
@@ -60,11 +64,12 @@ print(df.filter(pl.col("employees") > 50).select("company_name", "city", "employ
 
 ## 3. Send a Parquet file back
 
-Parquet works in the other direction too. Change something in pandas, save it and upload it to a source:
+Upload works with Parquet too. Change a value in pandas (continuing from step 2b), save the changed row with its key, and upload the file to a source:
 
 ```python
-df.loc[df["company_name"] == "Suomi Pixel Oy", "employees"] = 11
-df[["org_number", "employees"]].to_parquet("changes.parquet", index=False)
+suomi = df["company_name"] == "Suomi Pixel Oy"
+df.loc[suomi, "employees"] = 11
+df.loc[suomi, ["org_number", "employees"]].to_parquet("changes.parquet", index=False)
 ```
 
 ```bash
@@ -73,11 +78,11 @@ curl -s "$GREIN_URL/api/v1/company/upload" \
   -F "source=crm" -F "file=@changes.parquet"
 ```
 
-Rows are matched on the unique key, `org_number`, so only the employee counts are updated. Columns that aren't fields, such as `_record_id`, are ignored. You can also drag a Parquet file onto the [Import data](../guide/importing-data.md#parquet-files) page.
+Grein matches rows on the unique key, `org_number`, and writes only the columns in the file, so this changes Suomi Pixel Oy's employee count in the CRM and leaves its other fields alone. Columns that aren't fields, such as `_record_id`, are ignored. Upload only the rows you changed: every row in the file is written to the source, so uploading the whole export would copy golden values into the CRM. A Parquet upload takes up to 100,000 rows. You can also drop a Parquet file on the [Import data](../guide/importing-data.md#parquet-files) page.
 
 ## Next steps
 
-- [Loading Grein Data into a Fabric Lakehouse](loading-into-a-fabric-lakehouse.md) uses the same export, incrementally.
+- [Loading Grein data into a Fabric lakehouse](loading-into-a-fabric-lakehouse.md) uses the same export to load only what changed.
 
 ---
 

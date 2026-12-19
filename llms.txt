@@ -8,7 +8,7 @@ Notes for AI coding assistants building integrations:
 - Write to the integration's own source, usually with the batch upsert `PUT /api/v1/{entityType}` (matched on the entity type's unique fields). `merged` and `manual` can't be written through the API.
 - Read changes with `?since=` and follow `page` up to `totalPages`. On 429 or 503, wait `Retry-After` seconds and retry.
 - Read the API key from the environment; never hard-code it.
-- A key has a role: a Viewer key only reads (writes return 403, and its OpenAPI description has no write endpoints); an Editor key also writes records and answers stewardship questions; an Admin key also changes the data model.
+- A key has a role: a Viewer key only reads (writes return 403, and its OpenAPI description has no write endpoints); an Editor key also writes records and answers stewardship questions; an Admin key also changes the data model. On a plan with read-only API access, every key works as a Viewer key.
 
 Notes for AI agents working in a workspace through the API (the Grein skill, below, has the full instructions):
 
@@ -21,20 +21,21 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 
 ## API and integrations
 
-- [The REST API](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md): endpoints, parameters, value formats, upsert, dry runs, conditions and search, the data model, stewardship, incremental sync, errors, rate limits, OpenAPI descriptions
-- [Working with AI tools](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-integrations.md): API keys for agents, installing the Grein skill, agents that work in Grein, writing integrations with an AI assistant, keeping data safe
+- [REST API](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md): endpoints, parameters, value formats, upsert, dry runs, conditions and search, the data model, stewardship, incremental sync, errors, rate limits, OpenAPI descriptions
+- [AI tools](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-integrations.md): API keys for agents, installing the Grein skill, agents that work in Grein, writing integrations with an AI assistant, keeping data safe
 - [The Grein skill](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/SKILL.md): instructions for AI agents that work in a Grein workspace (Agent Skills format), with references for [analysing](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/analysing.md), [loading](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/loading.md), [stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/stewardship.md), [modelling](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/modelling.md), [a short API reference](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/api.md) and [concepts](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/concepts.md)
-- [Connecting AI agents with MCP](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/mcp.md): the MCP endpoint; connecting Claude, ChatGPT and other apps as yourself (OAuth); setup with an API key for Claude Code, VS Code, Cursor and Codex; the tools per role
-- [Configuring API keys](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api-keys.md): creating keys, roles (Viewer, Editor, Admin), sensitivity levels, rotation
-- [The OData feed](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/odata.md): read-only OData v4 for Power BI, Fabric and Excel; $filter, $select, paging
+- [MCP server](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/mcp.md): the MCP endpoint; connecting Claude, ChatGPT and other apps as yourself (OAuth); setup with an API key for Claude Code, VS Code, Cursor and Codex; the tools per role
+- [API keys](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api-keys.md): creating keys, roles (Viewer, Editor, Admin), sensitivity levels, rotation
+- [OData feed](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/odata.md): read-only OData v4 for Power BI, Fabric and Excel; $filter, $select, paging
 
 ## Concepts
 
-- [Master data management terminology](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/terminology.md): golden record, survivorship, sources and other terms
+- [Terminology](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/terminology.md): golden record, survivorship, sources and other terms
 - [Entity types and fields](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/entities-and-fields.md): field types, required and unique fields, references, retention
 - [Sources](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sources.md): where data comes from, source priority, the merged and manual sources
-- [Merging](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/merging.md): how values from sources are merged, survivorship rules
-- [Validation, transformations and enrichment](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/validation-and-lookups.md): how values are cleaned and checked on write, deferred validation errors, and enrichments (built-in or from a web service) that add data to records
+- [Merging and survivorship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/merging.md): how values from sources are merged, survivorship rules
+- [Transformations and validation](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/validation-and-lookups.md): how values are cleaned and checked on write, deferred validation errors
+- [Enrichments](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/enrichments.md): built-in enrichments (phone numbers, postal addresses, country, currency and legal form details), if–then rules, custom web APIs and AI extraction that add data to records; chaining and loop protection
 - [Sensitivity labels](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sensitivity.md): which fields users and API keys can see
 
 ## Tutorials
@@ -54,7 +55,7 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 
 - [Importing data](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/importing-data.md): importing files through the web interface
 - [Viewing and editing data](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/viewing-and-editing.md): the data grid and record pages, bulk edits and deletes
-- [The data dictionary](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/data-dictionary.md): field slugs and descriptions in the web interface
+- [Data dictionary](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/data-dictionary.md): field slugs and descriptions in the web interface
 - [Data stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/stewardship.md): finding duplicates (which fields to compare, minimum match, re-checking), incomplete records, reference candidates
 - [Users and permissions](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/users-and-permissions.md): roles and access levels, signing in with Microsoft or a passkey, a workspace's allowed sign-in methods
 - [Auditing](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/audit.md): change history and audit logs

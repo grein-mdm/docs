@@ -1,55 +1,44 @@
-# The Data Dictionary
+# Data dictionary
 
-The data dictionary is a read-only reference of every entity type in your workspace and the fields it contains. It brings descriptions, field types, sensitivity labels and key constraints together on a single page, so that anyone working with your data, whether in the web UI, through the [REST API](api.md) or in a reporting tool connected to the [OData feed](odata.md), can see what each field means and how it is named.
+The data dictionary lists every entity type and field you can see on one page, with their API names, types, descriptions, sensitivity and keys. Send people here when they need to know what a column in the [REST API](api.md) or a Power BI model built on the [OData feed](odata.md) means.
 
-## Opening the data dictionary
+Click **Data Dictionary** under **Tools** in the sidebar. Every member of the workspace can open it, viewers included, and it always shows the current schema.
 
-Click **Data Dictionary** under **Tools** in the sidebar. The page is available to every member of the workspace, including viewers. You don't need a particular [role](users-and-permissions.md#roles) to open it.
-
-The dictionary is built from your current schema each time you open the page, so it always reflects the latest changes to entity types and fields.
-
-> **Screenshot:** The data dictionary page showing two entity types, each with its description and a table of fields.
-> <!-- screenshot: images/data-dictionary-overview.png -->
+![The Data Dictionary: each entity type with its description and a table of its fields, their types, descriptions and sensitivity.](../images/data-dictionary-overview.png)
 
 ## What the dictionary shows
 
-Each entity type gets its own section, headed by its display name followed by its machine name. Click the display name to open the entity type's [schema page](entities-and-fields.md#the-schema-page). If the entity type has a description, it is shown under the heading.
+Each entity type has a section headed by its display name and its slug, with its description below if it has one. Click the name to open its [schema page](entities-and-fields.md#the-schema-page). The table lists the entity type's fields:
 
-Below that, a table lists the entity type's fields:
-
-| Column | Description |
+| Column | Shows |
 |---|---|
 | **Field** | The field's display name. |
-| **API name** | The field's machine name, as used in the [REST API](api.md) and the [OData feed](odata.md). |
-| **Type** | The [field type](entities-and-fields.md#field-types), for example `text`, `number` or `reference`. |
-| **Description** | The field's description, if one has been entered. |
-| **Sensitivity** | The field's *effective* [sensitivity level](sensitivity.md). See [Sensitivity in the dictionary](#sensitivity-in-the-dictionary) below. |
-| **Required** | "Yes" if a value must be provided for the field. |
-| **Unique** | "Yes" if no two records may share the same value for the field. |
+| **API name** | The field's name in the [REST API](api.md) and the [OData feed](odata.md). |
+| **Type** | The [field type](entities-and-fields.md#field-types), such as `text`, `number` or `reference`. |
+| **Description** | The field's description, if it has one. |
+| **Sensitivity** | The level a user needs to see the field. See [Sensitivity in the dictionary](#sensitivity-in-the-dictionary). |
+| **Required** | "Yes" if every record must have a value. |
+| **Unique** | "Yes" if the field is part of the entity type's unique key. |
 
-> [!NOTE]
-> The **Required** and **Unique** columns show the default constraints for each field. Overrides configured for individual sources are not shown here. You can see them on the entity type's [schema page](entities-and-fields.md#the-schema-page).
+**Required** and **Unique** show each field's default. Settings for individual sources ([source key overrides](entities-and-fields.md#source-key-overrides)) are shown on the schema page instead.
 
-Entity types that have been [deactivated](entities-and-fields.md#deactivating-an-entity-type), and fields that have been [removed](entities-and-fields.md#removing-a-field), are left out of the dictionary. If an entity type has no fields yet, its table says "No fields defined", and if the workspace has no entity types at all, the page says "No entity types defined yet".
+[Deactivated](entities-and-fields.md#deactivating-an-entity-type) entity types and [removed](entities-and-fields.md#removing-a-field) fields aren't listed.
 
 > [!TIP]
-> The dictionary is only as useful as the descriptions in it. Admins can add or update descriptions for entity types and fields from the [schema page](entities-and-fields.md#editing-a-field).
+> The dictionary is only as useful as its descriptions. Admins write them on the entity type's edit page and on each field's [edit page](entities-and-fields.md#editing-a-field).
 
 ## Sensitivity in the dictionary
 
-The data dictionary uses the same [sensitivity rules](sensitivity.md#how-visibility-is-determined) as the rest of the platform, so different users can see different versions of the page:
+You see only what your access level allows, as everywhere else in Grein (see [how visibility is determined](sensitivity.md#how-visibility-is-determined)). Entity types above your level are left out, and so are fields whose sensitivity is above it. So two people can see different dictionaries.
 
-- **Entity types** whose sensitivity level is higher than your own access level are left out entirely.
-- **Fields** whose effective sensitivity is higher than your access level are left out of their entity type's table.
-
-A field's effective sensitivity is the stricter of the field's own label and its entity type's label. The **Sensitivity** column always shows this effective level, the one that decides who can see the field. If the level comes from the entity type rather than the field's own label, hovering over the badge shows **Set by the entity type**. The schema page shows the field's own label instead, with the [overridden indicator](sensitivity.md#the-overridden-indicator) when the entity type's label is stricter.
+The **Sensitivity** column shows each field's effective level: the stricter of the field's own label and its entity type's. When the level comes from the entity type, hovering over the badge shows **Set by the entity type**. The schema page, by contrast, shows the field's own label, marked as [overridden](sensitivity.md#the-overridden-indicator) when the entity type's is stricter.
 
 > [!NOTE]
-> Hidden entity types and fields are left out without any notice, so you can't tell from the dictionary whether anything has been hidden from you. If you expect to see something that isn't listed, ask a workspace admin to check your [sensitivity level](users-and-permissions.md#changing-a-users-sensitivity-level).
+> Nothing on the page says that something is hidden from you. If you expect an entity type or field that isn't listed, ask a workspace admin to check your [access level](users-and-permissions.md#changing-a-users-role-or-access-level).
 
 ## Exporting and printing
 
-The data dictionary has no export or download option of its own. To get a copy, use your browser's print function, or retrieve the schema programmatically through the [REST API's data model endpoints](api.md#the-data-model) or the [OData feed's](odata.md) metadata. Keep in mind that a printout shows only the entity types and fields visible at your own sensitivity level.
+The dictionary has no download of its own. Print it from your browser, or get the schema in a machine-readable form from the [REST API's data model endpoints](api.md#the-data-model) or the [OData feed's](odata.md) metadata. Either way, you get only the entity types and fields your own access level allows.
 
 ---
 

@@ -1,117 +1,63 @@
-# Natural Language Query
+# Natural language query
 
-The natural language query feature lets you ask questions about your data in plain English. The platform translates your question into a structured query using an external AI model that your workspace connects, checks it against your schema, and returns the results.
+Ask a question about your data in plain words, such as "Which companies in Sweden have more than 100 employees?", and get a table of golden records back, with the SQL that produced it. An AI model that your workspace connects turns the question into a query; Grein checks the query against your data model and runs it. The model sees the names and types of your entity types and fields, never your records.
 
-> [!NOTE]
-> Natural language query requires a plan that includes external AI. On other plans, **Query** is shown with a lock in the sidebar and the settings to connect a model are disabled.
+Natural language query needs a plan that includes external AI. On other plans, **Query** has a lock in the sidebar and the AI model settings are disabled.
 
 ## Setup
 
-Before anyone can use queries, a workspace admin must connect an external AI model under **Settings > External AI Model**, by clicking **Add** (**Change** once a model is connected). The following providers are supported:
-
-- OpenAI
-- Anthropic
-- Azure OpenAI
-- Mistral
-- Groq
-- Together
-- Cohere
-- Custom (any OpenAI-compatible endpoint)
-
-Fill in:
+An admin connects an AI model under **Settings > External AI Model**, with **Add** (**Change** once a model is connected). The same connection is used by [AI extraction](ai-extraction.md). Supported providers: OpenAI, Anthropic, Azure OpenAI, Mistral, Groq, Together, Cohere, and **Custom (OpenAI-compatible)** for any OpenAI-compatible endpoint.
 
 | Setting | Description |
 |---|---|
 | **Provider** | One of the providers above. |
-| **API Key** | Your API key with that provider. It is stored encrypted and never shown again after saving. To keep the current key when changing other settings, leave the box blank. |
+| **API Key** | Your API key with that provider. It's stored encrypted and never shown again. To keep the current key while changing other settings, leave the box blank. |
 | **Base URL** | Optional. Overrides the provider's default endpoint. Required for Azure OpenAI and custom providers. |
 | **Model** | Required. Click **Load models** to list the models your API key can use, or type a model ID. For Azure OpenAI, enter your deployment name. |
-| **Requests/min**, **Input tokens/min**, **Output tokens/min** | Optional rate limits for calls to the AI provider. When a limit is reached, further queries wait until there is room again. Leave blank for unlimited. |
+| **Requests/min**, **Input tokens/min**, **Output tokens/min** | Optional limits on calls to the provider. When one is reached, further queries wait until there's room again. Leave blank for no limit. |
 
-Click **Save AI settings**. To disconnect the model and delete the stored API key, click **Remove**. Saving and removing AI settings are recorded in the [privileged action log](audit.md#privileged-action-log).
+Click **Save AI settings**. **Remove** disconnects the model and deletes the stored API key. Both are recorded in the [privileged action log](audit.md#privileged-action-log).
 
-> **Screenshot:** The External AI Model dialog in Settings, with a provider selected, the model list loaded and the rate-limit fields below.
-> <!-- screenshot: images/ai-query-settings.png -->
+![The External AI Model dialog in Settings: the provider, API key, model and rate limits.](../images/ai-query-settings.png)
 
-## Using the query page
+## Asking a question
 
-Click **Query** in the sidebar. Every member of the workspace can use it, including viewers. Type a question in the search bar and click **Query** (or press Enter).
+Click **Query** in the sidebar, type a question and click **Query** (or press Enter). Every member can use it, viewers included. Once a model is connected, the workspace's **Home** page also has an **Ask about your data** box: type a question and click **Ask** to open the Query page with the answer.
 
-Once a model is connected, the workspace's **Home** page also has an **Ask about your data** box: type a question and click **Ask**, and the query page opens and asks it.
+There are two kinds of question, and the model tells them apart by itself:
 
-> **Screenshot:** The Query page with a question in the search bar and a results table below, with the generated SQL shown.
-> <!-- screenshot: images/ai-query-results.png -->
+- **Questions about your data** return a table, with the number of rows. Click **Show SQL** to see the generated query and its parameter values. For example: "Show all products with a price above 100", "List vendors with more than 5 products, sorted by name", "What is the average price per country?"
+- **Questions about your data model** get a plain-text answer based on the entity types and fields, and no query runs. For example: "What fields does Company have?", "Which entity types reference Company?", "How do countries and currencies fit together?"
 
-### Data questions
+![The Query page: a question, the answer's rows, and the SQL Grein ran with its parameters.](../images/ai-query-results.png)
 
-Ask about the contents of your data. Results are displayed in a table. Click **Show SQL** to see the generated query and its parameter values. Examples:
+## What a query can do
 
-- "Show me all products with a price above 100"
-- "Which countries have an area larger than Sweden?"
-- "List vendors with more than 5 products, sorted by name"
-- "What is the average price per country?"
+**Golden records by default.** Queries read merged values. To see one source's values, say so: "show the CRM values for Nordlys Analytics".
 
-### Metadata and structural questions
+**Joins through reference fields.** A query can combine entity types that a reference field links. If Product has a reference field Vendor pointing to the Vendor entity type, "list products with their vendor name" joins the two. A query can have up to 3 joins, so it combines up to four entity types.
 
-Ask about how the data model is structured. The AI answers in plain text based on your schema, and no query is run. Examples:
+**Comparisons with another record.** "Countries with an area larger than Sweden" looks up Sweden's area and filters on it.
 
-- "How do countries and currencies fit together?"
-- "What entity types are available?"
-- "What fields does the Product entity have?"
-- "Which entities reference Company?"
-
-The AI chooses the appropriate response type automatically based on your question.
+**Filters and aggregates.** Conditions can use `=`, `!=`, `>`, `<`, `>=`, `<=`, `in`, `not in`, `like`, `is null` and `is not null`. Aggregates are `count`, `sum`, `avg`, `min` and `max`; `sum` and `avg` work only on numeric fields.
 
 ## How it works
 
-When you submit a question, the platform:
+![Your question and data model go to the AI model, which returns a JSON query specification that Grein checks and runs as parameterised SQL on the golden records, so record values never reach the AI provider.](../images/ai-query-flow.svg)
 
-1. **Builds a schema description**: the machine names and types of the entity types and fields you have access to (filtered by your [sensitivity level](sensitivity.md)), including the relationships between entity types. This description is sent to the AI model together with your question. No record data is sent.
-2. **Calls the AI model.** For data questions, the model returns a structured query specification in JSON. For metadata questions, it returns a plain-text explanation derived from the schema.
-3. **Checks the response.** Every entity name, field name, operator and join in the specification is checked against your actual schema. Unknown names, fields you can't access, and malformed specifications are rejected.
-4. **Builds the query.** The checked specification is turned into a database query over your data, with one column per field. All values are passed as parameters, never inserted into the query text.
-5. **Runs it and returns the results.** The query runs with a 30-second timeout and returns at most 1,000 rows (50 if the question doesn't ask for a particular number).
+1. Grein describes your data model to the AI model: the machine names and types of the entity types and fields your [access level](sensitivity.md) lets you see, and the references between them. No record data is sent.
+2. The model answers with a query specification in JSON (not SQL), or a plain-text explanation for a question about the data model.
+3. Grein checks every entity type, field, operator and join in the specification against your data model, and rejects unknown names, fields you can't see and malformed specifications.
+4. Grein builds the SQL itself, with every value passed as a parameter, never pasted into the query text.
+5. The query runs with a 30-second timeout and returns at most 1,000 rows (50 unless the question asks for a number).
 
-## Default behaviour
-
-By default, queries return **merged (golden record) values only**. If you want to see values from a specific source, mention it in your question (for example "show me the CRM values for…").
-
-## Joins and references
-
-Queries can combine entity types when a **reference field** links them. A reference field on one entity type points to records in another entity type. The AI model is aware of these relationships and can use them to answer questions that span several entity types.
-
-For example, if "Product" has a reference field "vendor" pointing to "Vendor", you can ask "list products with their vendor name" and the platform will join the two entity types.
-
-A query can have at most 3 joins, so it can combine up to four entity types.
-
-## Comparative queries
-
-You can compare values against other records. For example, "show me countries with an area larger than Sweden" looks up Sweden's area and uses it as the filter value. The AI model expresses this as a structured reference to the other record, which the platform checks and runs like any other condition.
-
-## Filters and aggregates
-
-Conditions can use `=`, `!=`, `>`, `<`, `>=`, `<=`, `in`, `not in`, `like`, `is null` and `is not null`.
-
-The following aggregate functions are supported: `count`, `sum`, `avg`, `min` and `max`. `sum` and `avg` can only be used on numeric fields.
-
-## Security
-
-The query feature treats the AI model's output as untrusted:
-
-- **No SQL from the AI.** The model produces a JSON specification, not SQL. The platform builds the query itself.
-- **Schema allow-list.** Every entity name, field name and operator in the specification is checked against your workspace's actual schema. Unknown names are rejected.
-- **Parameterised values.** All filter values are passed as parameters, never inserted into the query text.
-- **Sensitivity filtering.** The schema sent to the AI, and the fields available in queries, are limited to your sensitivity level. Fields above it are never exposed.
-- **No record data sent to the AI.** Only the schema (entity type and field names, field types and relationships) and your question are sent to the AI model. Record values never leave the platform, so avoid putting confidential data in the question itself.
-- **Encrypted credentials.** The AI provider API key is stored encrypted and can't be read back from the settings page.
+The model's output is treated as untrusted throughout: it can't run SQL of its own, and it can't reach a field your access level hides. Your question itself is sent to the provider, so don't put confidential values in it. The provider's API key is stored encrypted and can't be read back from the settings page.
 
 ## Limitations
 
-- Results are capped at 1,000 rows.
-- Queries time out after 30 seconds.
-- A maximum of 3 joins per query.
-- The AI model may occasionally misinterpret ambiguous questions. If the results don't look right, try rephrasing your question more specifically.
-- The quality of results depends on the AI model your admin has connected.
+- At most 1,000 rows, 30 seconds and 3 joins per query.
+- The model may misread an ambiguous question. If the results look wrong, rephrase it more precisely, for example by naming the field.
+- How good the answers are depends on the model your admin has connected.
 
 ---
 

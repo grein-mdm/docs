@@ -1,71 +1,80 @@
-# Grein Documentation
+# Grein documentation
 
-Grein is a master data management platform that helps you collect, consolidate, and maintain a single source of truth across your organisation. It brings together data from multiple systems, lets you define validation and enrichment rules, and gives you a clean, governed dataset to work with.
+Grein keeps one trusted version of your shared business data: customers, suppliers, products, or anything else that several systems hold a copy of. It takes the records from each system, checks and cleans them, matches them and merges them into golden records. Then it serves those golden records to Power BI, Excel, your integrations and your AI tools.
 
-- **[Guide](#guide)**: how each part of the platform works.
-- **[Tutorials](tutorials/README.md)**: step-by-step walkthroughs of common tasks.
+![Data from your CRM, ERP, files and other apps is validated, matched and merged into golden records, enriched and stewarded in Grein, then used in Power BI, Fabric and Excel, integrations and ETL, and AI apps and agents.](images/overview.svg)
 
-## What is master data management?
+## Start here
 
-Master data is the core business information that is shared across systems, such as companies, products, suppliers, or locations. When different departments or tools maintain their own copies of this data, inconsistencies creep in. Master data management (MDM) is the practice of creating and maintaining a single, authoritative version of that data.
+- **New to Grein?** [Your first golden record](tutorials/first-golden-record.md): one entity type, two sources, two files and a merged result.
+- **Building an integration?** Pick an [API quickstart](tutorials/README.md#rest-api) in Python, Node.js, PowerShell, C# or curl.
+- **Building reports?** Connect [Power BI, Fabric or Excel](guide/odata.md) to the OData feed.
+- **Working with an AI agent?** Connect it [with MCP](guide/mcp.md), or give it the [Grein skill](guide/ai-integrations.md).
+- **New to master data management?** Start with the [terminology](guide/terminology.md).
 
-For a deeper look at the concepts behind the platform, see [Master Data Management Terminology](guide/terminology.md).
+## What Grein does
 
-## Core concepts
+**Model your data your way.** You define the entity types you manage and their fields, with types, keys and rules. A field can hold a country, a currency amount, a phone number or a reference to another record, and Grein checks every value against its type. [Entity types and fields](guide/entities-and-fields.md)
 
-The platform is organised around a few key ideas:
+**Keep every source's version.** Each system writes to a source of its own, so you can always see what the CRM said and what the ERP said. Survivorship rules decide which value goes into the golden record. [Sources](guide/sources.md) · [Merging and survivorship](guide/merging.md)
 
-- **Entity types** define the shape of your data: what you're tracking (e.g. "Company", "Product") and which fields each entity has. See [Configuring Entity Types and Fields](guide/entities-and-fields.md).
-- **Sources** represent where data comes from. You might have a CRM, an ERP system, and manual entry as three separate sources. Each source contributes its own values, and the platform merges them into a single golden record. See [Working with Sources](guide/sources.md).
-- **Sensitivity labels** control who can see what. Fields and entity types are classified as public, internal, sensitive, or secret, and users are granted a corresponding clearance level. See [Working with Sensitivity Labels](guide/sensitivity.md).
-- **Survivorship rules** determine which value wins when multiple sources disagree. See [Merging Data Sources](guide/merging.md).
+![A customer expanded in the grid: a row for each source, then the merged row, with the winning value of each field highlighted.](images/viewing-and-editing-expanded-record.png)
 
-## Typical workflow
+**Clean data on the way in.** Transformations tidy values before they're stored, and validation rules reject what doesn't fit, whether the data arrives by import, through the API or by hand. [Transformations and validation](guide/validation-and-lookups.md)
 
-A typical setup follows these steps. For admins, the **Getting started** panel on the workspace's **Home** page tracks progress through the first few, working out from the workspace itself which steps are done; it can be hidden at any time. Once data is in, Home lists the data quality issues that [need someone's attention](guide/stewardship.md#home-needs-your-attention), most urgent first.
+**Fill in what's missing.** Enrichments add data automatically: phone numbers and postal addresses put in standard form, country and currency details, values from your own rules, from any web API, or extracted from free text by AI. [Enrichments](guide/enrichments.md) · [AI extraction](guide/ai-extraction.md)
 
-1. **Define your entity types.** Create entity types for each kind of master data you manage, then add fields with the appropriate data types, validation rules, and sensitivity labels. ([Guide](guide/entities-and-fields.md))
-2. **Set up sources.** Create a source for each system that contributes data. Arrange them by priority so the platform knows which system to trust most. ([Guide](guide/sources.md))
-3. **Invite users and create API keys.** Add team members with the right roles (viewer, editor, admin) and sensitivity clearances. Create API keys for automated integrations. ([Users](guide/users-and-permissions.md) · [API Keys](guide/api-keys.md))
-4. **Load data.** Bring data in through the web UI (manual entry, or pasting or dropping a file on the import page), or push it in through the REST API. ([Manual entry](guide/viewing-and-editing.md) · [Import](guide/importing-data.md) · [API](guide/api.md))
-5. **Merge and review.** Values from all sources are consolidated into golden records, automatically or when an admin triggers a merge. A background process continuously checks changed records for incomplete records, records that may be the same thing (on the fields you [choose for finding duplicates](guide/stewardship.md#finding-duplicates)), and [soft reference](guide/entities-and-fields.md#soft-references) candidates. Use the data stewardship view to review and resolve these issues. ([Merging](guide/merging.md) · [Data Stewardship](guide/stewardship.md))
-6. **Enrich and validate.** Set up enrichments to add data to records automatically, from built-in enrichments (phone numbers, addresses, country and currency details), AI extraction of structured values from free-text fields, or external services, and configure transformations and validation rules to keep data clean. ([Validation and Enrichment](guide/validation-and-lookups.md) · [AI Extraction](guide/ai-extraction.md))
-7. **Query your data.** Use natural language to ask questions across your entities. The platform translates your prompt into a validated query using an external AI model. ([Natural Language Query](guide/ai-query.md))
-8. **Export and distribute.** Pull consolidated data out through the API, connect Power BI or Fabric to the OData feed, or export it as CSV from the data grid. ([API](guide/api.md) · [OData](guide/odata.md) · [Export](guide/viewing-and-editing.md))
-9. **Audit.** Export data change history and privileged action logs as CSV for compliance and auditing. ([Auditing](guide/audit.md))
+**Fix what can't be fixed automatically.** Grein looks for possible duplicates, records missing their key and text that may refer to another record, and puts each question to a person on one page. [Data stewardship](guide/stewardship.md)
+
+**Control who sees what.** Roles decide what people and API keys may do; sensitivity labels decide which entity types and fields they may see, in the web interface, the API and reports alike. Every change is recorded. [Users and permissions](guide/users-and-permissions.md) · [Sensitivity labels](guide/sensitivity.md) · [Auditing](guide/audit.md)
+
+**Use it everywhere.** Read and write through the REST API, refresh reports from the OData feed, export CSV or Parquet, or ask questions in plain language. [REST API](guide/api.md) · [OData feed](guide/odata.md) · [Natural language query](guide/ai-query.md)
+
+## How a typical setup goes
+
+For admins, the **Getting started** panel on the workspace's **Home** page tracks the first steps and ticks them off as you go. Once data is in, Home lists what [needs someone's attention](guide/stewardship.md#home-needs-your-attention), most urgent first.
+
+1. **Model the data.** Create an entity type for each kind of master data and add its fields. ([Entity types and fields](guide/entities-and-fields.md))
+2. **Add sources.** Create a source for each system that contributes data, and put them in order of trust. ([Sources](guide/sources.md))
+3. **Set the rules.** Add transformations, validation rules and enrichments. ([Transformations and validation](guide/validation-and-lookups.md) · [Enrichments](guide/enrichments.md))
+4. **Invite people and create API keys.** Give each person and each integration the role and access level it needs. ([Users and permissions](guide/users-and-permissions.md) · [API keys](guide/api-keys.md))
+5. **Load data.** Import files, type it in, or send it through the API. ([Importing data](guide/importing-data.md) · [Viewing and editing data](guide/viewing-and-editing.md) · [REST API](guide/api.md))
+6. **Review.** Grein merges the sources into golden records and asks about the cases it can't decide. ([Merging and survivorship](guide/merging.md) · [Data stewardship](guide/stewardship.md))
+7. **Use the golden records.** Connect reports, integrations and AI tools. ([OData feed](guide/odata.md) · [REST API](guide/api.md) · [AI tools](guide/ai-integrations.md))
 
 ## Guide
 
 **Concepts**
-- [Master Data Management Terminology](guide/terminology.md)
+- [Terminology](guide/terminology.md)
 
 **Setting up**
-- [Configuring Entity Types and Fields](guide/entities-and-fields.md)
-- [Validation, Transformations, and Enrichment](guide/validation-and-lookups.md)
-- [Working with Sources](guide/sources.md)
-- [Managing Users and Permissions](guide/users-and-permissions.md)
-- [Working with Sensitivity Labels](guide/sensitivity.md)
-- [Configuring API Keys](guide/api-keys.md)
+- [Entity types and fields](guide/entities-and-fields.md)
+- [Sources](guide/sources.md)
+- [Transformations and validation](guide/validation-and-lookups.md)
+- [Enrichments](guide/enrichments.md)
+- [Users and permissions](guide/users-and-permissions.md)
+- [Sensitivity labels](guide/sensitivity.md)
+- [API keys](guide/api-keys.md)
 
 **Working with data**
-- [Importing Data](guide/importing-data.md)
-- [AI Extraction](guide/ai-extraction.md)
-- [Viewing and Editing Data](guide/viewing-and-editing.md)
-- [The Data Dictionary](guide/data-dictionary.md)
-- [Merging Data Sources](guide/merging.md)
-- [Data Stewardship: Fixing Data Errors](guide/stewardship.md)
-- [Natural Language Query](guide/ai-query.md)
+- [Importing data](guide/importing-data.md)
+- [Viewing and editing data](guide/viewing-and-editing.md)
+- [Merging and survivorship](guide/merging.md)
+- [Data stewardship](guide/stewardship.md)
+- [AI extraction](guide/ai-extraction.md)
+- [Natural language query](guide/ai-query.md)
+- [Data dictionary](guide/data-dictionary.md)
 - [Auditing](guide/audit.md)
 
 **Integrations**
-- [The REST API](guide/api.md)
-- [Working with AI Tools](guide/ai-integrations.md)
-- [Connecting AI Agents with MCP](guide/mcp.md)
-- [The OData Feed (Power BI, Fabric)](guide/odata.md)
-
-> [!TIP]
-> Want an AI agent to work in Grein, or to write an integration for you? Install the [Grein skill](skills/grein/SKILL.md) in your agent (see [Working with AI Tools](guide/ai-integrations.md)), connect it [with MCP](guide/mcp.md), or point it to [`llms.txt`](llms.txt), an index of this documentation for AI tools, and to your workspace's [OpenAPI description](guide/api.md#openapi-descriptions).
+- [REST API](guide/api.md)
+- [OData feed](guide/odata.md) (Power BI, Fabric, Excel)
+- [MCP server](guide/mcp.md)
+- [AI tools](guide/ai-integrations.md)
 
 ## Tutorials
 
-Start with [Your First Golden Record](tutorials/first-golden-record.md). The [tutorials page](tutorials/README.md) lists them all, including API quickstarts in Python, Node.js, PowerShell, C# and curl, Parquet, Power BI and Excel.
+Step-by-step walkthroughs, from your first golden record to incremental refresh in Power BI. They share one small sample dataset; see the [tutorials page](tutorials/README.md).
+
+> [!TIP]
+> Want an AI agent to work in Grein, or to write an integration for you? Install the [Grein skill](skills/grein/SKILL.md) in your agent (see [AI tools](guide/ai-integrations.md)), connect it [with MCP](guide/mcp.md), or point it to [`llms.txt`](llms.txt), an index of this documentation for AI tools, and to your workspace's [OpenAPI description](guide/api.md#openapi-descriptions).

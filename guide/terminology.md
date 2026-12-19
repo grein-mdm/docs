@@ -1,72 +1,78 @@
-# Master Data Management Terminology
+# Terminology
 
-This page explains the key terms used throughout Grein and this documentation.
+Grein uses a handful of master data management (MDM) terms throughout the app and these docs. If you build dimension tables or ETL pipelines, most of them map onto something you already know.
+
+## How it fits together
+
+Say you keep customers in both a CRM and an ERP system. Each has a row for Fjällvind AB with the same org number, but the CRM spells the name "Fjällvind AB" and the ERP "FJALLVIND AKTIEBOLAG", and their phone numbers differ.
+
+In Grein, Customer is an entity type, Fjällvind AB is one record, and the CRM and the ERP are two sources. The record keeps each source's values side by side, matched on the org number, the entity type's unique key. For every field, a survivorship rule picks one of those values. The result is the golden record: the one row per customer you'd want in your dimension table. Grein shows golden records as the source **Merged results**, and that's what the [REST API](api.md), the [OData feed](odata.md) and exports serve by default.
+
+![A CRM and an ERP row for customer 556677-8899 are matched on the org number, each field's survivorship rule picks a value, and the resulting golden record feeds the REST API, the OData feed and exports.](../images/merging-golden-record.svg)
+
+The terms below are in roughly the order you meet them when you set up a workspace.
 
 ## Entity type
 
-An entity type is a category of master data — for example, "Company", "Product", or "Supplier". Each entity type has its own set of fields that describe the attributes you want to track. Entity types are roughly equivalent to tables in a relational database.
-
-Every entity type has a **display name** (shown in the UI) and a **slug** (a lowercase API name used in API URLs and the OData feed). See [Configuring Entity Types and Fields](entities-and-fields.md).
+A kind of master data, such as Customer, Product or Supplier: roughly a table. Each entity type has its own fields, records and settings. Its display name is what the app shows; its slug (`customer`) names it in API URLs and the OData feed. See [Entity types and fields](entities-and-fields.md).
 
 ## Field
 
-A field is a single attribute on an entity type — for example, "Company Name", "Founded Date", or "Revenue". Each field has a [field type](entities-and-fields.md#field-types) (text, number, date, boolean, amount, and so on), and can be marked as required or unique.
-
-Fields also carry a [sensitivity label](sensitivity.md) and a [survivorship rule](merging.md#survivorship-rules) that controls how values from different sources are merged.
+An attribute of an entity type, such as Name, Founded or Credit limit: roughly a column. Each field has a [field type](entities-and-fields.md#field-types) (text, number, date, amount, a country code and so on), can be required or part of the unique key, and carries a [sensitivity label](sensitivity.md) and a [survivorship rule](merging.md#survivorship-rules).
 
 ## Record
 
-A record is a single instance of an entity type — one company, one product, one supplier. Each record has an ID and a set of field values. A record can have values from multiple sources, and those values are merged into a single golden record.
+One instance of an entity type: one customer, one product. A record has an ID of its own, and holds a set of values from each source that has sent data for it. Those per-source values are merged into the record's golden record.
 
 ## Source
 
-A source represents where data comes from. Common examples include CRM systems, ERP exports, manual data entry, or API enrichment services. Each source contributes its own set of values for a record, and Grein merges them based on source priority and survivorship rules.
-
-Two sources are built in: **Manual entry** (for data entered through the web UI) and **Merged results** (the consolidated result). See [Working with Sources](sources.md).
+Where data comes from: a CRM, an ERP export, a supplier's file, an enrichment, or people typing in the web app. Think of each source as its own staging table, keyed by the record. Two sources are built in: **Manual entry**, for values entered in the web app, and **Merged results**, which holds the golden records. You create the others, typically one per system that sends data. See [Sources](sources.md).
 
 ## Golden record
 
-The golden record is the merged, authoritative version of a record — the single source of truth produced by combining values from all sources according to survivorship rules. In Grein, this is what you see when you view the **Merged results** source.
+The merged version of a record: one value per field, chosen from all its sources by the fields' survivorship rules. It's what you see when you view **Merged results**, and what your reports and downstream systems should read. See [Merging and survivorship](merging.md).
 
 ## Survivorship rule
 
-A survivorship rule determines which value wins when multiple sources provide different values for the same field. The options are source priority (trust the highest-ranked source), most recent, consensus, average, and median. See [Merging Data Sources](merging.md).
-
-## Sensitivity label
-
-A sensitivity label classifies how restricted a piece of data is. Grein uses four levels: **public**, **internal**, **sensitive**, and **secret**. Labels are assigned to entity types, fields, users, and API keys. See [Working with Sensitivity Labels](sensitivity.md).
+The rule that decides which value wins when sources disagree on a field: the highest-priority source's value, the most recent one, the one most sources agree on, the average or the median. Each field has its own. See [Survivorship rules](merging.md#survivorship-rules).
 
 ## Unique key
 
-A unique key is a field (or combination of fields) that uniquely identifies a record within an entity type. When data is imported or pushed via the API, Grein uses the unique fields to match incoming rows to existing records, enabling upsert (update-or-insert) behaviour. Values from different sources that share the same unique key are merged into the same golden record.
+The field, or combination of fields, that identifies a record within an entity type, such as an org number or a product SKU. When a row arrives from an import or the API, Grein looks for a record with the same key: if there is one, the row's values are added to it under that row's source; if not, a new record is created. That's how the CRM's and the ERP's rows for the same customer end up in one record, and how imports and the API can upsert.
 
-## Soft reference
-
-A soft reference is a text field that is linked to a text field on another entity type for cross-entity fuzzy matching. Unlike a regular reference field (which stores an explicit record ID), a soft reference works by comparing text values — through vector similarity when embeddings are enabled, otherwise through text similarity — and suggests which record the value refers to. See [Soft references](entities-and-fields.md#soft-references).
-
-## Vector embedding
-
-A vector embedding is a numeric representation of a text value that captures its meaning. When vector embeddings are enabled on a text field, each value is converted into a vector in the background, which is then used for similarity-based matching in duplicate detection and soft reference resolution. This allows Grein to match values that are similar but not identical, such as misspellings, abbreviations, or name variations.
+The unique key doesn't catch everything: two records with different keys can still be the same customer. Finding those is the job of duplicate detection, under data stewardship.
 
 ## Data stewardship
 
-Data stewardship is the process of reviewing and correcting data quality issues. In Grein, this includes comparing records that may be the same thing (an incomplete record, missing one or more unique key fields, and a record it may belong to, or two possible duplicates) and combining them, filling in missing key values, linking [references](stewardship.md#linking-references) (text in soft reference fields that is close to a record's name, for someone to confirm), and fixing deferred validation errors. See [Data Stewardship](stewardship.md).
+Reviewing and fixing what Grein can't settle on its own: pairs of records that may be the same thing (two possible duplicates, or an incomplete record and the record it may belong to), records missing part of their unique key, values that break a field's rules, and text in soft reference fields that may point at a record. In the app, it starts from **Fix data errors** in the sidebar. See [Data stewardship](stewardship.md).
+
+## Sensitivity label
+
+How restricted a piece of data is, on four levels: public, internal, sensitive and secret. Entity types and fields carry a label; users and API keys carry an access level, and see only what's at or below it. See [Sensitivity labels](sensitivity.md).
+
+## Soft reference
+
+A text field whose values Grein tries to match to records of another entity type. An invoice's "Supplier name" of "Fjallvind" can be matched to the supplier Fjällvind AB, and the match written to a reference field. Exact matches are linked automatically; close ones are suggested for someone to confirm. Unlike a [reference field](entities-and-fields.md#reference-fields), which stores a record's ID, a soft reference works from text. See [Soft references](entities-and-fields.md#soft-references).
+
+## Vector embedding
+
+A numeric representation of what a text value means. With embeddings turned on for a text field, Grein can match values that mean the same but are spelled differently, such as "Volvo Cars" and "Volvo Personvagnar", when it finds duplicates and soft references. Embeddings are computed in the background.
 
 ## Transformation
 
-A transformation is a processing step applied to incoming field values before validation. Examples include trimming whitespace, converting to uppercase, or extracting the first word. Transformations help normalise data from inconsistent sources. See [Validation, Transformations, and Enrichment](validation-and-lookups.md).
+A step that tidies incoming values before they're validated, such as trimming whitespace, converting to upper case or keeping only digits. See [Transformations](validation-and-lookups.md#transformations).
 
 ## Enrichment
 
-An enrichment adds data to a record automatically when its input fields (such as a phone number and the record's country) are saved, and writes it to its own source. It either uses one of Grein's built-in enrichments (for example a phone number's standard formats, an address's parts, a country's details, or if–then rules you define) or calls a web service of your own and maps the response back into the record's fields. For example, you could look up a company's timezone from its country code. Enrichments were formerly called API lookups. See [Enrichments](validation-and-lookups.md#enrichments).
+A step that adds data to a record when its input fields are saved, and writes the result to a source of its own. Grein has built-in enrichments (a phone number's standard formats, an address's parts, a country's details, if–then rules you define, and extraction with AI), and you can also call a web service of your own and map its response to fields: for example, looking up a company's timezone from its country code. See [Enrichments](validation-and-lookups.md#enrichments).
 
 ## Background processing
 
-Some work happens in the background rather than while you wait: generating vector embeddings for text fields, computing match candidates (records that may be the same thing, and soft reference candidates), merging records into golden records for entity types with auto-merge enabled, and applying retention policies. Background processing picks up changes continuously, so results usually appear shortly after data is saved. A large import may take a little longer to work through.
+Some work happens shortly after you save rather than while you wait: merging golden records (for entity types with auto-merge), finding possible duplicates and soft reference matches, computing vector embeddings, running queued enrichments and applying retention policies. Results usually appear within moments; a large import takes longer to work through.
 
-## Tenant
+## Workspace
 
-A tenant (also called a workspace) is an isolated environment. Each tenant has its own entity types, records, sources, users, and API keys, and data is kept fully separate between tenants. Users can belong to multiple tenants with different roles in each.
+Your organisation's own environment in Grein, with its own entity types, records, sources, users and API keys, kept fully separate from other workspaces. A person can belong to several workspaces, with a different role in each. Workspaces are sometimes called tenants.
 
 ---
 

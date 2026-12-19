@@ -1,19 +1,28 @@
-# Keeping Another System in Sync
+# Keeping another system in sync
 
-Most integrations with Grein have the same shape: copy the golden records into another system (a data warehouse, a web shop, a reporting database) and keep that copy up to date. This tutorial shows the pattern with a short Python script that syncs companies into a local SQLite database. The same steps work in any language and for any destination.
+Most integrations with Grein have the same shape: copy the golden records into another system, such as a data warehouse, a web shop or a reporting database, and keep that copy current. You build that pattern as a short Python script that syncs companies into a local SQLite database. The same steps work in any language and for any destination.
 
-**You need:** the [Python quickstart](api-quickstart-python.md) working, and the Company entity type from [Your First Golden Record](first-golden-record.md).
+## What you need
+
+- The [Python quickstart](api-quickstart-python.md) working, with `GREIN_URL` and `GREIN_API_KEY` set.
+- The Company entity type and its data from [Your first golden record](first-golden-record.md).
 
 ## The pattern
 
-1. **Remember where you got to.** After each run, store the highest `updatedAt` you received. This is your *watermark*.
-2. **Ask only for what changed.** Next time, request `?source=merged&since=<watermark minus 5 minutes>`. The overlap catches changes that were still being saved during the previous run.
-3. **Write by ID.** Insert or update each record in the destination by its `id`. That way the overlap does no harm: a record you get twice is simply written twice.
-4. **Reload in full now and then.** Deleted records don't show up in an incremental sync. A periodic full load, for example weekly, removes them from the destination.
+It's the incremental load you'd build for any source table, with Grein's `updatedAt` as the change column.
+
+1. Remember where you got to. After each run, store the highest `updatedAt` you received: your watermark.
+2. Ask only for what changed. On the next run, request `?source=merged&since=<watermark minus 5 minutes>`. The overlap catches changes that were still being saved during the previous run.
+3. Write by ID. Insert or update each record in the destination by its `id`, so a record that arrives twice is written twice and does no harm.
+4. Reload in full now and then. Deleted records don't show up in an incremental sync. A periodic full load, for example weekly, removes them from the destination.
 
 The first run has no watermark, so it fetches everything: that's the full load.
 
+![Each run reads the watermark, asks the REST API for merged companies changed since then, writes them by id and saves the highest updatedAt as the new watermark; a full load also deletes the rows that weren't returned.](../images/tutorial-sync-loop.svg)
+
 ## The script
+
+Save this as `sync_companies.py`:
 
 ```python
 import json
@@ -61,21 +70,24 @@ db.commit()
 print(f"Synced {len(seen)} companies, watermark {highest}")
 ```
 
-Run it a few times. The first run copies every company; later runs copy only what changed, often nothing. Run it with `FULL_RELOAD=1` to do a full load that also removes deleted companies.
+Run it a few times. The first run copies every company; later runs copy only what changed, often nothing. Run it with `FULL_RELOAD=1` for a full load, which also removes deleted companies.
 
-Add the 429 handling from the [quickstart](api-quickstart-python.md) before you schedule it, so a busy period doesn't fail the run.
+Before you schedule it, add the `429` handling from the [quickstart](api-quickstart-python.md), so a busy period doesn't fail the run.
 
 ## Choosing between the API, Parquet and OData
 
 | You want to… | Use |
 |---|---|
 | Sync into your own code or database | The REST API, as above. |
-| Load large tables in one request, for example into a lakehouse | The [Parquet export](../guide/api.md#export-records-as-parquet), which takes the same `since` parameter. See [Loading Grein Data into a Fabric Lakehouse](loading-into-a-fabric-lakehouse.md). |
-| Report on the data in Power BI, Excel or Fabric | The [OData feed](../guide/odata.md). See [Power BI with Incremental Refresh](power-bi-incremental-refresh.md). |
+| Load large tables in one request, for example into a lakehouse | The [Parquet export](../guide/api.md#export-records-as-parquet), which takes the same `since` parameter. See [Loading Grein data into a Fabric lakehouse](loading-into-a-fabric-lakehouse.md). |
+| Report on the data in Power BI, Excel or Fabric | The [OData feed](../guide/odata.md). See [Power BI with incremental refresh](power-bi-incremental-refresh.md). |
 
 ## Next steps
 
-- [Incremental sync](../guide/api.md#incremental-sync) in the guide lists the changes that count as an update, including ones Grein makes by itself.
+You have an incremental sync that copies only changed golden records and removes deleted ones on a full load.
+
+- [Incremental sync](../guide/api.md#incremental-sync): every change that counts as an update, including the ones Grein makes by itself.
+- [Scheduling a nightly file upload](scheduling-a-nightly-upload.md): the other direction, from a system into Grein.
 
 ---
 

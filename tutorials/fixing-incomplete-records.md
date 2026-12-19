@@ -1,52 +1,59 @@
-# Fixing Incomplete Records
+# Fixing incomplete records
 
-Source systems don't always send the unique key. In this tutorial a CRM sends an updated address for a company but leaves out its org number. You let Grein accept the row anyway, then attach it to the right company in the data stewardship view.
+Source systems don't always send the unique key. Here the CRM sends a new city and phone number for Fjällvind Energi but leaves out its org number. You let Grein accept the row anyway, then attach it to the right company on the Compare page.
 
-**You need:** the Company entity type and the CRM source from [Your First Golden Record](first-golden-record.md), the **admin** role (step 1) and the sample file [companies-crm-update.csv](data/companies-crm-update.csv).
+## What you need
+
+- The Company entity type, the CRM source and the data from [Your first golden record](first-golden-record.md).
+- The admin role for step 1; the editor role is enough after that.
+- The sample file [companies-crm-update.csv](data/companies-crm-update.csv).
 
 ## 1. Let the CRM send rows without an org number
 
-By default, a row without a value for a unique field is rejected. Allow it for the CRM, flagged for review:
+By default, a row without a value for a unique field is rejected. You can relax that for one source, so its rows are loaded and flagged for review instead.
 
-1. Open the **Company** schema page and click **Edit** next to **Org number**.
-2. Click **Add** in the **Source Key Overrides** section.
-3. Pick **CRM** in the **— add source override —** dropdown.
-4. Leave **Required** and **Unique** as they are and check **Defer Errors**. Save the field.
+1. Open the Company schema page and click **Edit** next to **Org number**.
+2. Under **Source Key Overrides**, click **Add**.
+3. In the **— add source override —** list, choose **CRM**. A CRM row appears with **Required** and **Unique** ticked.
+4. Tick **Defer Errors** in the CRM row and click **Done**.
+5. Click **Save**.
 
-> **Screenshot:** The Source Key Overrides dialog for Org number, with a CRM row where Defer Errors is checked.
-> <!-- screenshot: images/tutorial-fixing-incomplete-records-defer.png -->
+![The Source Key Overrides dialog of Org number: CRM with Required, Unique and Defer Errors ticked.](../images/tutorial-fixing-incomplete-records-defer.png)
 
 ## 2. Import the update
 
-Import `companies-crm-update.csv` into **Company** with **CRM** as the destination. It has one row: Fjällvind Energi, without an org number, with a new city and phone number.
+Import `companies-crm-update.csv` into **Company** with **CRM** as the **Destination**, as in [Your first golden record](first-golden-record.md#4-import-the-crm-data). The file has one row: Fjällvind Energi, with no org number, the city Luleå and a new phone number.
 
-The preview counts the row as valid, because its only error is on a field with deferred errors. Click **Confirm import**.
+The preview counts the row as valid, because its only error is on a field whose errors are deferred. Click **Confirm import**.
 
-The row couldn't be matched to an existing company, so it became a new, **incomplete** record. Incomplete records aren't merged, so it doesn't show up in Merged results.
+Without an org number, Grein can't tell which company the row belongs to, so it becomes a new, incomplete record. Incomplete records aren't merged, so it doesn't appear in **Merged results**.
 
-## 3. Find it in data stewardship
+## 3. Find it under Fix data errors
 
-Click **Fix data errors** in the sidebar. After a few seconds, the Company row shows **Compare (1)**. Grein has compared the record with the existing companies in the background and found one it may belong to.
+In the sidebar, under **Tools**, click **Fix data errors**. Within a few seconds the Company row shows **Compare**, with the number of companies the incomplete record may belong to, and **Correct values (1)**, which counts the same record as one missing part of its key.
 
-> **Screenshot:** The stewardship overview with Compare (1) and Correct values (1) on the Company row.
-> <!-- screenshot: images/tutorial-fixing-incomplete-records-overview.png -->
+![The Fix data issues page: the Company row with the Compare and Correct values (1) buttons.](../images/tutorial-fixing-incomplete-records-overview.png)
 
-## 4. Add it to the right company
+## 4. Attach it to the right company
 
-1. Click **Compare (1)**. The page asks **Are these the same?** about the incomplete Fjällvind Energi record and **Fjällvind Energi AB** (556100-0002). The table shows the two records side by side: the incomplete one is missing its org number, and its city and phone differ.
-2. In the rows where the CRM has two values (city, phone and company name), you choose between the two values in the table itself. The newer values, from your import, are selected and marked **Newer value**.
-3. Keep the new city and phone, and select the existing company name, which is the full legal name. The value you select gets a green background, and the other is struck through.
+1. Click **Compare**. The page asks **Are these the same?**, starting with the most likely match: the incomplete record and the existing Fjällvind Energi AB (556100-0002) side by side. The incomplete one is missing its org number, and its company name, city and phone differ.
+2. In the rows where the CRM has two values, you choose which one to keep by clicking it in the table. Grein preselects the newer value, from your import, and marks it **Newer value**. The value you keep is highlighted, the other struck through.
+3. Keep the new city and phone. For company name, click **Fjällvind Energi AB**, the full legal name.
 4. Click **Same: combine them**.
 
-The values are moved to company 556100-0002 under the CRM source, and the incomplete record is deleted. Open Company in **Merged results**: Fjällvind Energi AB is now in Luleå.
+Grein moves the incomplete record's values into company 556100-0002 under the CRM source and removes the incomplete record. If you clicked by mistake, **Undo** is there for a minute. Open Company in **Merged results**: Fjällvind Energi AB is now in Luleå.
+
+![The incomplete Fjällvind Energi record next to Fjällvind Energi AB, with the full name and the new city and phone selected.](../images/tutorial-fixing-incomplete-records-compare.png)
 
 > [!TIP]
-> If you already know the missing key, there's a quicker way: click **Correct values** on the stewardship overview (or **Fill in the missing key instead** on the Compare page) and type the org number into the highlighted cell. The record then becomes complete and is matched like any other.
+> If you know the missing key, typing it in is quicker: click **Correct values** on the Fix data errors page, or **Fill in the missing key instead** on the Compare page, and enter the org number in the highlighted cell. The record is then complete and matched like any other.
 
 ## Next steps
 
-- [Data Stewardship](../guide/stewardship.md) covers possible duplicates, which you compare the same way, and references to link, which the Compare page asks about too.
-- [Deferred validation errors](../guide/validation-and-lookups.md#deferred-errors) explains which errors can be deferred.
+The CRM can now send rows without an org number, and you know how to attach them to the right company.
+
+- [Data stewardship](../guide/stewardship.md): possible duplicates and references to link, which the Compare page asks about too.
+- [Deferred validation errors](../guide/validation-and-lookups.md#deferred-validation-errors): which errors can be deferred.
 
 ---
 

@@ -1,62 +1,75 @@
-# Working with Sources
+# Sources
 
-Sources represent where your data comes from. Each source contributes its own values for each record, and Grein merges them into a single golden record based on source priority and [survivorship rules](merging.md#survivorship-rules).
+A source is one place your data comes from: the CRM, the ERP system, a supplier's price file, an enrichment, or people typing in the web app. Each source keeps its own values for every record, side by side, so you can always see which system said what. [Merging](merging.md) then picks the golden record's values from them, using each field's [survivorship rule](merging.md#survivorship-rules) and the sources' priority.
+
+Create one source per system that sends data. That keeps each system's values apart, lets you rank the systems against each other, and shows in a record's history where every value came from.
 
 ## Built-in sources
 
-Every workspace comes with two built-in sources that cannot be removed:
+Every workspace has two sources that can't be removed:
 
-- **Merged results** (`merged`) — the consolidated golden record, produced by combining values from all other sources. This is a read-only view; you cannot write to it directly. It is always first in the priority order and cannot be moved.
-- **Manual entry** (`manual`) — the source used for data entered and edited in the web UI's data grid and record form.
+| Source | Slug | What it holds |
+|---|---|---|
+| **Merged results** | `merged` | The golden records, computed from all other sources. It's read-only: you change a golden record by changing a source. It's always first in the list and can't be moved. |
+| **Manual entry** | `manual` | Values entered and edited in the data grid and the record form. |
 
 ## Creating a source
 
-Navigate to **Sources** under **Configure** in the sidebar (admin only). Under **Add source**, enter a display name (e.g. "ERP System"). A slug is suggested as you type (`erp_system`); keep it or set your own, then click **Add source**. New sources are added at the bottom of the priority order.
+Only admins manage sources.
 
-The slug identifies the source in the [REST API](api.md) and must start with a letter and contain only lowercase letters, digits, and underscores. Each slug can only be used once — this includes sources that have been removed, so a removed source's slug can't be reused.
+1. Click **Sources** under **Configure** in the sidebar.
+2. Under **Add source**, enter a **Display name**, such as "ERP System". Grein suggests a **Slug** as you type (`erp_system`); keep it or write your own.
+3. Click **Add source**.
 
-> **Screenshot:** The Sources page, showing the priority-ordered list of sources with drag handles and the Add source form below.
-> <!-- screenshot: images/sources-sources-page.png -->
+The new source goes to the bottom of the priority list. The slug identifies the source in the [REST API](api.md): it starts with a letter and has only lowercase letters, digits and underscores. A slug can be used only once, ever: a removed source's slug can't be given to a new source.
+
+Your plan may limit the number of sources you can add (the two built-in ones don't count).
+
+![The Sources page: the sources in priority order, with drag handles to reorder them, and the form to add a source.](../images/sources-sources-page.png)
 
 ## Source priority
 
-Sources are ranked by priority, from the top of the list on the Sources page. When merging values using the **Source Priority** survivorship rule, Grein picks the value from the highest-priority source that has a value for that field.
+The order on the Sources page is the sources' priority, highest first. Under the **Source Priority** survivorship rule, the golden record takes each field's value from the highest-priority source that has one. **Most Recent** and **Consensus** use it to break ties.
 
-To change the priority order, drag sources by their handle into the desired position on the Sources page, or tab to a handle and press the up or down arrow key. Merged results always stays at the top.
+To change the order, drag a source by its handle, or tab to the handle and press the up or down arrow key. **Merged results** always stays at the top.
+
+Rank the system you trust most for most fields first. If you load enrichment or AI results into their own source, put it below the sources with verified data, so its values only fill gaps.
 
 > [!NOTE]
-> Source priority only directly affects the "Source Priority" survivorship rule. Other rules like "Most Recent" or "Consensus" use different criteria to pick the winning value. See [Merging Data Sources](merging.md).
+> Reordering doesn't recalculate existing golden records. Each record gets the new order the next time one of its values changes.
 
 ## Per-source required and unique fields
 
-Different source systems often provide different subsets of fields. On each field, you can override whether it is required or unique for a specific source, and allow that source's validation errors to be deferred for review. See [Source Key Overrides](entities-and-fields.md#source-key-overrides).
+Systems rarely deliver the same set of fields. On each field you can override, per source, whether it's required or part of the unique key, and let that source's invalid values through to be fixed later. For example, the ERP can be required to send a customer number that the CRM doesn't have. See [Source key overrides](entities-and-fields.md#source-key-overrides).
 
 ## Viewing data by source
 
-On the [data grid](viewing-and-editing.md#switching-sources), the source dropdown in the header lets you switch between viewing values from different sources. The default view is "Manual entry". Select "Merged results" to see the golden records. Editing in the grid is only possible when viewing Manual entry.
+The [data grid](viewing-and-editing.md#switching-sources) shows **Merged results** by default. Choose another source in the source menu at the top to see the records as that source has them. You edit in the grid when it shows **Manual entry**; other sources are changed by the systems that feed them, or corrected in [data stewardship](stewardship.md#correcting-values).
 
-Each source may have different values for the same record. Comparing sources helps you understand where data discrepancies exist before merging. To see all of a record's sources side by side, with the values merging chose, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the grid. A record's history page shows how each source's values changed over time.
+To see all of a record's sources side by side, with the value merging chose for each field, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the grid. A record's [history](viewing-and-editing.md#record-history) shows how each source's values changed over time.
 
 ## Writing data to a source
 
-Data lands in a source in several ways:
-
-- **Web UI** — records created or edited in the data grid or the record form are stored in the **Manual entry** source.
-- **Import** — when you [import data](importing-data.md), you choose a **Destination** source. Any source except Merged results can be chosen, including Manual entry.
-- **REST API** — every API write request must specify a `source`, either in the request body or as a query parameter. The source must exist and cannot be `merged` or `manual`. See [The REST API](api.md).
-- **Enrichments** — enrichment results, [AI extraction](ai-extraction.md)'s included, are written to the source configured on the enrichment. See [Enrichments](validation-and-lookups.md#enrichments).
-- **Soft references** — matched references are written to the target source configured on the soft reference field. See [Soft references](entities-and-fields.md#soft-references).
+| Data from | Goes to |
+|---|---|
+| The data grid and the record form | **Manual entry** |
+| An [import](importing-data.md) | The source you choose as **Destination**: any source but Merged results, Manual entry included |
+| The [REST API](api.md) | The source named in `source`, in the request body or the query string. It must exist, and can't be `merged` or `manual`. |
+| An [enrichment](validation-and-lookups.md#enrichments), [AI extraction](ai-extraction.md) included | The source chosen on the enrichment |
+| A [soft reference](entities-and-fields.md#soft-references) match | The field's **Target source for matched references** |
 
 ## Removing a source
 
-You can remove any source you have created by clicking **Remove** next to it on the Sources page. The source will no longer appear in the UI or be available for new writes. Its existing data is kept until it's [purged](audit.md#retention), but stops counting right away:
+Click **Remove** next to a source you created on the Sources page. It disappears from the app and takes no new writes. Its values are kept until they're [purged](audit.md#retention), but stop counting at once:
 
-- Golden records no longer use its values. Every record it had values for is merged again from the remaining sources: right away for entity types with auto-merge, otherwise the next time you merge.
+- Golden records no longer use them. Every record the source had values for is merged again from the remaining sources: right away with auto-merge, otherwise the next time you merge.
 - A record that no other source has values for is deleted.
-- Its values are no longer used to find duplicates or references, and no longer appear in stewardship or [natural language queries](ai-query.md). [Soft reference](entities-and-fields.md#soft-references) fields that write their matches to it stop writing them.
+- Its values are no longer used to find duplicates or references, and no longer appear in stewardship or [natural language queries](ai-query.md). [Soft reference](entities-and-fields.md#soft-references) fields that write their matches to it stop doing so.
+
+You can't remove a source that an [enrichment](validation-and-lookups.md#enrichments) uses: delete the enrichment first.
 
 > [!WARNING]
-> A source cannot be removed if it is used by an [enrichment](validation-and-lookups.md#enrichments). Delete the enrichment first.
+> Removing a source can't be undone from the app, and its slug can't be used again. Records that only that source had values for are deleted.
 
 ---
 

@@ -1,19 +1,19 @@
-# Loading Grein Data into a Fabric Lakehouse
+# Loading Grein data into a Fabric lakehouse
 
-In this tutorial you build a Microsoft Fabric notebook that copies the golden company records into a Delta table in a lakehouse, and on later runs loads only the companies that changed. It uses the REST API's Parquet export.
+A Microsoft Fabric notebook that copies the golden company records into a Delta table in a lakehouse, and on later runs loads only the companies that changed. It uses the REST API's Parquet export, and the table itself serves as the watermark, so there's no state to keep anywhere else.
 
-**You need:**
+## What you need
 
 - A Fabric workspace with a lakehouse, and permission to create notebooks.
-- An [API key](../guide/api-keys.md), ideally stored as a secret in Azure Key Vault.
-- The Company data from [Your First Golden Record](first-golden-record.md).
+- An [API key](../guide/api-keys.md) (the **Viewer (read only)** role is enough), ideally stored as a secret in Azure Key Vault.
+- The Company data from [Your first golden record](first-golden-record.md).
 
 > [!TIP]
-> If you only want the data in a table without writing code, use a **Dataflow Gen2** with the [OData feed](../guide/odata.md#connecting-from-microsoft-fabric) instead. A notebook gives you more control over incremental loads.
+> To get the data into a table without writing code, use a Dataflow Gen2 with the [OData feed](../guide/odata.md#connecting-from-microsoft-fabric) instead. A notebook gives you more control over incremental loads.
 
 ## 1. Create the notebook
 
-Create a notebook, attach it to your lakehouse and paste this into the first cell. Fill in the Key Vault details.
+Create a notebook, attach it to your lakehouse and paste this into the first cell. Fill in your Key Vault's address and the secret's name.
 
 ```python
 import os
@@ -58,12 +58,15 @@ else:
     print(f"Loaded {df.count()} records")
 ```
 
+Each run follows the same loop:
+
+![Each run reads max(_updated_at) from grein_company, fetches the records changed since then as a Parquet file, and merges it into the table on _record_id; a 404 means there are no changes.](../images/tutorial-fabric-watermark-loop.svg)
+
 ## 2. Run it
 
-The first run creates the table `grein_company` with every company. Run it again: it prints *No changes*, because the export returns `404` when nothing matches. Change a company in Grein, wait a few seconds for the merge, and run it once more: only that company is loaded and updated in the table.
+The first run creates the table `grein_company` with every company. Later runs ask only for the companies changed after the newest `_updated_at` in the table, minus five minutes.
 
-> **Screenshot:** The Fabric notebook output "Loaded 7 records" next to the grein_company table in the lakehouse explorer.
-> <!-- screenshot: images/tutorial-fabric-notebook.png -->
+To see it work, change a company in Grein, for example Kustbageriet AB's employee count, wait for the merge (usually within half a minute), and run the notebook again. It loads Kustbageriet AB and updates its row in the table. Because of the five-minute overlap, it also reloads the companies changed shortly before the previous load's newest one (at least that one), which the merge on `_record_id` makes harmless. When no record matches at all, the export returns `404` and the notebook prints `No changes`.
 
 ## 3. Schedule it
 
@@ -71,16 +74,17 @@ Add the notebook to a data pipeline, or use the notebook's **Schedule** setting,
 
 ## Things to know
 
-- **The watermark is the table itself.** The script reads the highest `_updated_at` already loaded, so there's no state to keep elsewhere. Spark returns it without a time zone, in the session time zone (UTC unless you've changed it), which is why the script adds `Z`.
-- **The last file is kept** under `Files/grein` in the lakehouse, which helps when you need to check what a run loaded.
-- **Deletions aren't seen.** Deleted companies don't appear in an incremental export. Drop the table now and then (for example weekly) to force a full reload.
-- **New fields need a full reload.** When a field is added to the entity type, the export gets a new column. Drop the table, or enable schema evolution for the merge, so the new column is added.
-- **Large tables.** The export is a single file. For entity types with millions of records, the first full load can take a while; later incremental loads are small.
+- The five-minute overlap catches changes that were still being saved during the previous load, which can carry a slightly earlier timestamp than records that load already received.
+- Spark returns the highest `_updated_at` without a time zone, in the session time zone (UTC unless you've changed it), which is why the script adds `Z`.
+- The last file stays under `Files/grein` in the lakehouse, which helps when you need to check what a run loaded.
+- Incremental exports don't include deleted companies. Drop the table now and then (for example weekly) to force a full reload that removes them.
+- A new field adds a column to the export. Drop the table, or turn on schema evolution for the merge, so the table gets the new column.
+- The export is a single file. For entity types with millions of records the first full load takes a while; later incremental loads are small.
 
 ## Next steps
 
-- [Analysing a Parquet Export](analysing-a-parquet-export.md) describes the columns in the file.
-- [Keeping Another System in Sync](keeping-another-system-in-sync.md) explains the watermark pattern.
+- [Analysing a Parquet export](analysing-a-parquet-export.md) describes the columns in the file.
+- [Keeping another system in sync](keeping-another-system-in-sync.md) explains the watermark pattern.
 
 ---
 

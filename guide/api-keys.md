@@ -1,36 +1,36 @@
-# Configuring API Keys
+# API keys
 
-API keys authenticate requests to the [REST API](api.md) and the read-only [OData feed](odata.md). Each key has its own [role](#api-key-roles), which controls what it can do, and its own [sensitivity level](sensitivity.md), which controls what data it can access.
+API keys let other systems use Grein: an ETL job loading the CRM's customers, Power BI reading golden records, an AI agent setting up entity types. A key authenticates requests to the [REST API](api.md) and the read-only [OData feed](odata.md). Like a person, each key has a [role](#api-key-roles), which decides what it can do, and a [sensitivity level](#api-key-sensitivity), which decides what data it can see.
 
-API keys are managed by admins under **Settings**. API access is not included in every plan: if your plan doesn't include it, the **API Access** section says so and its button is disabled, and existing keys are rejected with `403 Forbidden`.
+Admins manage keys under **Settings**. API access isn't included in every plan: without it, the **API Access** section says so, its button is disabled, and existing keys are refused with `403 Forbidden`.
+
+On some plans, API access is read-only: every key can read, whatever its role, but writing returns `403 Forbidden`, and new keys can only have the Viewer role. Connected [AI apps](mcp.md) can only read too. Upgrade the plan to write through the API; existing keys then get their own role back.
 
 ## Creating an API key
 
-1. Go to **Settings** in the sidebar and click **Add** in the **API Access** section (**Manage** once the workspace has keys).
-2. Under **New API Key**, enter a **Label** (e.g. "Data Pipeline" or "CRM Sync"), choose a **Role** (Editor by default) and a **Sensitivity level** (Internal by default).
+1. Go to **Settings** and click **Add** in the **API Access** section (**Manage** once the workspace has keys).
+2. Under **New API Key**, enter a **Label**, such as "Data Pipeline" or "CRM Sync", and choose a **Role** (Editor by default) and a **Sensitivity level** (Internal by default).
 3. Click **Create API Key**.
+4. The new key appears at the top of the dialog. Click **Copy**, store it somewhere safe, then click **I've copied it — dismiss**.
 
-The new key is shown at the top of the API Access dialog. Click **Copy** to copy it, then **I've copied it — dismiss**. The key is not shown again after you dismiss it.
-
-> **Screenshot:** The API Access dialog showing a newly created key with the Copy and "I've copied it — dismiss" buttons.
-> <!-- screenshot: images/api-keys-new-key.png -->
+![The API Access dialog right after creating a key: the new key with its Copy button, the list of keys, and the New API Key form.](../images/api-keys-new-key.png)
 
 > [!WARNING]
-> The API key is only displayed once. Grein cannot show it to you again; if you lose it, [rotate](#rotating-a-key) the key to get a new one.
+> The key is shown only once. Grein can't show it again; if you lose it, [rotate](#rotating-a-key) the key to get a new one.
 
-API keys start with `mdm_`, followed by 32 hexadecimal characters (for example `mdm_0123456789abcdef0123456789abcdef`). The first 12 characters are shown as the key's prefix in the key list, so you can tell your keys apart.
+Keys start with `mdm_` followed by 32 hexadecimal characters, for example `mdm_0123456789abcdef0123456789abcdef`. The key list shows the first 12 characters as the key's prefix, so you can tell keys apart.
 
 ## Using an API key
 
-Include the key as a Bearer token in the `Authorization` header of your HTTP requests:
+Send the key as a Bearer token in the `Authorization` header:
 
 ```http
 Authorization: Bearer mdm_0123456789abcdef0123456789abcdef
 ```
 
-Tools that can't send a Bearer token, such as Power BI and Microsoft Fabric, can connect to the [OData feed](odata.md) with **Basic** authentication instead: enter any user name and use the API key as the password.
+Tools that can't send a Bearer token, such as Power BI and Microsoft Fabric, can connect to the [OData feed](odata.md) with **Basic** authentication instead: enter any user name, and the API key as the password.
 
-See [The REST API](api.md) for full endpoint documentation and [The OData Feed](odata.md) for connecting reporting tools.
+See [REST API](api.md) for the endpoints and [OData feed](odata.md) for connecting reporting tools.
 
 ## API key roles
 
@@ -39,54 +39,51 @@ A key's role decides what requests made with it may do:
 | Role | Can |
 |---|---|
 | **Viewer** | Read entity types, sources and records, and the OpenAPI description. Every request that writes is refused with `403 Forbidden`. |
-| **Editor** | Everything a Viewer can, and also create, update, upsert and delete records, upload files, trigger a merge, and answer [stewardship](api.md#stewardship) questions (combining records, linking references). |
-| **Admin** | Everything an Editor can, and also change [the data model](api.md#the-data-model): create and change entity types and fields, remove fields, create sources, and set up duplicate detection. |
+| **Editor** | Everything a Viewer can, and create, update, upsert and delete records, upload files, trigger a merge, and answer [stewardship](api.md#stewardship) questions (combining records, linking references). |
+| **Admin** | Everything an Editor can, and change [the data model](api.md#the-data-model): create and change entity types and fields, remove fields, create sources, and set up duplicate detection. |
 
-Give a key the Viewer role when it only needs to read, for example for a reporting tool, a website, or an AI assistant that answers questions about your data. Keep the Admin role for keys that set up or maintain the data model, and give them to as few tools as possible: an Admin key can change what every other key and every person in the workspace works with. The [OData feed](odata.md) is read-only and works with either role.
-
-Like the sensitivity level, a key's role is chosen when the key is created and can't be changed afterwards. To change it, create a new key and delete the old one.
+Give a key the Viewer role when it only reads: a reporting tool, a website, or an AI assistant that answers questions about your data. Keep the Admin role for keys that set up or maintain the data model, and give it to as few tools as possible: an Admin key can change what every other key and every person in the workspace works with. The [OData feed](odata.md) is read-only and works with any role.
 
 ## API key sensitivity
 
-Each API key has a sensitivity level (Public, Internal, Sensitive or Secret) that works the same way as a [user's access level](sensitivity.md). The key can only read and write fields within its clearance: other fields are left out of responses and ignored in request bodies. If none of an entity type's fields are visible to the key, the API returns `403 Forbidden` for that entity type, and the OData feed leaves it out.
+A key's sensitivity level (Public, Internal, Sensitive or Secret) works like a [user's access level](sensitivity.md). The key reads and writes only the fields at or below its level: others are left out of responses and ignored in request bodies. If none of an entity type's fields are visible to the key, the API returns `403 Forbidden` for that entity type and the OData feed leaves it out. A reporting key with Internal sensitivity, for example, never returns Sensitive revenue figures or Secret bank details.
 
-This lets you create restricted keys for specific integrations — for example, a key with Internal sensitivity for a reporting tool that should not see sensitive or secret fields.
-
-A key's sensitivity level is chosen when the key is created and cannot be changed afterwards. To change it, create a new key and delete the old one.
+A key's role and sensitivity level are fixed when it's created. To change either, create a new key and delete the old one.
 
 ## Managing API keys
 
-The key list in the API Access dialog shows each key's label, prefix, role, sensitivity, status (**Active** or **Disabled**) and when it was last used.
+The key list in the API Access dialog shows each key's label, prefix, role, sensitivity, status (**Active** or **Disabled**) and when it was last used. Creating, rotating, disabling, enabling and deleting keys are recorded in the [privileged action log](audit.md#privileged-action-log).
 
-> [!NOTE]
-> Changes to a key — rotating, disabling or deleting it — can take up to a minute to take effect for requests that used the key very recently. The **Last used** time is likewise accurate to within about a minute.
+Rotating, disabling or deleting a key can take up to a minute to reach requests that used it very recently. **Last used** is likewise accurate to within about a minute.
 
 ### Rotating a key
 
-Click **Rotate** and confirm to replace the key with a new one. The old key stops working, and the new key is shown just like when you create a key. The label, sensitivity level and history of the key stay the same. Rotating a disabled key also enables it again.
+Click **Rotate** and confirm to replace the key with a new one. The old key stops working, and the new one is shown as when you create a key. The label, role, sensitivity level and history stay the same. Rotating a disabled key also enables it.
 
 ### Disabling and enabling
 
-Click **Disable** to suspend a key without deleting it. Requests with a disabled key are rejected with `401 Unauthorized`. Click **Enable** to reactivate it.
+Click **Disable** to suspend a key without deleting it; requests with it are refused with `401 Unauthorized`. Click **Enable** to turn it back on.
 
 ### Deleting a key
 
-Click **Delete** and confirm to remove a key permanently. This cannot be undone.
-
-Creating, rotating, disabling, enabling and deleting keys are recorded in the [privileged action log](audit.md#privileged-action-log).
+Click **Delete** and confirm to remove a key permanently. This can't be undone.
 
 ## Multiple API keys
 
-You can create multiple API keys with different labels and sensitivity levels. This is useful when different integrations need different levels of data access. For example:
+Give each integration its own key, with the role and level it needs. For example:
 
-- A "Data Warehouse" key with the **Viewer** role and **Secret** sensitivity for full data replication.
-- A "Public Website" key with the **Viewer** role and **Public** sensitivity for displaying non-confidential data.
-- A "CRM Sync" key with the **Editor** role and **Internal** sensitivity for a two-way CRM integration.
-- A "Modelling assistant" key with the **Admin** role and **Internal** sensitivity, used for a while to let an AI agent set up new entity types, then deleted.
+| Label | Role | Sensitivity | Used for |
+|---|---|---|---|
+| Data Warehouse | Viewer | Secret | Full nightly replication into the warehouse. |
+| Public Website | Viewer | Public | Showing non-confidential company data on a website. |
+| CRM Sync | Editor | Internal | A two-way integration with the CRM. |
+| Modelling assistant | Admin | Internal | An AI agent setting up new entity types, deleted once it's done. |
+
+Separate keys also tell you, in the record history and the audit trail, which integration changed what, and let you rotate or disable one without affecting the others.
 
 ## Audit attribution
 
-Each API key has its own user identity for audit purposes. When a request made with the key creates or changes a record, the change is attributed to that identity, which appears in the [record history](viewing-and-editing.md#record-history) as "API — *label*".
+Each key has its own identity in the audit trail. Records created or changed with the key appear in the [record history](viewing-and-editing.md#record-history) as `API — <label>`, for example `API — CRM Sync`.
 
 ---
 

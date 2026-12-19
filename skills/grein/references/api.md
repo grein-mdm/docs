@@ -53,17 +53,17 @@ A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field
 
 Every row needs `source` (or `?source=`). Value formats:
 
-| Datatype | Write |
-|---|---|
-| `text`, `enum`, `custom:*` | A string. |
-| `number` | A number. |
-| `percent` | The percentage: `12.5`. |
-| `date` | `"2026-03-19"`. |
-| `boolean` | `true` / `false`. |
-| `amount` | `{ "amount": 1500, "currency": "SEK" }` |
-| `unit:*` | `{ "value": 12.5, "unit": "kg" }`, converted to the field's unit. |
-| lookup (`country`…) | The code, or a name that translates to one. |
-| `reference` | The referenced record's `id`, or its unique key value. |
+| Datatype | Write | Read |
+|---|---|---|
+| `text`, `enum`, `custom:*` | A string. | The same. |
+| `number` | A number. | The same. |
+| `percent` | The percentage: `12.5`. | The same. |
+| `date` | `"2026-03-19"`. | Midnight UTC: `"2026-03-19T00:00:00.000Z"`. |
+| `boolean` | `true` / `false`. | The same. |
+| `amount` | `{ "amount": 1500, "currency": "SEK" }` | The same. |
+| `unit:*` | `{ "value": 12.5, "unit": "kg" }`, converted to the field's unit. | In the field's unit. |
+| lookup (`country`…) | The code, or a name that translates to one. | The code. |
+| `reference` | The referenced record's value in the field's lookup field (`reference.lookup_field` in `GET /entities?detail=full`), even when that value is a number. Only a field without a lookup field takes the record's `id`. | The referenced record's `id`, as a string: `"7"`. |
 
 **Dry run:** add `?dryRun=true` to `POST`, `PUT` and `DELETE`. The answer is `{ "dryRun": true, "action": "create" | "update", "id", "values", "warnings" }` (an array of them for an array upsert): `values` as they would be stored, `warnings` the values that would be stored but flagged. Errors are the same as without `dryRun`. Rows of one array are checked against stored records, not against each other.
 
@@ -75,7 +75,7 @@ Every row needs `source` (or `?source=`). Value formats:
 | `GET /{entityType}/review/pairs` | V | Pairs to compare, most alike first: `kind`, `a`, `b`, `score`, `keep`, `records`, `preview`, `reasons`, `collisions`. `pageSize` up to 20. |
 | `POST /{entityType}/review/pairs` | E | `{ kind, a, b, answer: "same" \| "different", keep, choices }`. `same` answers `{ keptId, removedId }`. |
 | `GET /{entityType}/review/references` | V | Texts that may name a record of another type: `field`, `text`, `records`, `entityType`, `candidates`. |
-| `POST /{entityType}/review/references` | E | `{ field, text, answer: "link" \| "not_linked", referenceId }`. |
+| `POST /{entityType}/review/references` | E | `{ field, text, answer: "link" \| "not_linked", referenceId }`. Answers with `records`, the number of records linked. |
 
 `?dryRun=true` works on both `POST`s; for `same` it answers with the combined record (`pair`). An answered pair or question is `404`. There is no undo.
 
@@ -93,7 +93,7 @@ Every row needs `source` (or `?source=`). Value formats:
 | `POST /sources` | `{ name, slug? }`. |
 | `PUT /source-order` | `{ "sources": [every slug but merged once] }`. |
 
-All take `?dryRun=true`. They answer `{ data, warnings }`, or `422 { errors }` with every problem keyed by property. Unknown properties are refused. A key can't set a sensitivity above its own.
+All take `?dryRun=true`. They answer `{ data, warnings }` (`201` when something was created; a dry run answers `200` with `"dryRun": true` added), or `422 { errors }` with every problem keyed by property. Unknown properties are refused. A key can't set a sensitivity above its own.
 
 Field properties:
 
@@ -113,10 +113,10 @@ Field properties:
 
 | Status | Meaning |
 |---|---|
-| `400` | Bad parameter: unknown filter field or operator, bad value, unknown source when reading, `dryRun` where it isn't supported. |
+| `400` | Bad request: a body that isn't valid JSON, an unknown filter field or operator, a bad value or `since`, an unknown source when reading, an upsert's unique field value that doesn't fit the field, an invalid stewardship answer, no file in an upload, `dryRun` where it isn't supported. |
 | `401` | Missing or invalid key. |
-| `403` | The key's role or sensitivity doesn't allow it, the entity type is deactivated, or a plan limit was reached. |
+| `403` | The key's role or sensitivity doesn't allow it (on a plan with read-only API access, no key may write), the entity type is deactivated, or a plan limit was reached. |
 | `404` | No such entity type, field, record, or open question. |
 | `409` | Upsert matched several records, or the record is referenced by others. |
-| `422` | Validation errors `{ "errors": { field: message } }`, or a missing or unwritable source. |
+| `422` | Validation errors `{ "errors": { field: message } }`, a missing, unknown or reserved source when writing, an upsert without every unique field, a file that can't be imported, or a data model change that can't be saved. |
 | `429`, `503` | Rate limit or maintenance: wait `Retry-After` seconds and retry. |

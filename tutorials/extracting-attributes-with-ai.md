@@ -1,62 +1,72 @@
-# Extracting Attributes with AI
+# Extracting attributes with AI
 
-The CRM sample data has a free-text description for each company. In this tutorial you set up an AI extraction: an enrichment that has an AI model read those descriptions and fill in two structured fields, the industry and the year the company was founded. Once it is set up, it also does this for every new or changed description.
+The CRM sample data has a free-text description of each company. You set up an AI extraction, an enrichment that has your AI model read each description and fill two structured fields: the industry and the year the company was founded. Once it's set up, it does the same for every new or changed description.
 
-**You need:**
+## What you need
 
-- The Company entity type and the CRM data from [Your First Golden Record](first-golden-record.md).
-- A plan that includes enrichments and the external AI features, and an AI model connected under **Settings > External AI Model** (see [Setup](../guide/ai-query.md#setup)).
-- The **admin** role.
+- The Company entity type and the CRM data from [Your first golden record](first-golden-record.md).
+- The admin role.
+- A plan that includes enrichments and external AI, and an AI model connected under **External AI Model** in **Settings** (see [Setup](../guide/ai-query.md#setup)).
 
 > [!WARNING]
-> The descriptions are sent to the AI provider your workspace has connected. That's fine for this sample data. Check your data policies before you do the same with real data.
+> The descriptions are sent to the AI provider your workspace is connected to. That's fine for the sample data; check your data policies before you do the same with real data.
 
-## 1. Prepare the fields
+## 1. Add the fields to fill
 
-On the **Company** schema page, add a **text** field **Industry** (`industry`) and a **number** field **Founded year** (`founded_year`) with 0 decimal places. Give **Industry** the description *A short English term, such as Software or Logistics*: the AI model reads field descriptions too.
+On the Company schema page, add two fields:
 
-## 2. Describe what to extract
+| Display Name | API name | Field Type | Also set |
+|---|---|---|---|
+| Industry | `industry` | text | **Description**: `A short English term, such as Software or Logistics` |
+| Founded year | `founded_year` | number | Under **Format**, **Decimal Places** `0` |
 
-Click **Enrichments** in the sidebar, then **+ New enrichment**, and fill in:
+The model reads each field's name, type and description, so a good description steers what it writes.
 
-| Setting | Value |
-|---|---|
-| Display name | Industry and founding year |
-| Kind | AI extraction |
-| Instructions | *Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded.* |
-| Entity type | Company |
-| Text | Description |
-| Run on changes in | CRM |
-| Source | Create a new source: **AI extraction** (`ai_extraction`) |
-| Fields to fill | Industry, Founded year |
+## 2. Set up the extraction
 
-Keeping AI output in a source of its own means you can always tell it apart from imported data. New sources come last in priority, so its values only fill gaps and never override a value from the CRM or the ERP.
+1. In the sidebar, under **Configure**, click **Enrichments**, then **New enrichment**.
+2. Under **Basic**, enter `Industry and founding year` as the **Display name**.
+3. Under **Kind**, choose **AI extraction**.
+4. Under **Input**, choose **Company** as the **Entity type**, **Description** as the **Text**, and **CRM** under **Run on changes in**.
+5. Under **Settings**, enter these **Instructions**:
+
+   ```text
+   Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded.
+   ```
+6. Under **Target**, choose **Create a new source** and enter `AI extraction` as the **Source display name**.
+7. Under **Fields to fill**, tick **Industry** and **Founded year**.
+
+The AI output goes to a source of its own, so you can always tell it apart from imported data. New sources rank last, so its values fill gaps and never override a value from the CRM or the ERP.
 
 ## 3. Try it out
 
-Under **Try it out**, click **Try on 5 records**. Up to five descriptions are sent to the model, and the table shows what it extracted, for example:
+Under **Try it out**, click **Try on 5 records**. Grein sends five random descriptions to the model, without saving anything, and shows what it extracted:
 
 | Description | → Industry | → Founded year |
 |---|---|---|
 | Nordlys Analytics was founded in 2014 and builds reporting dashboards… | Software | 2014 |
 | Family-run bakery started in 1987… | Bakery | 1987 |
 
-If the results aren't what you want, for example industries that are too specific, adjust the instructions and try again. Nothing is saved until you click **Create enrichment**, and each try uses tokens on your AI provider account.
+If the results aren't what you want, for example industries that are too specific, change the instructions and try again. Each try uses tokens on your AI provider's account; the count is shown above the table.
 
-> **Screenshot:** The Try it out table with descriptions, industries and founding years.
-> <!-- screenshot: images/tutorial-extracting-preview.png -->
+![Try it out after Try on 5 records: five descriptions next to the extracted industry and founding year, and the tokens used.](../images/tutorial-extracting-preview.png)
 
-## 4. Save it
+## 4. Run it
 
-Leave **Also run for the records that already exist** ticked, and click **Create enrichment**. The six companies are queued, and the AI model reads their descriptions in the background; with six records, that takes a few seconds. The **Queued** column on the Enrichments page counts down to 0. Switch the Company data grid to the **AI extraction** source to see the results, and to **Merged results** to see them in the golden records.
+Leave **Also run for the records that already exist** ticked and click **Create enrichment**.
 
-From now on, when a company's description changes in the CRM, by an import, an edit or the REST API, the enrichment runs for it again. Saving a company without changing its description doesn't call the model. To redo every company with better instructions, change the instructions, save, and click **Run for all existing records** on the enrichment's edit page.
+Grein queues the six companies, and the model reads their descriptions in the background; with six records, that takes a few seconds. The **Queued** column on the Enrichments page counts down to 0. Open Company and choose **AI extraction** in the source menu to see what the model wrote, or **Merged results** to see it in the golden records.
+
+![The Company grid in Merged results with Industry and Founded year filled in for every company with a description.](../images/tutorial-extracting-results.png)
+
+From now on, when a company's description changes in the CRM, by an import, an edit or the REST API, the model reads it again. Saving a company without changing its description doesn't call the model. To redo every company with better instructions, change the instructions, click **Save changes**, then **Run for all existing records**.
 
 ## Next steps
 
-- [AI Extraction](../guide/ai-extraction.md) in the guide covers when it runs, failures and limitations.
-- [Enriching Records from an API](enriching-records-from-an-api.md) shows the other kinds of enrichment, which can run on the AI extraction's results.
-- [Asking Questions in Plain Language](asking-questions-in-plain-language.md)
+Industry and founding year now fill themselves in from free text, and stay current as descriptions change.
+
+- [AI extraction](../guide/ai-extraction.md): when it runs, what happens on failures, and its limits.
+- [Asking questions in plain language](asking-questions-in-plain-language.md): ask about industries and founding years.
 
 ---
 
