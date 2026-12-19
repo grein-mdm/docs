@@ -1,4 +1,4 @@
-# Grein documentation
+# Grein Master Data Management
 
 Grein keeps one trusted version of your shared business data: customers, suppliers, products, or anything else that several systems hold a copy of. It takes the records from each system, checks and cleans them, matches them and merges them into golden records. Then it serves those golden records to Power BI, Excel, your integrations and your AI tools.
 
