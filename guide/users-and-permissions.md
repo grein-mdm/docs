@@ -152,9 +152,13 @@ If you're already in a workspace on the Free plan, you can't create another one:
 A promo code puts a workspace on the plan it was made for, at no charge. A code may be limited to a number of workspaces or have an expiry date; if it's no longer valid, you'll see a message, and you can try again or leave it out. After 10 wrong codes, wait 15 minutes before trying another.
 
 - **For a new workspace:** enter the code in **Promo code (optional)** when you create it. A link you were given with the code fills it in for you. A valid code decides the plan, whichever plan is selected.
-- **For a workspace you have:** an admin enters it under **Settings** → **Billing** → **Have a promo code?**. This isn't possible while the workspace has a subscription: cancel the subscription first.
+- **For a workspace you have:** an admin enters it under **Settings** → **Billing** → **Have a promo code?**. This isn't possible while the workspace has a subscription: [cancel the subscription](#cancelling-a-subscription) first, and enter the code once it has ended.
 
 The workspace keeps the code's plan. If it later subscribes and cancels, or is deleted and restored, it moves to the Free plan like any other.
+
+### Cancelling a subscription
+
+An admin cancels the subscription under **Settings** → **Billing** → **Cancel subscription**. The workspace keeps its plan until the end of the period you have paid for, and then moves to the Free plan; nothing is deleted. Until then, **Keep subscription** in the same place undoes the cancellation.
 
 ## Deleting a workspace
 
