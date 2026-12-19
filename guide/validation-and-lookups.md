@@ -104,7 +104,7 @@ It can only be turned on for named sources, not as the field's default, and not 
 
 ### Fixing deferred errors
 
-Records with deferred errors are counted on the [data stewardship](stewardship.md) page (**Fix data errors** in the sidebar), together with incomplete records, on each entity type's **Correct values** button. It opens the data grid with only those records, and the cells to correct highlighted and editable. See [Correcting values](stewardship.md#correcting-values).
+Records with deferred errors are counted on the [data stewardship](stewardship.md) page (**Fix data issues** in the sidebar), together with incomplete records, on each entity type's **Correct values** button. It opens the data grid with only those records, and the cells to correct highlighted and editable. See [Correcting values](stewardship.md#correcting-values).
 
 ## Enrichments
 

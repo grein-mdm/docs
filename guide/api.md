@@ -336,12 +336,13 @@ Imports a CSV, TSV or other delimited text file, or an Apache Parquet file, in o
 - Rows are matched to existing records by unique key: existing records are updated and new ones created.
 - Files can be up to 50 MB. Parquet files can have up to 100,000 rows, and nested column types (arrays, maps, structs) are skipped. A file that can't be read, or that has no column matching a field, returns `422` with the reason.
 
-Valid rows are imported and invalid rows skipped. The response says what happened:
+Valid rows are imported and invalid rows skipped. The response says what happened: `unchanged` counts rows that matched a record whose values in the source were already the same.
 
 ```json
 {
   "created": 120,
   "updated": 8,
+  "unchanged": 950,
   "skipped": 1,
   "errors": [
     { "row": 42, "messages": ["Email must be a valid email address"] }

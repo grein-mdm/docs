@@ -28,9 +28,9 @@ The preview counts the row as valid, because its only error is on a field whose 
 
 Without an org number, Grein can't tell which company the row belongs to, so it becomes a new, incomplete record. Incomplete records aren't merged, so it doesn't appear in **Merged results**.
 
-## 3. Find it under Fix data errors
+## 3. Find it under Fix data issues
 
-In the sidebar, under **Tools**, click **Fix data errors**. Within a few seconds the Company row shows **Compare**, with the number of companies the incomplete record may belong to, and **Correct values (1)**, which counts the same record as one missing part of its key.
+In the sidebar, under **Tools**, click **Fix data issues**. Within a few seconds the Company row shows **Compare**, with the number of companies the incomplete record may belong to, and **Correct values (1)**, which counts the same record as one missing part of its key.
 
 ![The Fix data issues page: the Company row with the Compare and Correct values (1) buttons.](../images/tutorial-fixing-incomplete-records-overview.png)
 
@@ -46,7 +46,7 @@ Grein moves the incomplete record's values into company 556100-0002 under the CR
 ![The incomplete Fjällvind Energi record next to Fjällvind Energi AB, with the full name and the new city and phone selected.](../images/tutorial-fixing-incomplete-records-compare.png)
 
 > [!TIP]
-> If you know the missing key, typing it in is quicker: click **Correct values** on the Fix data errors page, or **Fill in the missing key instead** on the Compare page, and enter the org number in the highlighted cell. The record is then complete and matched like any other.
+> If you know the missing key, typing it in is quicker: click **Correct values** on the Fix data issues page, or **Fill in the missing key instead** on the Compare page, and enter the org number in the highlighted cell. The record is then complete and matched like any other.
 
 ## Next steps
 

@@ -48,7 +48,7 @@ A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field
 | `POST /{entityType}` | Create a record (no matching: prefer the upsert). |
 | `PUT /{entityType}/{id}` | Update a record's values in a source. Fields left out keep their values; `null` clears one. |
 | `DELETE /{entityType}/{id}?source=<slug>` | Delete the record's values in that source (the record, when no source has values left). `409` if other records reference it. |
-| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, skipped, errors: [{ row, messages }] }`. No dry run. |
+| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, errors: [{ row, messages }] }`. No dry run. |
 | `POST /{entityType}/merge` | Merge the entity type now; returns when done. |
 
 Every row needs `source` (or `?source=`). Value formats:

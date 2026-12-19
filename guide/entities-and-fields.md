@@ -138,7 +138,7 @@ You need three fields:
 
 On the first field's edit page, open **Matching**, choose the second field under **Soft reference**, and choose a **Target source for matched references**: the source the matches are written to.
 
-Grein then compares the values with the other entity type's golden records in the background. An exact match is written straight to the reference field. A near match, at least as alike as the entity type's [minimum match](stewardship.md#how-alike-records-must-be), becomes a suggestion that the [Compare](stewardship.md#linking-references) page asks someone to confirm. Records whose reference is already set aren't matched again.
+Grein then compares the values with the other entity type's golden records in the background, the values already there as well as new ones. An exact match is written straight to the reference field. A near match, at least as alike as the entity type's [minimum match](stewardship.md#how-alike-records-must-be), becomes a suggestion that the [Compare](stewardship.md#linking-references) page asks someone to confirm. Records whose reference is already set aren't matched again.
 
 With vector embeddings on both text fields, values are compared on what they mean, which catches more than spelling. Otherwise Grein compares the text itself, which handles small differences such as "Jonh Smith" and "John Smith".
 

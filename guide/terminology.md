@@ -44,7 +44,7 @@ The unique key doesn't catch everything: two records with different keys can sti
 
 ## Data stewardship
 
-Reviewing and fixing what Grein can't settle on its own: pairs of records that may be the same thing (two possible duplicates, or an incomplete record and the record it may belong to), records missing part of their unique key, values that break a field's rules, and text in soft reference fields that may point at a record. In the app, it starts from **Fix data errors** in the sidebar. See [Data stewardship](stewardship.md).
+Reviewing and fixing what Grein can't settle on its own: pairs of records that may be the same thing (two possible duplicates, or an incomplete record and the record it may belong to), records missing part of their unique key, values that break a field's rules, and text in soft reference fields that may point at a record. In the app, it starts from **Fix data issues** in the sidebar. See [Data stewardship](stewardship.md).
 
 ## Sensitivity label
 

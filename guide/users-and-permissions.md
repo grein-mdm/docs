@@ -17,7 +17,7 @@ Every member of a workspace has one of three roles, and each role can do everyth
 | Ask questions with [natural language query](ai-query.md), if the workspace has it | ✓ | ✓ | ✓ |
 | Create, edit and delete records in Manual entry, one at a time or with [Bulk actions](viewing-and-editing.md#bulk-actions) | | ✓ | ✓ |
 | [Import data](importing-data.md) by pasting it or uploading a file | | ✓ | ✓ |
-| Review and fix records in [data stewardship](stewardship.md) (**Fix data errors**): combine duplicates, link references, correct values | | ✓ | ✓ |
+| Review and fix records in [data stewardship](stewardship.md) (**Fix data issues**): combine duplicates, link references, correct values | | ✓ | ✓ |
 | Create and change entity types and fields (**Schemas**), and set up how duplicates are found | | | ✓ |
 | Manage [sources](sources.md) and their priority | | | ✓ |
 | Set up [enrichments](validation-and-lookups.md#enrichments), [AI extraction](ai-extraction.md) included | | | ✓ |

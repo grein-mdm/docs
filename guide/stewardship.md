@@ -2,7 +2,7 @@
 
 When several systems feed the same master data, things go wrong in predictable ways: the same customer is created twice under slightly different names, rows arrive without their key, values break your rules, and free text such as "Fjallvind" should point at a company record but doesn't. Grein finds these problems for you, in the background, and puts each one in front of a person as a single question. You decide; Grein combines, links and re-merges the records, so your golden records stay clean.
 
-In MDM this is called data stewardship: people taking responsibility for the quality of shared data. In Grein it lives on three screens: the **Needs your attention** list on **Home**, the overview under **Fix data errors** in the sidebar, and the Compare page.
+In MDM this is called data stewardship: people taking responsibility for the quality of shared data. In Grein it lives on three screens: the **Needs your attention** list on **Home**, the overview under **Fix data issues** in the sidebar, and the Compare page.
 
 ## How it works
 
@@ -44,7 +44,7 @@ Within each kind, the entity type with the most issues (or closest to its limit)
 
 ## The stewardship overview
 
-Click **Fix data errors** in the sidebar (editors and admins) to open the overview, **Fix data issues**. It has a row for every active entity type you have clearance for:
+Click **Fix data issues** in the sidebar (editors and admins) to open the overview. It has a row for every active entity type you have clearance for:
 
 - **Finding duplicates** says which fields Grein compares to find duplicate records, or **Not looked for yet.** Beside it, admins get **Set up** or **Change**, which opens [Find duplicates](#finding-duplicates). While all records are being checked, the column shows the progress, for example **Checking 640 of 1,000 records…**.
 - **Actions** has a button for each kind of issue, with its count. **Compare (n)** opens the [Compare page](#comparing-records); its count includes pairs and references. **Correct values (n)** opens the [grid in correction mode](#correcting-values) and counts records. When records in several sources need correcting, **Correct values** opens a list of those sources with their counts: pick one to work on.
