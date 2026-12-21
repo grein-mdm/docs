@@ -5,7 +5,7 @@ An enrichment fills in fields a record doesn't have yet, from data it does have.
 ## What you need
 
 - The Company entity type and its data from [Your first golden record](first-golden-record.md).
-- The admin role, and a plan that includes enrichments.
+- The admin role, and a plan that includes enrichments from your own APIs.
 
 > [!NOTE]
 > The World Bank API is a third-party service, used here because it needs no account or key. If it's down, follow the same steps with any JSON API you can reach. For a country's region alone you don't need a web service at all: Grein's built-in **Country details** enrichment has it.

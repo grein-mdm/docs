@@ -24,6 +24,8 @@ The first input is the main one: an enrichment runs only for records with a valu
 
 A kind that can't be used in your workspace says why in the list. **Postal address** needs address parsing set up on your Grein server. **AI extraction** needs External AI on your plan and a model connected under **Settings > External AI Model**.
 
+Some plans include only **If–then rules**, **Phone number** and the details lookups; the other kinds then say they aren't included in your plan. An enrichment of a kind your plan doesn't include (after a change of plan, say) is marked **Not in plan** in the list and doesn't run until the plan includes it again.
+
 ### Phone number
 
 The **Phone number** enrichment checks a number and writes it out in these forms:
