@@ -10,8 +10,8 @@ Every workspace has two sources that can't be removed:
 
 | Source | Slug | What it holds |
 |---|---|---|
-| **Merged results** | `merged` | The golden records, computed from all other sources. It's read-only: you change a golden record by changing a source. It's always first in the list and can't be moved. |
-| **Manual entry** | `manual` | Values entered and edited in the data grid and the record form. |
+| **Merged results** | `merged` | The golden records, computed from all other sources. You change a golden record by changing a source: edits made in the grid while viewing it are saved to Manual entry. It's always first in the list and can't be moved. |
+| **Manual entry** | `manual` | Values entered and edited in the data grid (in Manual entry or Merged results) and the record form. |
 
 ## Creating a source
 
@@ -44,7 +44,7 @@ Systems rarely deliver the same set of fields. On each field you can override, p
 
 ## Viewing data by source
 
-The [data grid](viewing-and-editing.md#switching-sources) shows **Merged results** by default. Choose another source in the source menu at the top to see the records as that source has them. You edit in the grid when it shows **Manual entry**; other sources are changed by the systems that feed them, or corrected in [data stewardship](stewardship.md#correcting-values).
+The [data grid](viewing-and-editing.md#switching-sources) shows **Merged results** by default. Choose another source in the source menu at the top to see the records as that source has them. You edit in the grid when it shows **Manual entry** or **Merged results** (edits there are saved to Manual entry, too); other sources are changed by the systems that feed them, or corrected in [data stewardship](stewardship.md#correcting-values).
 
 To see all of a record's sources side by side, with the value merging chose for each field, [expand the record](viewing-and-editing.md#comparing-a-records-sources) in the grid. A record's [history](viewing-and-editing.md#record-history) shows how each source's values changed over time.
 

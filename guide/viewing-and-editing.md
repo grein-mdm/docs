@@ -16,11 +16,11 @@ The grid loads 100 records at a time; scroll to the end to load the next 100. Th
 
 The source dropdown in the header chooses which [source](sources.md)'s values the grid shows:
 
-- **Merged results**, where the grid opens: the golden records, as the API, the OData feed and exports serve them. They're read-only; editors and admins see a link to switch to Manual entry.
-- **Manual entry**: the values entered in the web UI. This is the source you edit in the grid.
+- **Merged results**, where the grid opens: the golden records, as the API, the OData feed and exports serve them. Editors and admins can [correct them here](#editing-in-merged-results); what they change is saved to Manual entry.
+- **Manual entry**: the values entered in the web UI. This is where you create and delete records in the grid.
 - Every other source shows what its imports and integrations wrote.
 
-The grid lists only the records that have at least one value in the selected source. After you add, change or delete a record in Manual entry, the change shows there at once; Merged results shows it once the record has been merged again.
+The grid lists only the records that have at least one value in the selected source. After you add, change or delete a record, the change shows in Manual entry at once; Merged results shows it once the record has been merged again.
 
 If Merged results is empty while the sources have records, the page says why: the entity type isn't [merged automatically](merging.md#automatically) and needs a click on **Merge**, merging is still under way, or the records are [incomplete](stewardship.md#what-makes-a-record-incomplete), with a link to them.
 
@@ -61,18 +61,29 @@ A record must match every condition, so "Country `=` SE" and "Employees `≥` 50
 
 ## Inline editing
 
-With editor or admin access, in Manual entry, click any cell to edit it. The grid handles like a spreadsheet:
+With editor or admin access, in Manual entry or [Merged results](#editing-in-merged-results), click a cell to edit it. The grid handles like a spreadsheet:
 
 - Move between cells with the arrow keys.
 - Start editing with Enter, F2 or by typing.
 - Finish with Enter or Tab (or click elsewhere), or press Esc to cancel.
-- Clear a selected cell with Delete or Backspace.
+- Clear a selected cell with Delete or Backspace (in Manual entry).
 
 Changes are saved a moment after you finish editing. If a value fails validation, the cell turns red (hover over it for the message) and the row isn't saved until you fix it.
 
 Each field type has its own editor: text and number inputs, dates typed as `YYYY-MM-DD`, checkboxes for booleans, dropdowns for enum fields, reference fields and custom list types, text inputs with suggestions for lookup types (such as countries and currencies), amount fields (currency and value) and quantity fields (value and unit).
 
 Edits are saved to Manual entry. Whether they change the golden record depends on the field's [survivorship rule](merging.md#survivorship-rules) and where Manual entry sits in the [source priority](sources.md#source-priority). Fields you don't have clearance for aren't shown, and their values are left unchanged.
+
+### Editing in Merged results
+
+To correct a golden record, edit it where you see it, in Merged results. Only the values you change are saved, to Manual entry; the record's other values keep coming from their sources, so later imports still show up.
+
+- A changed cell is light green until it's saved.
+- Until the record has been merged again, reloading the page shows the previous merged value.
+- If your value won't become the merged value, because another source comes first for the field or the field's rule combines several sources' values, the cell turns yellow and a message above the grid says what the merged value will be.
+- Unique key fields can't be edited here.
+- Values can't be emptied here. To remove a value you entered, use [bulk editing](#editing-fields-in-bulk) and choose **Clear the Manual entry value**. A value that comes only from another source can't be removed in Grein: correct it in that source, or enter another value here.
+- To create or delete records, switch to Manual entry.
 
 ### Default currency and units
 
@@ -120,13 +131,13 @@ Narrow the list down first with the source dropdown, the [search](#searching) an
 ### Editing fields in bulk
 
 1. Click **Edit fields…**.
-2. Choose a field under **Add a field to change**, then either enter the value under **Set to** or choose **Clear the value**. Add as many fields as you need; **Don't change** takes a field out again.
+2. Choose a field under **Add a field to change**, then either enter the value under **Set to** or choose **Clear the Manual entry value**. Add as many fields as you need; **Don't change** takes a field out again.
 3. Click **Review the change**. The values are checked as they would be in a cell (a required field can't be cleared, for example), and the dialog shows how many records will change, and how.
 4. Click **Change *N* records**.
 
 Every selected record gets the same values, which is why unique key fields can't be edited in bulk. If a value fails validation, nothing is saved.
 
-The values are saved to Manual entry, whichever source you're viewing. Records that already have those values in Manual entry are left unchanged. Whether a record's merged value changes depends on the field's [survivorship rule](merging.md#survivorship-rules): if a source with higher priority than Manual entry has a value for the field, the merged value stays as it is. The review says how many records that applies to, and which sources.
+The values are saved to Manual entry, whichever source you're viewing. Records that already have those values in Manual entry are left unchanged. Clearing removes only the Manual entry value: if another source has a value for the field, the merged value comes from it. Whether a record's merged value changes depends on the field's [survivorship rule](merging.md#survivorship-rules): if a source with higher priority than Manual entry has a value for the field, the merged value stays as it is. The review says how many records that applies to, and which sources.
 
 [Enrichments](validation-and-lookups.md#enrichments) whose inputs changed run afterwards, as they do after an import.
 
@@ -178,7 +189,7 @@ The columns are the fields' display names. Values are formatted for reading: dat
 ## Who can see and change what
 
 - **Viewers** can browse, search, sort, filter, expand records, open their history and export.
-- **Editors** can also edit Manual entry, create and delete records there, and use bulk actions on Manual entry values.
+- **Editors** can also edit Manual entry and Merged results (saving to Manual entry), create and delete records in Manual entry, and use bulk actions on Manual entry values.
 - **Admins** can also run **Merge**, delete other sources' values or whole records in bulk, and delete records permanently.
 
 The grid only shows the fields within your [sensitivity clearance](sensitivity.md). If your clearance is lower than the entity type's, you can't open its grid at all. A [deactivated](entities-and-fields.md#deactivating-an-entity-type) entity type's grid shows a notice, and all its records are read-only.
