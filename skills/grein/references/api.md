@@ -119,5 +119,7 @@ Field properties:
 | `403` | The key's role or sensitivity doesn't allow it (on a plan with read-only API access, no key may write), the entity type is deactivated, or a plan limit was reached. |
 | `404` | No such entity type, field, record, or open question. |
 | `409` | Upsert matched several records, or the record is referenced by others. |
+| `413` | The JSON body is over 2 MB: send fewer records per request, or use the upload. |
+| `415` | Wrong `Content-Type`, or a compressed body: send it uncompressed. |
 | `422` | Validation errors `{ "errors": { field: message } }`, a missing, unknown or reserved source when writing, an upsert without every unique field, a file that can't be imported, or a data model change that can't be saved. |
 | `429`, `503` | Rate limit or maintenance: wait `Retry-After` seconds and retry. |

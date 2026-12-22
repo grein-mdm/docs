@@ -644,8 +644,9 @@ See [AI tools](ai-integrations.md) for using it with an AI coding assistant.
 | `403` | Forbidden: the workspace doesn't have API access, the key's role doesn't allow the request (a Viewer key writing, any key writing on a plan with read-only API access, or a key without the Admin role changing the data model), the key's sensitivity clearance covers none of the entity type's fields, the entity type is deactivated (read-only), or a plan limit (storage, records, entity types or sources) has been reached. |
 | `404` | Not found: the entity type, field or record doesn't exist, or a stewardship question has already been answered. |
 | `409` | Conflict: an upsert matched several records, or the record has dependents that prevent deletion. |
-| `415` | Unsupported media type: write requests must use `Content-Type: application/json` (uploads: `multipart/form-data`). |
-| `422` | Unprocessable: field validation errors, a missing, unknown or reserved `source` when writing, an upsert without every unique field, a file that can't be imported, or a data model change that can't be saved. |
+| `413` | Too large: a JSON body can be up to 2 MB. Send fewer records per request, or [upload a file](#upload-a-file). |
+| `415` | Unsupported media type: write requests must use `Content-Type: application/json` (uploads: `multipart/form-data`), and the body can't be compressed. |
+| `422` | Unprocessable: field validation errors, a missing, unknown or reserved `source` when writing, an upsert without every unique field, a file that can't be imported, a stored value above the key's clearance that breaks a rule, or a data model change that can't be saved. |
 | `429` | Too many requests: see [Rate limiting](#rate-limiting). |
 | `503` | Service unavailable: the workspace is under maintenance. See [Maintenance](#maintenance). |
 

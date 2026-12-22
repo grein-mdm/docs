@@ -108,7 +108,7 @@ If other records refer to this one through [reference fields](entities-and-field
 
 - **Cancel — do not delete anything**.
 - **Clear references, then delete this record**: the referencing records are kept, with their reference field emptied.
-- **Delete all *n* referencing records, then delete this record**.
+- **Delete all *n* referencing records, then delete this record** (admins only).
 
 Deleting from the grid removes the record's Manual entry values. If no other source has values for the record, the record itself is deleted. If other sources still have values, the record stays, with their data.
 
@@ -148,7 +148,7 @@ The values are saved to Manual entry, whichever source you're viewing. Records t
    - **Their values in another source** (admins only). This removes what that source contributed. The source's next import can bring the values back.
    - **The whole records, in every source** (admins only). If a source still has them, its next import adds them again, as new records.
 2. Click **Review**. The dialog shows how many records have values to delete, and how many records will be deleted.
-3. If records outside the selection refer to records that will be deleted, choose whether to **Clear their references** or **Delete those records too**.
+3. If records outside the selection refer to records that will be deleted, choose whether to **Clear their references** or **Delete those records too** (admins only).
 4. Click the delete button.
 
 ### Confirming large changes
