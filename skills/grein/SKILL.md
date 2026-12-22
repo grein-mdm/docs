@@ -54,7 +54,7 @@ If the task needs more than the key's role allows, say so and stop. Don't look f
 1. **Dry run first.** Every write takes `?dryRun=true`: it is checked in full and answered with what would be saved, and nothing is written. Run each change as a dry run, show the user what it would do (values, `warnings`), and make it only when they agree. A user may say they don't need to confirm every step; even then, dry-run first and stop at the first unexpected result.
 2. **Write to your own source.** Records are written to one source, named in each row's `source` field. Use the source agreed for this job (create one with an Admin key if needed, such as `ai_assistant` or one per system you load from). Never write `merged` or `manual`; the API refuses them anyway.
 3. **Stewardship answers can't be undone through the API.** Combining two records can only be reversed by hand. Propose answers with your reasons and let a person confirm them, unless they explicitly ask you to answer on your own.
-4. **Data model changes affect others.** Renaming a field renames its column in reports (OData, Power BI), a datatype can't change, and removing a field hides its values from everyone. Read the `warnings` of the dry run to the user.
+4. **Data model changes affect others.** Changing a slug renames URLs, record keys and report columns (OData, Power BI), a datatype can't change, and removing a field hides its values from everyone. Read the `warnings` of the dry run to the user.
 5. **Don't delete unless asked.** Deleting a record's values for a source can't be undone through the API.
 6. **Say what you did.** End with the record ids, counts and sources you changed, so the user can check them in Grein.
 

@@ -47,6 +47,12 @@ Until then, the invitation is listed under **Pending invites** in the Users dial
 
 Invitations and revocations are recorded in the [privileged action log](audit.md#privileged-action-log) with the invited email address. If an invitation ends unused (revoked or expired) and the person neither signs in nor is invited again within 30 days, the address in the log is replaced by a pseudonym, **invitee #&lt;number&gt;**, and an entry with the action `invitee_anonymised` records it. The entries themselves stay. Once someone signs in, their address is handled like any other user's (see [what happens to a removed user's personal data](#what-happens-to-a-removed-users-personal-data)).
 
+### Letting colleagues join automatically
+
+Instead of inviting everyone, you can let people from your organisation join on their own. Sign in with Microsoft, then click **Set up** in the **Join automatically** section of the settings page, choose the **Role** (Viewer or Editor) and **Access Level** they get, and click **Turn on**.
+
+From then on, anyone in your organisation's Microsoft Entra directory (the one you signed in with) who signs in to Grein with Microsoft for the first time joins the workspace straight away. The workspace's admins get an email each time. People who already have a Grein account still need an invitation, and nobody joins once the workspace has as many users as its plan allows. To stop it, click **Turn off**; people who already joined stay members.
+
 ### Plan limits on users
 
 Your plan may limit the number of users in a workspace. Pending invitations count towards the limit. When it's reached, inviting someone else shows an error asking you to upgrade.

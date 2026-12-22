@@ -25,10 +25,10 @@ Administrative and security-relevant actions, in the web app or through the API,
 
 | Category | Events |
 |---|---|
-| `authorization` | User invited, invitation revoked, user removed, role or access level changed, owner changed, agreements accepted, passkey reset sent. An AI app [connected](mcp.md#connecting-as-yourself) to the workspace (`app_connected`, with what it may do) or disconnected (`app_disconnected`). |
+| `authorization` | User invited, user joined automatically (`user_auto_joined`), invitation revoked, user removed, role or access level changed, owner changed, agreements accepted, passkey reset sent. An AI app [connected](mcp.md#connecting-as-yourself) to the workspace (`app_connected`, with what it may do) or disconnected (`app_disconnected`). |
 | `api_key` | API key created, rotated, enabled, disabled or deleted. |
 | `schema` | Entity type created, updated, deactivated, activated or deleted. Field created, updated, removed or reordered. Source created or deleted; source order changed through the API. How duplicates are found, or the minimum match, changed. |
-| `config` | AI settings updated or removed, default currency and units changed, organisation details changed, sign-in methods changed, subscription cancelled or kept, workspace deleted. |
+| `config` | AI settings updated or removed, default currency and units changed, organisation details changed, sign-in methods changed, joining automatically turned on, changed or off, subscription cancelled or kept, workspace deleted. |
 | `data` | History purged. Records merged by hand, permanently deleted, or changed or deleted with bulk actions; records that referenced a deleted record deleted or cleared. Stewardship answers: records combined, a pair marked different, references linked or rejected. All records of an entity type checked again for duplicates. An enrichment run for existing records, or its paused records resumed. |
 | `privacy` | A former user's account anonymised, or the email address of someone who never accepted their invitation replaced. Logged by Grein itself, without a user. |
 

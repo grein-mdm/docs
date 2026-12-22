@@ -7,7 +7,7 @@ An entity type is a kind of master data, such as Customer or Product, and its fi
 Click **Schemas** under **Configure** in the sidebar, then **New Entity Type**. You can also create an entity type and its fields from a file when you [import data](importing-data.md).
 
 - **Display Name**: the name shown throughout the app, such as "Customer".
-- **Slug**: the name in API URLs and the OData feed, such as `customer`. Grein suggests one from the display name. It starts with a letter, has only lowercase letters, digits and underscores, and is at most 100 characters. `id`, `created_at`, `updated_at`, `entities`, `sources`, `lookups` and `datatypes` are reserved. The slug can't be changed later.
+- **Slug**: the name in API URLs and the OData feed, such as `customer`. Grein suggests one from the display name. It starts with a letter, has only lowercase letters, digits and underscores, and is at most 100 characters. `id`, `created_at`, `updated_at`, `entities`, `sources`, `lookups` and `datatypes` are reserved. To change it later, click **Change** next to it. When you save, Grein first lists what the new slug breaks: API clients and scripts that use the old one, and reports on the OData feed. Click **Save** again to change it.
 - **Description**: optional; what the entity type holds. It's shown on the schema page and in the data dictionary.
 - **Auto-merge**: on by default. Grein updates the golden records shortly after source data changes. Turn it off to [merge](merging.md#triggering-a-merge) only when you choose to.
 - **Sensitivity**: the [sensitivity label](sensitivity.md) for all of the entity type's records. Defaults to Internal.
@@ -40,10 +40,10 @@ Click **Add Field** on the schema page. The **Identity** settings are on the for
 
 - **Display Name**: the column header in the grid and the label in forms.
 - **Description**: optional; what the field means and how to use it. It's shown on the schema page and in the data dictionary.
-- **API name**: the field's key in the API and its column name in the OData feed. Grein suggests one from the display name. The rules are the same as for a slug (lowercase letters, digits and underscores, starting with a letter, at most 100 characters), it must be unique within the entity type, and `id`, `created_at`, `updated_at`, `source` and `source_id` are reserved. Amount and quantity fields also get a currency or unit column in the OData feed (`price` gets `price_currency`, `weight` gets `weight_unit`), so those names can't be used for other fields of the entity type. The API name can't be changed later.
+- **API name**: the field's key in the API and its column name in the OData feed. Grein suggests one from the display name. The rules are the same as for a slug (lowercase letters, digits and underscores, starting with a letter, at most 100 characters), it must be unique within the entity type, and `id`, `created_at`, `updated_at`, `source` and `source_id` are reserved. Amount and quantity fields also get a currency or unit column in the OData feed (`price` gets `price_currency`, `weight` gets `weight_unit`), so those names can't be used for other fields of the entity type. To change it later, click **Change** next to it. When you save, Grein first lists what the new name breaks, such as API clients, OData reports and import files that use the old one. Click **Save** again to change it.
 - **Field Type**: what kind of data the field holds. See [Field types](#field-types). It can't be changed later.
 - **Required**: a value must be given when a record is created or updated. This is the default for all sources, and can be [overridden per source](#source-key-overrides).
-- **Unique**: makes the field part of the entity type's unique key. A row from an [import](importing-data.md) or the [API](api.md), or a value from another source, with the same key value updates the same record instead of creating a new one. Several unique fields together form a composite key. A unique field is always required. Amount and quantity fields can't be unique.
+- **Unique**: makes the field part of the entity type's unique key. A row from an [import](importing-data.md) or the [API](api.md), or a value from another source, with the same key value updates the same record instead of creating a new one. Several unique fields together form a composite key. A unique field is always required. Amount, quantity and JSON fields can't be unique.
 
 The unique key decides which record a row updates, not which records are duplicates. Two records with different keys can still be the same customer; Grein finds those on the fields you choose under [Finding duplicates](stewardship.md#finding-duplicates).
 
@@ -66,7 +66,7 @@ For [reference fields](#reference-fields), this is where you choose the entity t
 ### Data processing
 
 - **Survivorship Rule**: picks the golden record's value when sources disagree. Defaults to **Source Priority**; **Average** is only offered for number, percent and date fields. See [Survivorship rules](merging.md#survivorship-rules).
-- **Transformations**: steps that tidy incoming values before validation, such as trimming whitespace. Not available for amount and quantity fields. See [Transformations](validation-and-lookups.md#transformations).
+- **Transformations**: steps that tidy incoming values before validation, such as trimming whitespace. Not available for amount and quantity fields; JSON fields can only be trimmed. See [Transformations](validation-and-lookups.md#transformations).
 
 ### Matching
 
@@ -98,6 +98,7 @@ The **Field Type** list groups the types as below.
 | `enum` | One of a fixed list of values, set in the field's Format section. |
 | `reference` | A link to a record of another entity type, stored as that record's ID. See [Reference fields](#reference-fields). |
 | `amount` | A sum of money: a three-letter currency code and an amount, such as `USD 1,234.56`. Supports a minimum, a maximum and decimal places. Can't be unique. |
+| `json` | A JSON object or array, such as `{"city": "Malmö"}`. A value that isn't valid JSON is refused. It's stored without extra spaces or line breaks, so the same data written differently doesn't count as a change. Can't be unique or used to find duplicates. Use an [Extract JSON](enrichments.md#extract-json) enrichment to copy values from it into other fields. |
 
 ### Quantity types
 

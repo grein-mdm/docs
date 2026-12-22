@@ -18,13 +18,14 @@ Admins set up enrichments under **Enrichments** in the sidebar. If your plan doe
 | **Legal form details** | Looks up a legal form by code, name or abbreviation and adds its details. | **Legal form**; **Country** (optional) |
 | **AI extraction** | Your AI model reads free text and fills in the fields you choose. | **Text** (one or more fields) |
 | **If–then rules** | Sets fields to fixed values when a record meets conditions you define. | The fields its conditions use |
+| **Extract JSON** | Reads JSON from a field and copies values from it into other fields. | **JSON** (a text or JSON field) |
 | **Custom API** | Calls a web service of your own and maps its JSON answer to fields. | **Value** (one or more fields) |
 
 The first input is the main one: an enrichment runs only for records with a value in it. The other inputs are optional and help read it, like the country of a phone number written without a country code.
 
 A kind that can't be used in your workspace says why in the list. **Postal address** needs address parsing set up on your Grein server. **AI extraction** needs External AI on your plan and a model connected under **Settings > External AI Model**.
 
-Some plans include only **If–then rules**, **Phone number** and the details lookups; the other kinds then say they aren't included in your plan. An enrichment of a kind your plan doesn't include (after a change of plan, say) is marked **Not in plan** in the list and doesn't run until the plan includes it again.
+Your plan decides which kinds you can use; the others say they aren't included in your plan. An enrichment of a kind your plan doesn't include (after a change of plan, say) is marked **Not in plan** in the list and doesn't run until the plan includes it again.
 
 ### Phone number
 
@@ -162,7 +163,13 @@ A **Custom API** enrichment calls a web service of your own, any URL that answer
 
 Only the first `{value}` in the URL and in the body is replaced. With several fields as the **Value** input, their values are joined in order with commas, leaving out empty ones: **Address line 1**, **Address line 2** and **City** send `Storgatan 1, lgh 1102, Stockholm`.
 
-Under **Target**, map values from the answer to fields with **Add mapping**. A **JSON path** is a dot-notation path into the answer: with the answer `{"region": {"name": "West"}}`, the path `region.name` gives `West`. Numeric segments pick array elements (`results.0.name`), and a path that ends at an array gives its values joined with `, `.
+Under **Target**, map values from the answer to fields with **Add mapping**. A **JSON path** is a dot-notation path into the answer: with the answer `{"region": {"name": "West"}}`, the path `region.name` gives `West`. Numeric segments pick array elements (`results.0.name`), and a path that ends at a list of plain values gives them joined with `, `. A path that ends at an object, or at a list of objects, gives it as JSON text, or as it is in a [JSON field](entities-and-fields.md#field-types).
+
+### Extract JSON
+
+**Extract JSON** reads the JSON in one text or JSON field and lets you copy values from it into other fields, as if a web service had answered with it. Under **Target**, add a mapping for each value, with a path written as for a [custom API](#custom-api): with `{"address": {"city": "Malmö"}, "lines": [{"sku": "A-1"}]}`, `address.city` gives `Malmö` and `lines.0.sku` gives `A-1`. **New field** creates a text field named after the path. **Send test** shows the whole parsed JSON, so you can see which paths there are.
+
+A value that isn't valid JSON, or isn't an object or array, is skipped: nothing is written and nothing is retried.
 
 ## Creating an enrichment
 
@@ -198,7 +205,7 @@ Only fields your [access level](sensitivity.md) lets you see can be used. A test
 
 **Source** is where the enrichment's results are stored, its result source: **Use an existing source** (any source except **Manual** and **Merged**) or **Create a new source** with a **Source display name** and **Source slug**. A source of its own for each enrichment, or for a group of related ones, makes it easy to see and rank where values came from.
 
-**Fields** maps the results to fields of the entity type. For a built-in kind, choose one of its outputs for each field you want filled. **New field** creates the field when you save, named after the main input's first field and the output (for example `phone_e164`), with the output's field type and the highest [sensitivity](sensitivity.md) of the input fields. **Map every output to a new field** adds a row for every output not yet mapped; remove the ones you don't need before saving. A custom API maps JSON paths instead (see [Custom API](#custom-api)), AI extraction has **Fields to fill**, and If–then rules fill the fields their rules set.
+**Fields** maps the results to fields of the entity type. For a built-in kind, choose one of its outputs for each field you want filled. **New field** creates the field when you save, named after the main input's first field and the output (for example `phone_e164`), with the output's field type and the highest [sensitivity](sensitivity.md) of the input fields. **Map every output to a new field** adds a row for every output not yet mapped; remove the ones you don't need before saving. A custom API and Extract JSON map paths instead (see [Custom API](#custom-api)), AI extraction has **Fields to fill**, and If–then rules fill the fields their rules set.
 
 ![The Target section of a phone number enrichment: its source and the mappings from its outputs to fields.](../images/enrichments-built-in-mappings.png)
 

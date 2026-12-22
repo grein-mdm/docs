@@ -51,7 +51,7 @@ A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field
 | `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, errors: [{ row, messages }] }`. No dry run. |
 | `POST /{entityType}/merge` | Merge the entity type now; returns when done. |
 
-Every row needs `source` (or `?source=`). Value formats:
+Every row needs `source` (or `?source=`). A key that isn't a field the key may see is a `422` for that row (`id`, `createdAt` and `updatedAt` sent back from a read are ignored). Value formats:
 
 | Datatype | Write | Read |
 |---|---|---|
@@ -61,6 +61,7 @@ Every row needs `source` (or `?source=`). Value formats:
 | `date` | `"2026-03-19"`. | Midnight UTC: `"2026-03-19T00:00:00.000Z"`. |
 | `boolean` | `true` / `false`. | The same. |
 | `amount` | `{ "amount": 1500, "currency": "SEK" }` | The same. |
+| `json` | A JSON object or array, or a string holding one; anything else is a 422. | The object or array. |
 | `unit:*` | `{ "value": 12.5, "unit": "kg" }`, converted to the field's unit. | In the field's unit. |
 | lookup (`country`…) | The code, or a name that translates to one. | The code. |
 | `reference` | The referenced record's value in the field's lookup field (`reference.lookup_field` in `GET /entities?detail=full`), even when that value is a number. Only a field without a lookup field takes the record's `id`. | The referenced record's `id`, as a string: `"7"`. |

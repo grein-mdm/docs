@@ -88,7 +88,7 @@ On a plan with read-only API access, every key works as a Viewer key, whatever i
 
 ### Sensitivity
 
-The key's [sensitivity level](sensitivity.md) decides which entity types and fields exist for it. Fields above its level are left out of responses and ignored in request bodies; when a record is updated, their stored values stay as they are. An entity type with no fields the key may see returns `403 Forbidden`.
+The key's [sensitivity level](sensitivity.md) decides which entity types and fields exist for it. Fields above its level are left out of responses, and a write that includes one is refused as if the field didn't exist; when a record is updated, their stored values stay as they are. An entity type with no fields the key may see returns `403 Forbidden`.
 
 ## Checking before you write: dry runs
 
@@ -251,6 +251,7 @@ Most field types are plain JSON values. These are the formats, as the API return
 | Date | A date-time at midnight UTC: `"2026-03-19T00:00:00.000Z"` | `"2026-03-19"` |
 | Boolean | `true` or `false` | The same |
 | Amount | `{ "currency": "SEK", "amount": 1500 }` | The same |
+| JSON | The object or array itself | The object or array, or a string holding it |
 | Unit | `{ "unit": "kg", "value": 12.5 }` | The same, in any unit of the type; converted to the field's unit if it has one |
 | Lookup (country, currency…) | The code: `"SE"` | The code, a name or an alternative code: `"Sweden"` and `"SWE"` are stored as `SE` |
 | Reference | The referenced record's ID, as a string: `"7"` | The referenced record's value in the reference field's lookup field, for example a product's SKU |
@@ -260,6 +261,8 @@ Your workspace's [OpenAPI description](#openapi-descriptions) names each referen
 ## Writing records
 
 Every write names the [source](sources.md) the values belong to, in a `source` field or the `?source=` parameter. It can't be `merged` or `manual`. Grein applies the same [transformations and validation rules](validation-and-lookups.md) as the web interface. A value that fails validation returns `422` with a map of field errors, unless the field is set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors). The unique key is always checked, also when another field's error is deferred.
+
+A key that isn't a field of the entity type (a typo, a field's old name, or a field above the key's sensitivity level) returns `422` with an error for that key, and nothing is written. A record's `id`, `createdAt` and `updatedAt`, sent back as they were read, are ignored. File uploads are different: columns that match no field are skipped.
 
 ### Upsert (create or update)
 
@@ -521,9 +524,9 @@ These endpoints need an **Admin** key. Changes to entity types and fields update
 | Request | What it does |
 |---|---|
 | `POST /api/v1/entities` | Creates an entity type: `{ "name": "Supplier" }`, optionally with `slug`, `description`, `sensitivity`, `auto_merge` and `retention_days`. Without a `slug`, one is made from the name. |
-| `PATCH /api/v1/entities/{entityType}` | Changes an entity type. Only the properties you send change; the slug can't. |
+| `PATCH /api/v1/entities/{entityType}` | Changes an entity type. Only the properties you send change. A new `slug` changes the entity type's URLs and its OData entity set: try it with `?dryRun=true` first and read the `warnings`. |
 | `POST /api/v1/entities/{entityType}/fields` | Adds a field: at least `name` and `datatype`, plus any of the properties listed above. |
-| `PATCH /api/v1/entities/{entityType}/fields/{field}` | Changes a field. Only the properties you send change. The slug and datatype can't: add a new field and remove the old one instead. |
+| `PATCH /api/v1/entities/{entityType}/fields/{field}` | Changes a field. Only the properties you send change. A new `slug` changes the field's key in records and its OData column; writes that use the old key are then refused. Try it with `?dryRun=true` first and read the `warnings`. The datatype can't change: add a new field and remove the old one instead. |
 | `DELETE /api/v1/entities/{entityType}/fields/{field}` | Removes a field, as **Remove** does in the web interface. Its values are kept but no longer shown, and its slug is free to use again. |
 | `PUT /api/v1/entities/{entityType}/field-order` | Puts the fields in order: `{ "fields": ["name", "org_number", "country"] }`, every field once. |
 | `GET` and `PUT /api/v1/entities/{entityType}/duplicates` | Reads and changes how [duplicates are found](stewardship.md#finding-duplicates): `{ "min_match": 0.8, "fields": { "name": { "match": "similar" }, "org_number": { "match": "same" } } }`. A field's setting can also have `rules_out` (with `same`: different values mean different records) and `by_meaning` (with `similar`: compare text by meaning). `min_match` is from 0.4 to 1. Add `"check": true` to check every record again at once. |
@@ -542,7 +545,7 @@ A field definition:
 }
 ```
 
-`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`. [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
+`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `json`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`. [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
 
 A successful change returns `{ "data": …, "warnings": [] }` with what was saved, as `GET` describes it (`201 Created` when something was created). `warnings` says what the change does for others, for example that renaming a field renames its column in the OData feed, so reports that use it must be updated. A dry run answers `200` with the same body plus `"dryRun": true`: try changes with [`?dryRun=true`](#checking-before-you-write-dry-runs) first to see the warnings.
 
@@ -617,7 +620,7 @@ The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) form
 
 Use the workspace description when you generate code or ask an AI tool to build an integration. In it:
 
-- Each entity type has a record schema (for example `CompanyRecord`) with one property per field, typed after the field: amounts and units as objects, enum fields with their allowed values, dates, numbers and booleans as such. Lookup fields such as country refer to a list of the valid codes (for example `CountryCode`).
+- Each entity type has a record schema (for example `CompanyRecord`) with one property per field, typed after the field: amounts and units as objects, JSON fields as an object or array, enum fields with their allowed values, dates, numbers and booleans as such. Lookup fields such as country refer to a list of the valid codes (for example `CountryCode`).
 - The request schemas for creating, updating and upserting (`CompanyCreate`, `CompanyUpdate`, `CompanyUpsert`) mark the fields that must be present: the required fields when creating, the unique fields when upserting. Entity types without a unique field have no upsert endpoint.
 - The list and export endpoints have one filter parameter per field.
 - `source` lists your workspace's sources; for writes, only the ones the API can write to.

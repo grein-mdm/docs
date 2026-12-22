@@ -18,7 +18,7 @@ From a sample file, a system's documentation or the user's description, propose 
 
 Guidelines:
 
-- **One entity type per kind of thing**, named in the singular: `supplier`, `product`, `contact`. Slugs are lowercase with underscores and can't change, so choose them carefully. Display names can change.
+- **One entity type per kind of thing**, named in the singular: `supplier`, `product`, `contact`. Slugs are lowercase with underscores. They can change, but that breaks every client, report and file that uses the old one, so choose them carefully. Display names can change freely.
 - **The unique key** is what identifies a record across systems: an organisation number, a VAT number, a GTIN, an email address. Prefer an identifier the sources share over a system's own id, because the key is how values from different sources end up in one record. A system's own id is better kept as a field per source. If there is no shared identifier, discuss it with the user: without a key, records can't be upserted or merged across sources.
 - **Datatypes:** use the most specific one. Lookup types for countries, currencies, languages and other listed codes. `amount` for money with a currency. `unit:<type>` for measures. `date` for dates. `enum` for a short fixed list (`validation.allowedValues`). A custom type (`custom:<name>`) for formats Grein checks, such as phone numbers or IBANs. `GET /api/v1/datatypes` lists what this workspace has.
 - **Relationships:** a `reference` field points at a record of another entity type, through one of its unique fields (`{ "entity_type": "supplier", "lookup_field": "org_number" }`). Create the referenced entity type, and its unique field, first. When the data only has free text (a company name typed into a contact), use a text field with a `soft_reference` instead, so Grein suggests links for stewards to confirm.
@@ -63,8 +63,8 @@ Save it without `dryRun`, adding `"check": true` to check every record now. Poss
 
 ## Changing what exists
 
-- `PATCH /api/v1/entities/{entityType}/fields/{field}` changes a field. Dry-run it and read the `warnings` to the user. Renaming a field renames its column in the OData feed, so Power BI and other reports using it must be updated.
-- A field's slug and datatype can't change. To change a datatype, add a new field, copy the values over (a load), and remove the old field once nothing uses it.
+- `PATCH /api/v1/entities/{entityType}/fields/{field}` changes a field. Dry-run it and read the `warnings` to the user. A new `slug` renames the field's key in records and its column in the OData feed: Power BI reports, scripts and import files using the old one must be updated, and writes that use the old key are refused. Only change a slug when the user asks, after showing them the dry run's warnings. The same goes for an entity type's slug (`PATCH /api/v1/entities/{entityType}`), which changes its URLs.
+- A field's datatype can't change. To change a datatype, add a new field, copy the values over (a load), and remove the old field once nothing uses it.
 - `DELETE /api/v1/entities/{entityType}/fields/{field}` removes a field: its values are kept but hidden, and its slug becomes free. A field used by an enrichment can't be removed until the enrichment stops using it.
 - Tightening a rule doesn't touch stored values; the next write of a record that breaks it fails.
 - Entity types are deactivated or deleted in Grein's web interface, not through the API.
