@@ -30,7 +30,7 @@ Every member of a workspace has one of three roles, and each role can do everyth
 
 1. Go to **Settings** and click **Invite** in the **Users** section.
 2. Fill in:
-   - **Email**: the person's work email address. If they'll sign in with Microsoft, it must be the email of their Microsoft account.
+   - **Email**: the person's work email address. If they'll sign in with Microsoft, it must be the email of their Microsoft account. Grein ignores a `+` and what follows it before the `@`: `anna+grein@example.com` is `anna@example.com`.
    - **Display Name** (optional). Once they sign in with Microsoft, the name from their Microsoft account is used.
    - **Role**: Viewer, Editor or Admin. Defaults to Viewer.
    - **Access Level**: what data they can see (see [Sensitivity labels](sensitivity.md)). Defaults to Internal.
@@ -68,7 +68,7 @@ There are two ways to sign in, and both lead to the same account: someone with a
 
 ### Signing in with a passkey
 
-You set up your first passkey from an emailed link: **Set up a passkey** in an [invitation](#inviting-a-user), or a [passkey reset](#if-someone-loses-their-passkey) from an admin. If you don't have an account yet, Grein asks for your name. Click **Create passkey** and follow your browser's prompts. Depending on your device and browser, the passkey is saved on the device, in iCloud Keychain or Google Password Manager, or in a password manager such as 1Password. You're then signed in.
+You set up your first passkey from an emailed link: **Set up a passkey** in an [invitation](#inviting-a-user), a [passkey reset](#if-someone-loses-their-passkey) from an admin, or the email you get when you [sign up](#creating-a-workspace). If you don't have an account yet, Grein asks for your name. Click **Create passkey** and follow your browser's prompts. Depending on your device and browser, the passkey is saved on the device, in iCloud Keychain or Google Password Manager, or in a password manager such as 1Password. You're then signed in.
 
 From then on, click **Sign in with a passkey** on the sign-in page and choose the passkey; you don't type your email address. Passkeys in iCloud Keychain, Google Password Manager or a password manager are available on all your devices. On a computer that doesn't have your passkey, choose the option to use a phone or other device in the browser's prompt, and scan the QR code with the phone that has it.
 
@@ -143,7 +143,12 @@ One account can belong to several workspaces, with a separate role and access le
 
 ## Creating a workspace
 
-To start, sign in at [app.grein.se/start](https://app.grein.se/start), or click **Start for free** or a plan's **Start with** button on the Grein website. New to Grein? Sign in with your Microsoft work or school account. If you already use Grein, sign in as usual to add another workspace.
+To start, go to [app.grein.se/start](https://app.grein.se/start), or click **Start for free** or a plan's **Start with** button on the Grein website. New to Grein? Either:
+
+- enter your work email address and click **Email me a link**. Open the link in the email (it works for 24 hours) and [create a passkey](#signing-in-with-a-passkey); or
+- click **Sign up with Microsoft Entra**, with your Microsoft work or school account.
+
+Addresses at free or temporary email services (such as Gmail, Outlook.com or Proton Mail) can't be used to sign up by email. If the address already has a Grein account, the email says so instead of carrying a link: sign in as usual. If you already use Grein, sign in to add another workspace.
 
 When you don't belong to any workspace yet, Grein then asks you to create one; otherwise, choose **Create new workspace** in the workspace list. Give it a name and the details of the organisation it belongs to. You become its admin and [owner](#the-workspace-owner), with the **Secret** access level so you see all its data; you can lower it later in the Users dialog. A workspace that Grein sets up for you works the same way: its first admin gets Secret too.
 

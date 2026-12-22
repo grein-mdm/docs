@@ -57,7 +57,7 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 - [Viewing and editing data](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/viewing-and-editing.md): the data grid and record pages, bulk edits and deletes
 - [Data dictionary](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/data-dictionary.md): field slugs and descriptions in the web interface
 - [Data stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/stewardship.md): finding duplicates (which fields to compare, minimum match, re-checking), incomplete records, reference candidates
-- [Users and permissions](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/users-and-permissions.md): roles and access levels, signing in with Microsoft or a passkey, a workspace's allowed sign-in methods
+- [Users and permissions](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/users-and-permissions.md): roles and access levels, signing up by email or with Microsoft, signing in with Microsoft or a passkey, a workspace's allowed sign-in methods
 - [Auditing](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/audit.md): change history and audit logs
 - [AI extraction](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-extraction.md): an enrichment that has the workspace's AI model fill fields from free text
 - [Natural language query](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-query.md)
