@@ -23,6 +23,7 @@ Every member of a workspace has one of three roles, and each role can do everyth
 | Set up [enrichments](validation-and-lookups.md#enrichments), [AI extraction](ai-extraction.md) included | | | ✓ |
 | Trigger a [merge](merging.md) from the data grid | | | ✓ |
 | Delete another source's values or whole records with [Bulk actions](viewing-and-editing.md#deleting-in-bulk), and [permanently delete](viewing-and-editing.md#permanently-deleting-a-record) a record | | | ✓ |
+| Find a person's data and [remove it for good](personal-data.md) | | | ✓ |
 | Manage users, sign-in methods and [API keys](api-keys.md) | | | ✓ |
 | Change workspace settings: defaults, the external AI model, billing, [audit exports](audit.md), purging history, [deleting the workspace](#deleting-a-workspace) | | | ✓ |
 

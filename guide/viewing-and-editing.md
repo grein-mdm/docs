@@ -29,7 +29,7 @@ If Merged results is empty while the sources have records, the page says why: th
 Click a record's ID (the `#` column, with **▸** in front of it) to see how its golden record came about. Read-only rows appear under the record, lined up with the grid's columns: one for each source that has values for it, highest priority first (the source you're viewing is in bold), then a **Merged** row with the golden record's values. Click the ID again to collapse them.
 
 - **Green background**: the value [merging](merging.md) chose, following the field's [survivorship rule](merging.md#survivorship-rules).
-- **Red, struck through**: a value with a [deferred validation error](validation-and-lookups.md#deferred-errors). Merging ignores it until it's fixed.
+- **Red, struck through**: a value with a [deferred validation error](validation-and-lookups.md#deferred-validation-errors). Merging ignores it until it's fixed.
 - In the **Merged** row, hover over a value to see which source it came from. Values made by the **Average** rule are in italics, since no single source supplied them; hover over one to see how many sources it was averaged from.
 - For fields merged by the **Most Recent** rule, hover over a source's value to see when it was last updated.
 
@@ -104,7 +104,7 @@ If the unique key values you enter match exactly one existing record (one create
 
 In Manual entry, click the delete button (**×**) at the end of the row and confirm.
 
-If other records refer to this one through [reference fields](entities-and-fields.md#reference-fields), a dialog lists them and offers three choices:
+If the record itself will be deleted (see below) and other records refer to it through [reference fields](entities-and-fields.md#reference-fields), a dialog lists them and offers three choices:
 
 - **Cancel — do not delete anything**.
 - **Clear references, then delete this record**: the referencing records are kept, with their reference field emptied.
@@ -165,7 +165,7 @@ Each bulk action is recorded in the [privileged action log](audit.md#privileged-
 
 ## Permanently deleting a record
 
-When a person asks for their personal data to be erased (the "right to be forgotten" under the GDPR), an ordinary delete isn't enough, because the record's earlier values stay in its history. Instead, open the record's history page and click **Permanently delete…**. Only workspace admins see the button.
+When a person asks for their personal data to be erased (the "right to be forgotten" under the GDPR), an ordinary delete isn't enough, because the record's earlier values stay in its history. To find everything about the person, or to clear some fields and keep the record, use [Remove personal data](personal-data.md). To remove a single record you already know, open its history page and click **Permanently delete…**. Only workspace admins see the button.
 
 The dialog shows what will be removed; type the record number to confirm. This removes, for good:
 

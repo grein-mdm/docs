@@ -47,7 +47,7 @@ A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field
 | `PUT /{entityType}` | Upsert one object, or an array of objects, matched on the unique fields. `200` updated, `201` created; an array answers `200`, or `207` when some rows failed (each failed row has `error` or `errors`). |
 | `POST /{entityType}` | Create a record (no matching: prefer the upsert). |
 | `PUT /{entityType}/{id}` | Update a record's values in a source. Fields left out keep their values; `null` clears one. |
-| `DELETE /{entityType}/{id}?source=<slug>` | Delete the record's values in that source (the record, when no source has values left). `409` if other records reference it. |
+| `DELETE /{entityType}/{id}?source=<slug>` | Delete the record's values in that source (the record, when no source has values left). `409` if that would delete the record and other records reference it. |
 | `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, errors: [{ row, messages }] }`. No dry run. |
 | `POST /{entityType}/merge` | Merge the entity type now; returns when done. |
 
@@ -80,13 +80,25 @@ Every row needs `source` (or `?source=`). A key that isn't a field the key may s
 
 `?dryRun=true` works on both `POST`s; for `same` it answers with the combined record (`pair`). An answered pair or question is `404`. There is no undo.
 
+## Removing a person's data [A]
+
+Only when the user asks to erase a person's data. It can't be undone, so always do these steps in order:
+
+1. `POST /privacy/search` with `{ "terms": [1 to 5 texts, at least 3 characters each] }`. Answers `{ records: [{ id, entityType, deleted, label, matches, fields }], more }`: records with a value, now or earlier, that contains a term. At most 200; `more` says if there are others.
+2. Show the user the records. A match may be someone else with the same name. Let the user decide per record: `delete` (the whole record and its history) or `clear_fields` (only some fields' values and their history).
+3. `POST /privacy/remove?dryRun=true` with `{ "reference"?, "records": [{ "id", "action": "delete" | "clear_fields", "fields"?: [slugs] }] }`. Show the user the answer, with its `warnings`.
+4. When the user has confirmed, send the same body without `dryRun`. `207` means some records failed: see each one's `ok` and `error`.
+5. Tell the user which `sources` the answer lists: the person must be removed there too, or the next import brings the data back.
+
+`reference` is kept in a log that can't be edited: use a case number, never the person's name or email address. The search covers only what the key's sensitivity level allows; say so if it is below `secret`. Searching is one at a time per workspace (`429`: wait and retry).
+
 ## The data model [A]
 
 | Request | Does |
 |---|---|
 | `POST /entities` | `{ name, slug?, description?, sensitivity?, auto_merge?, retention_days? }`. |
 | `PATCH /entities/{entityType}` | Change those properties (not the slug). |
-| `POST /entities/{entityType}/fields` | `{ name, datatype, slug?, description?, is_unique?, is_required?, validation?, transformations?, survivorship?, default_value?, sensitivity?, reference?, soft_reference?, source_keys?, embeddings?, retention_days? }`. |
+| `POST /entities/{entityType}/fields` | `{ name, datatype, slug?, description?, is_unique?, is_required?, validation?, transformations?, survivorship?, default_value?, sensitivity?, personal_data?, reference?, soft_reference?, source_keys?, embeddings?, retention_days? }`. |
 | `PATCH /entities/{entityType}/fields/{field}` | Change a field (not its slug or datatype). |
 | `DELETE /entities/{entityType}/fields/{field}` | Remove a field (deactivated; its values are kept but hidden). |
 | `PUT /entities/{entityType}/field-order` | `{ "fields": [every slug once] }`. |
@@ -118,7 +130,7 @@ Field properties:
 | `401` | Missing or invalid key. |
 | `403` | The key's role or sensitivity doesn't allow it (on a plan with read-only API access, no key may write), the entity type is deactivated, or a plan limit was reached. |
 | `404` | No such entity type, field, record, or open question. |
-| `409` | Upsert matched several records, or the record is referenced by others. |
+| `409` | Upsert matched several records, or the record to delete is referenced by others and has no values in another source. |
 | `413` | The JSON body is over 2 MB: send fewer records per request, or use the upload. |
 | `415` | Wrong `Content-Type`, or a compressed body: send it uncompressed. |
 | `422` | Validation errors `{ "errors": { field: message } }`, a missing, unknown or reserved source when writing, an upsert without every unique field, a file that can't be imported, or a data model change that can't be saved. |

@@ -40,7 +40,7 @@ A key's role decides what requests made with it may do:
 |---|---|
 | **Viewer** | Read entity types, sources and records, and the OpenAPI description. Every request that writes is refused with `403 Forbidden`. |
 | **Editor** | Everything a Viewer can, and create, update, upsert and delete records, upload files, trigger a merge, and answer [stewardship](api.md#stewardship) questions (combining records, linking references). |
-| **Admin** | Everything an Editor can, and change [the data model](api.md#the-data-model): create and change entity types and fields, remove fields, create sources, and set up duplicate detection. |
+| **Admin** | Everything an Editor can, and change [the data model](api.md#the-data-model): create and change entity types and fields, remove fields, create sources, and set up duplicate detection. Also [find and permanently remove a person's data](api.md#remove-personal-data). |
 
 Give a key the Viewer role when it only reads: a reporting tool, a website, or an AI assistant that answers questions about your data. Keep the Admin role for keys that set up or maintain the data model, and give it to as few tools as possible: an Admin key can change what every other key and every person in the workspace works with. The [OData feed](odata.md) is read-only and works with any role.
 

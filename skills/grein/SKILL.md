@@ -45,7 +45,7 @@ What the key may do depends on its role:
 |---|---|
 | Viewer | Read everything within its sensitivity level. |
 | Editor | Also write records and answer stewardship questions. |
-| Admin | Also change the data model and create sources. |
+| Admin | Also change the data model, create sources and erase a person's data. |
 
 If the task needs more than the key's role allows, say so and stop. Don't look for a way around it. Fields above the key's sensitivity level don't exist for it: never assume a field is empty because it isn't shown.
 
@@ -68,6 +68,7 @@ Read the reference for the task before you start:
 | Load or update records from a file or another system | [references/loading.md](references/loading.md) |
 | Correct values, compare possible duplicates, link references | [references/stewardship.md](references/stewardship.md) |
 | Design or change entity types, fields, sources, duplicate detection | [references/modelling.md](references/modelling.md) |
+| Erase a person's data (GDPR) | [references/api.md](references/api.md#removing-a-persons-data-a) |
 | Endpoints, parameters, value formats and errors | [references/api.md](references/api.md) |
 | How sources, merging, keys and validation work | [references/concepts.md](references/concepts.md) |
 

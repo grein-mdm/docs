@@ -60,6 +60,7 @@ The tutorials walk through the same steps as a complete script in [curl](../tuto
 | Find out why a golden record has a value | [A record's values in every source](#a-records-values-in-every-source). |
 | Fix data quality from a script or an AI agent | The [stewardship](#stewardship) endpoints. |
 | Set up entity types and fields from code | [The data model](#the-data-model) endpoints. |
+| Erase a person's data (GDPR) | [Remove personal data](#remove-personal-data). |
 | Report in Power BI or Fabric | The [OData feed](odata.md), not this API. |
 
 ## Authentication
@@ -82,7 +83,7 @@ What a key may do depends on its [role](api-keys.md#api-key-roles):
 |---|---|
 | **Viewer** | Read. Every `POST`, `PUT`, `PATCH` and `DELETE` returns `403 Forbidden`. |
 | **Editor** | Also create, change and delete records, upload files, run a merge and answer [stewardship](#stewardship) questions. |
-| **Admin** | Also change [the data model](#the-data-model). |
+| **Admin** | Also change [the data model](#the-data-model) and [remove personal data](#remove-personal-data). |
 
 On a plan with read-only API access, every key works as a Viewer key, whatever its role.
 
@@ -361,7 +362,7 @@ DELETE /api/v1/{entityTypeName}/{recordId}
 
 Deletes the record's values in one source, given as a `source` parameter or a `source` field in a JSON body. When no other source has values for the record, the record itself is deleted. Returns `{ "ok": true }`. With `?dryRun=true`, it only checks that the record could be deleted.
 
-If other records refer to this one, the request fails with `409 Conflict` and lists the referring fields:
+If the record itself would be deleted and other records refer to it, the request fails with `409 Conflict`, nothing is deleted, and the answer lists the referring fields:
 
 ```json
 {
@@ -469,6 +470,92 @@ For a text field set to suggest references, `GET` lists texts that may name a re
 
 `POST` answers one. `{ "field": "company_name", "text": "Fjallvind", "answer": "link", "referenceId": 7 }` links every record whose field says that text to the candidate, and `"answer": "not_linked"` says it names none of them. The answer gives the number of records linked, as `records`.
 
+## Remove personal data
+
+Finds a person's records and removes their data for good, as [Remove personal data](personal-data.md) does in the web interface. Both endpoints need an **Admin** key and cover what the key's [sensitivity level](sensitivity.md) allows: use a key with **Secret** clearance to be sure of finding everything. They aren't available as [MCP](mcp.md) tools.
+
+### Find a person's records
+
+```http
+POST /api/v1/privacy/search
+```
+
+```json
+{ "terms": ["anna.berg@example.com", "Anna Berg"] }
+```
+
+One to five terms, each at least three characters. The search finds values that contain a term, in every entity type: current and earlier values, deleted records included.
+
+```json
+{
+  "records": [
+    {
+      "id": 42,
+      "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" },
+      "deleted": false,
+      "label": "C-1001",
+      "matchedTerms": 2,
+      "matches": [
+        { "field": "email", "fieldName": "Email", "source": "crm", "sourceName": "CRM", "value": "anna.berg@example.com", "current": true, "combined": false },
+        { "field": "name", "fieldName": "Name", "source": "crm", "sourceName": "CRM", "value": "Anna Berg", "current": false, "combined": false }
+      ],
+      "moreMatches": 0,
+      "fields": [
+        { "slug": "email", "name": "Email", "personalData": true, "suggested": true },
+        { "slug": "name", "name": "Name", "personalData": false, "suggested": true },
+        { "slug": "city", "name": "City", "personalData": false, "suggested": false }
+      ]
+    }
+  ],
+  "more": false
+}
+```
+
+- `current` is `false` for an earlier value. `combined` is `true` when the value belongs to a record that was combined into this one.
+- `fields` lists the fields that hold a value now or in their history. `suggested` ones are marked as personal data, or matched.
+- An entity type's `state` is `active`, `deactivated` or `deleted`. Records of deleted entity types can only be deleted, not have fields cleared.
+- At most 200 records are returned, those matching most terms first. `more` is `true` if there are others.
+
+The search reads all data and history, so it can take a while in a large workspace. A workspace runs one at a time: another gets `429` until it has finished.
+
+### Remove the data
+
+```http
+POST /api/v1/privacy/remove
+```
+
+```json
+{
+  "reference": "GDPR-2026-17",
+  "records": [
+    { "id": 42, "action": "delete" },
+    { "id": 57, "action": "clear_fields", "fields": ["name", "email"] }
+  ]
+}
+```
+
+- `delete` removes the record permanently, with its values from every source and its history, and clears references to it.
+- `clear_fields` keeps the record and its fields, but removes the listed fields' values and history. [Fields that can't be empty](personal-data.md#fields-that-cant-be-empty) get a random value where possible (`"placeholder": true` in the answer).
+- `reference` is optional and kept in the [privileged action log](audit.md#privileged-action-log), at most 100 characters. One that contains `@` is refused, as it must not name the person.
+- At most 200 records per request.
+
+> [!WARNING]
+> This can't be undone. Send the request with `?dryRun=true` first: it answers with what would happen to each record, including `warnings`, and changes nothing.
+
+```json
+{
+  "records": [
+    { "id": 42, "action": "delete", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "sources": [{ "slug": "crm", "name": "CRM", "kind": "source" }], "warnings": [], "combinedRecords": 0, "clearedReferences": 2, "referencingRecords": 1 },
+    { "id": 57, "action": "clear_fields", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "fields": [{ "slug": "name", "name": "Name", "placeholder": true }, { "slug": "email", "name": "Email", "placeholder": false }], "sources": [{ "slug": "erp", "name": "ERP", "kind": "source" }], "warnings": [], "combinedRecords": 0, "removedValues": 2 }
+  ],
+  "sources": [{ "slug": "crm", "name": "CRM" }, { "slug": "erp", "name": "ERP" }]
+}
+```
+
+`sources` at the end lists the sources that held the data. Remove the person there too, or their next import brings the data back.
+
+Each record is handled on its own. If some fail, the answer is `207` and those have `"ok": false` and an `error`; the rest are done, and you can send the failed ones again. A malformed request, or one that names an unknown field, is refused with `422` before anything is removed.
+
 ## The data model
 
 These endpoints describe the workspace's entity types, fields, sources and lookup values, and with an Admin key change them. They make the same changes as the **Schemas** and **Sources** pages, with the same rules, and every change is recorded in the [audit log](audit.md) in the key's name.
@@ -512,7 +599,7 @@ With `detail=full`, each entity type and field is described completely, in the f
 | Part | Properties |
 |---|---|
 | Entity type | `sensitivity`, `auto_merge`, `retention_days`, the number of `records`, and `duplicate_detection` (its status and minimum match). |
-| Field | `sensitivity`, `default_value`, `validation` (rules such as `maxLength` or `allowedValues`), `transformations`, `survivorship` (how the merged value is chosen), `retention_days` and `embeddings`. |
+| Field | `sensitivity`, `personal_data` (whether it's marked as [personal data](personal-data.md)), `default_value`, `validation` (rules such as `maxLength` or `allowedValues`), `transformations`, `survivorship` (how the merged value is chosen), `retention_days` and `embeddings`. |
 | Field, by type | `reference` (the entity type it refers to and the unique field a value names it by), `soft_reference` (text fields that suggest links), `lookup` (the lookup type, its number of values and where to list them), `unit` (the unit type, its units and the unit values are stored in) and `format` (for [custom field types](entities-and-fields.md)). |
 | Field, per source | `source_keys`: required and unique settings that differ for one source. |
 | Field, duplicates | `duplicates`: how the field is used to [find duplicates](stewardship.md#finding-duplicates). |

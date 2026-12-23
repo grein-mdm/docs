@@ -7,7 +7,7 @@ An entity type is a kind of master data, such as Customer or Product, and its fi
 Click **Schemas** under **Configure** in the sidebar, then **New Entity Type**. You can also create an entity type and its fields from a file when you [import data](importing-data.md).
 
 - **Display Name**: the name shown throughout the app, such as "Customer".
-- **Slug**: the name in API URLs and the OData feed, such as `customer`. Grein suggests one from the display name. It starts with a letter, has only lowercase letters, digits and underscores, and is at most 100 characters. `id`, `created_at`, `updated_at`, `entities`, `sources`, `lookups` and `datatypes` are reserved. To change it later, click **Change** next to it. When you save, Grein first lists what the new slug breaks: API clients and scripts that use the old one, and reports on the OData feed. Click **Save** again to change it.
+- **Slug**: the name in API URLs and the OData feed, such as `customer`. Grein suggests one from the display name. It starts with a letter, has only lowercase letters, digits and underscores, and is at most 100 characters. `id`, `created_at`, `updated_at`, `entities`, `sources`, `lookups`, `datatypes` and `privacy` are reserved. To change it later, click **Change** next to it. When you save, Grein first lists what the new slug breaks: API clients and scripts that use the old one, and reports on the OData feed. Click **Save** again to change it.
 - **Description**: optional; what the entity type holds. It's shown on the schema page and in the data dictionary.
 - **Auto-merge**: on by default. Grein updates the golden records shortly after source data changes. Turn it off to [merge](merging.md#triggering-a-merge) only when you choose to.
 - **Sensitivity**: the [sensitivity label](sensitivity.md) for all of the entity type's records. Defaults to Internal.
@@ -79,8 +79,9 @@ Only text fields have this section.
 
 - **Sensitivity**: the field's [sensitivity label](sensitivity.md). The stricter of the field's and the entity type's label applies. Defaults to the entity type's.
 - **Retention period (days)**: the field's values are deleted when they haven't been edited for this many days. Leave it blank to use the entity type's period. See [Retention policies](#retention-policies).
+- **Personal data**: tick it for fields that say something about a person, such as a name or an email address. They're then suggested when you [remove someone's personal data](personal-data.md). It doesn't change who can see the field.
 
-Like the entity type's, these two settings depend on your plan.
+Like the entity type's, the sensitivity and retention settings depend on your plan.
 
 ## Field types
 

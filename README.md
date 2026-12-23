@@ -65,6 +65,7 @@ For admins, the **Getting started** panel on the workspace's **Home** page track
 - [Natural language query](guide/ai-query.md)
 - [Data dictionary](guide/data-dictionary.md)
 - [Auditing](guide/audit.md)
+- [Removing personal data](guide/personal-data.md)
 
 **Integrations**
 - [REST API](guide/api.md)

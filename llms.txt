@@ -21,7 +21,7 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 
 ## API and integrations
 
-- [REST API](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md): endpoints, parameters, value formats, upsert, dry runs, conditions and search, the data model, stewardship, incremental sync, errors, rate limits, OpenAPI descriptions
+- [REST API](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md): endpoints, parameters, value formats, upsert, dry runs, conditions and search, the data model, stewardship, removing personal data, incremental sync, errors, rate limits, OpenAPI descriptions
 - [AI tools](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-integrations.md): API keys for agents, installing the Grein skill, agents that work in Grein, writing integrations with an AI assistant, keeping data safe
 - [The Grein skill](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/SKILL.md): instructions for AI agents that work in a Grein workspace (Agent Skills format), with references for [analysing](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/analysing.md), [loading](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/loading.md), [stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/stewardship.md), [modelling](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/modelling.md), [a short API reference](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/api.md) and [concepts](https://raw.githubusercontent.com/grein-mdm/docs/main/skills/grein/references/concepts.md)
 - [MCP server](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/mcp.md): the MCP endpoint; connecting Claude, ChatGPT and other apps as yourself (OAuth); setup with an API key for Claude Code, VS Code, Cursor and Codex; the tools per role
@@ -59,6 +59,7 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 - [Data stewardship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/stewardship.md): finding duplicates (which fields to compare, minimum match, re-checking), incomplete records, reference candidates
 - [Users and permissions](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/users-and-permissions.md): roles and access levels, signing up by email or with Microsoft, signing in with Microsoft or a passkey, a workspace's allowed sign-in methods
 - [Auditing](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/audit.md): change history and audit logs
+- [Removing personal data](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/personal-data.md): finding everything about a person and erasing it (GDPR): whole records or single fields, history included
 - [AI extraction](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-extraction.md): an enrichment that has the workspace's AI model fill fields from free text
 - [Natural language query](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-query.md)
 - [All tutorials](https://raw.githubusercontent.com/grein-mdm/docs/main/tutorials/README.md)
