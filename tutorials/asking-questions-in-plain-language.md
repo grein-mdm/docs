@@ -8,7 +8,7 @@ The **Query** page turns a question in plain English into a query over your gold
 - A plan that includes external AI, and an AI model connected under **External AI Model** in **Settings** (see [Setup](../guide/ai-query.md#setup)).
 - Any role. Viewers can use the Query page too.
 
-Grein sends the model your question and the names and types of the entity types and fields you can see, never the record values. It runs the query itself, in your workspace.
+Grein sends the model your question and the names and types of the entity types and fields you can see, not the record values. It runs the query itself, in your workspace. An admin can also let the model [read the records found](../guide/ai-query.md#letting-the-ai-read-records), for questions that a query alone can't answer; this tutorial doesn't need it.
 
 ## 1. Ask about the data
 
@@ -44,7 +44,7 @@ Questions about structure get an answer in text, without a query:
 
 The model knows only your field names and types, so a vague question can be read more than one way. `Show the big companies` could mean many employees or high revenue. Name the field and the threshold: `Show companies with an annual revenue above 50 million`.
 
-Country fields store ISO codes. If a question about a country returns nothing, use the code: `Show companies with country SE`.
+Country fields store ISO codes, and the answer shows them. You can use the name or the code in your question: `Show companies in Sweden` and `Show companies with country SE` give the same rows.
 
 Amounts are compared by their number alone, without exchange rates. A question about revenue across countries mixes SEK, DKK and NOK.
 

@@ -165,7 +165,7 @@ Each bulk action is recorded in the [privileged action log](audit.md#privileged-
 
 ## Permanently deleting a record
 
-When a person asks for their personal data to be erased (the "right to be forgotten" under the GDPR), an ordinary delete isn't enough, because the record's earlier values stay in its history. To find everything about the person, or to clear some fields and keep the record, use [Remove personal data](personal-data.md). To remove a single record you already know, open its history page and click **Permanently delete…**. Only workspace admins see the button.
+When a person asks for their personal data to be erased (the "right to be forgotten" under the GDPR), an ordinary delete isn't enough, because the record's earlier values stay in its history. To find everything about the person, or to clear some fields and keep the record, use [Data removal](personal-data.md). To remove a single record you already know, open its history page and click **Permanently delete…**. Only workspace admins see the button.
 
 The dialog shows what will be removed; type the record number to confirm. This removes, for good:
 

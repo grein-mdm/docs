@@ -1,12 +1,12 @@
 # Removing personal data
 
-When someone asks for their personal data to be erased (the "right to be forgotten" under the GDPR), an ordinary delete isn't enough: earlier values stay in the record's history, and the person may be mentioned in other records too. **Remove personal data**, under **Tools** in the sidebar, finds every record that mentions them and removes the data for good.
+When someone asks for their personal data to be erased (the "right to be forgotten" under the GDPR), an ordinary delete isn't enough: earlier values stay in the record's history, and the person may be mentioned in other records too. **Data removal**, under **Tools** in the sidebar, finds every record that mentions them and removes the data for good.
 
 Only workspace admins can use it. The [REST API](api.md#remove-personal-data) does the same with an **Admin** key.
 
 ## Mark the fields that hold personal data
 
-Tick **Personal data** in a field's **Data governance** section for fields such as name, email and phone number. When you remove someone's data, those fields are already ticked. It's only a suggestion: you can clear any field, and marking a field doesn't change who can see it. The [data dictionary](data-dictionary.md) shows which fields are marked.
+Tick **Personal data** in a field's **Data governance** section for fields such as name, email and phone number. When you remove someone's data, those fields are already ticked. It's only a suggestion: you can clear any field, and marking a field doesn't change who can see it. [Natural language query](ai-query.md#letting-the-ai-read-records) never sends the values of marked fields to an AI model. The [data dictionary](data-dictionary.md) shows which fields are marked.
 
 ## Find the person
 
@@ -23,6 +23,10 @@ It returns at most 200 records, those matching most of your terms first.
 
 > [!IMPORTANT]
 > You only see what your [sensitivity level](sensitivity.md) allows. To be sure of finding everything, the search must be done by an admin with **Secret** access.
+
+### Records that refer to a record
+
+The person's invoices may not mention them by name, only refer to their customer record. Click a record's number in the results to open it in a new tab, with its current values and every record that refers to it in a [reference field](entities-and-fields.md#reference-fields). Records that refer to those are included too, such as the lines of an invoice, up to 200 records in all. You can choose what to do with them there in the same way.
 
 ## Choose what to do
 

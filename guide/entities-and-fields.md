@@ -79,7 +79,7 @@ Only text fields have this section.
 
 - **Sensitivity**: the field's [sensitivity label](sensitivity.md). The stricter of the field's and the entity type's label applies. Defaults to the entity type's.
 - **Retention period (days)**: the field's values are deleted when they haven't been edited for this many days. Leave it blank to use the entity type's period. See [Retention policies](#retention-policies).
-- **Personal data**: tick it for fields that say something about a person, such as a name or an email address. They're then suggested when you [remove someone's personal data](personal-data.md). It doesn't change who can see the field.
+- **Personal data**: tick it for fields that say something about a person, such as a name or an email address. They're then suggested when you [remove someone's personal data](personal-data.md), and [natural language query](ai-query.md#letting-the-ai-read-records) never sends their values to the AI model. It doesn't change who can see the field.
 
 Like the entity type's, the sensitivity and retention settings depend on your plan.
 

@@ -472,7 +472,7 @@ For a text field set to suggest references, `GET` lists texts that may name a re
 
 ## Remove personal data
 
-Finds a person's records and removes their data for good, as [Remove personal data](personal-data.md) does in the web interface. Both endpoints need an **Admin** key and cover what the key's [sensitivity level](sensitivity.md) allows: use a key with **Secret** clearance to be sure of finding everything. They aren't available as [MCP](mcp.md) tools.
+Finds a person's records and removes their data for good, as [Data removal](personal-data.md) does in the web interface. Both endpoints need an **Admin** key and cover what the key's [sensitivity level](sensitivity.md) allows: use a key with **Secret** clearance to be sure of finding everything. They aren't available as [MCP](mcp.md) tools.
 
 ### Find a person's records
 

@@ -61,5 +61,5 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 - [Auditing](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/audit.md): change history and audit logs
 - [Removing personal data](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/personal-data.md): finding everything about a person and erasing it (GDPR): whole records or single fields, history included
 - [AI extraction](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-extraction.md): an enrichment that has the workspace's AI model fill fields from free text
-- [Natural language query](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-query.md)
+- [Natural language query](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/ai-query.md): questions in plain language about the data or the data model; optionally the AI model reads the records found
 - [All tutorials](https://raw.githubusercontent.com/grein-mdm/docs/main/tutorials/README.md)
