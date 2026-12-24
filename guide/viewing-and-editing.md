@@ -26,18 +26,18 @@ If Merged results is empty while the sources have records, the page says why: th
 
 ## Comparing a record's sources
 
-Click a record's ID (the `#` column, with **▸** in front of it) to see how its golden record came about. Read-only rows appear under the record, lined up with the grid's columns: one for each source that has values for it, highest priority first (the source you're viewing is in bold), then a **Merged** row with the golden record's values. Click the ID again to collapse them.
+Click a record's ID (the `#` column, with **▸** in front of it) to see how its golden record came about. Read-only rows appear under the record, lined up with the grid's columns: one for each source that has values for it, highest priority first (the source you're viewing is in bold), then a **Merged** row with the golden record's values. In Merged results there is no Merged row, since the record's own row already shows those values. Click the ID again to collapse them.
 
 - **Green background**: the value [merging](merging.md) chose, following the field's [survivorship rule](merging.md#survivorship-rules).
 - **Red, struck through**: a value with a [deferred validation error](validation-and-lookups.md#deferred-validation-errors). Merging ignores it until it's fixed.
 - In the **Merged** row, hover over a value to see which source it came from. Values made by the **Average** rule are in italics, since no single source supplied them; hover over one to see how many sources it was averaged from.
 - For fields merged by the **Most Recent** rule, hover over a source's value to see when it was last updated.
 
-For example, if the CRM says "Nordlys Analytics AB", the ERP says "NORDLYS ANALYTICS AB" and the CRM comes first for Company name, the CRM's value is green and is the one in the Merged row.
+For example, if the CRM says "Nordlys Analytics AB", the ERP says "NORDLYS ANALYTICS AB" and the CRM comes first for Company name, the CRM's value is green and is the one in the golden record.
 
-**Merge pending** below the rows means the record has changes that haven't been merged yet, so the Merged row may not show the latest values. Click **Version history** for the record's [history](#record-history). Only fields you have [sensitivity clearance](sensitivity.md) for are shown.
+**Merge pending** below the rows means the record has changes that haven't been merged yet, so the merged values may not be the latest. Click **Version history** for the record's [history](#record-history). Only fields you have [sensitivity clearance](sensitivity.md) for are shown.
 
-![A customer expanded in the grid: a row for each source, then the merged row, with the winning value of each field highlighted.](../images/viewing-and-editing-expanded-record.png)
+![A customer expanded in Merged results: a row for each source below the golden record, with the winning value of each field highlighted.](../images/viewing-and-editing-expanded-record.png)
 
 ## Finding records
 

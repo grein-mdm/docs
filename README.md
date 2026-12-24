@@ -18,7 +18,7 @@ Grein keeps one trusted version of your shared business data: customers, supplie
 
 **Keep every source's version.** Each system writes to a source of its own, so you can always see what the CRM said and what the ERP said. Survivorship rules decide which value goes into the golden record. [Sources](guide/sources.md) · [Merging and survivorship](guide/merging.md)
 
-![A customer expanded in the grid: a row for each source, then the merged row, with the winning value of each field highlighted.](images/viewing-and-editing-expanded-record.png)
+![A customer expanded in Merged results: a row for each source below the golden record, with the winning value of each field highlighted.](images/viewing-and-editing-expanded-record.png)
 
 **Clean data on the way in.** Transformations tidy values before they're stored, and validation rules reject what doesn't fit, whether the data arrives by import, through the API or by hand. [Transformations and validation](guide/validation-and-lookups.md)
 
