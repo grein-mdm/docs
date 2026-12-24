@@ -34,9 +34,10 @@ An entity type without unique key fields has no incomplete records: each record 
 The **Needs your attention** list on **Home** (the first item in the sidebar) is the place to start. It lists the open issues in every active entity type you have [sensitivity clearance](sensitivity.md) for, most urgent first:
 
 1. **Plan limits**: storage, or an entity type's records, at 80% or more of what your plan allows. Once a limit is reached, new records can't be saved from the web, imports or the API. Admins get an **Upgrade** button, or **Free up space** (which opens the purge of old history) when there is no larger plan; other members are asked to contact an admin. Storage use is measured every 10 minutes, so a purge can take that long to show.
-2. **Records to correct**, with how many break a field rule and how many are missing their key.
-3. **Pairs to compare**.
-4. **References to link**. Nothing is wrong yet; the links just haven't been made.
+2. **Source order changed** (admins only): the sources were reordered, and the golden records don't follow the new order until an admin [re-merges them](sources.md#applying-a-new-order-to-existing-records).
+3. **Records to correct**, with how many break a field rule and how many are missing their key.
+4. **Pairs to compare**.
+5. **References to link**. Nothing is wrong yet; the links just haven't been made.
 
 Within each kind, the entity type with the most issues (or closest to its limit) comes first. Each row has a button that opens the issues where you resolve them: **Correct**, **Compare** or **Review** (viewers get **View**). Home shows the eight most urgent; the [stewardship overview](#the-stewardship-overview) has all of them. While records are still being processed in the background, Home says so, as the numbers may still change.
 

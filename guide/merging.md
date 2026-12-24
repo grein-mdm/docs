@@ -46,7 +46,7 @@ A source that has no value for the field takes no part, so the golden record is 
 
 When you change a field's survivorship rule and the entity type has [auto-merge](#automatically) on, Grein merges the records that have a value for the field again, in the background. Records whose merged value changes count as changed for [incremental sync](api.md#incremental-sync) and the [OData feed](odata.md#loading-only-changed-records).
 
-With auto-merge off, the new rule applies the next time a record with unmerged changes is merged. Changing the order on the Sources page doesn't merge anything again either: each record gets the new order the next time one of its values changes.
+With auto-merge off, the new rule applies the next time a record with unmerged changes is merged. Changing the order on the Sources page doesn't merge anything again by itself either: an admin does that with **Re-merge all records** on that page. See [Applying a new order to existing records](sources.md#applying-a-new-order-to-existing-records).
 
 ## What is merged
 

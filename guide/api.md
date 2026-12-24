@@ -618,7 +618,7 @@ These endpoints need an **Admin** key. Changes to entity types and fields update
 | `PUT /api/v1/entities/{entityType}/field-order` | Puts the fields in order: `{ "fields": ["name", "org_number", "country"] }`, every field once. |
 | `GET` and `PUT /api/v1/entities/{entityType}/duplicates` | Reads and changes how [duplicates are found](stewardship.md#finding-duplicates): `{ "min_match": 0.8, "fields": { "name": { "match": "similar" }, "org_number": { "match": "same" } } }`. A field's setting can also have `rules_out` (with `same`: different values mean different records) and `by_meaning` (with `similar`: compare text by meaning). `min_match` is from 0.4 to 1. Add `"check": true` to check every record again at once. |
 | `POST /api/v1/sources` | Creates a [source](sources.md): `{ "name": "Warehouse system" }`, optionally with a `slug`. |
-| `PUT /api/v1/source-order` | Puts the sources in priority order: `{ "sources": ["manual", "erp", "crm"] }`, every source except merged once. |
+| `PUT /api/v1/source-order` | Puts the sources in priority order: `{ "sources": ["manual", "erp", "crm"] }`, every source except merged once. Existing golden records keep their values until an admin [re-merges them in the web app](sources.md#applying-a-new-order-to-existing-records). |
 
 A field definition:
 

@@ -18,14 +18,14 @@ Every workspace has two sources that can't be removed:
 Only admins manage sources.
 
 1. Click **Sources** under **Configure** in the sidebar.
-2. Under **Add source**, enter a **Display name**, such as "ERP System". Grein suggests a **Slug** as you type (`erp_system`); keep it or write your own.
-3. Click **Add source**.
+2. Click **Add source** and enter a **Display name**, such as "ERP System". Grein suggests a **Slug** as you type (`erp_system`); keep it or write your own.
+3. Click **Add source** in the dialog.
 
 The new source goes to the bottom of the priority list. The slug identifies the source in the [REST API](api.md): it starts with a letter and has only lowercase letters, digits and underscores. A slug can be used only once, ever: a removed source's slug can't be given to a new source.
 
 Your plan may limit the number of sources you can add (the two built-in ones don't count).
 
-![The Sources page: the sources in priority order, with drag handles to reorder them, and the form to add a source.](../images/sources-sources-page.png)
+![The Sources page: the sources in priority order, with drag handles to reorder them, and the Re-merge all records button above them.](../images/sources-sources-page.png)
 
 ## Source priority
 
@@ -35,8 +35,11 @@ To change the order, drag a source by its handle, or tab to the handle and press
 
 Rank the system you trust most for most fields first. If you load enrichment or AI results into their own source, put it below the sources with verified data, so its values only fill gaps.
 
-> [!NOTE]
-> Reordering doesn't recalculate existing golden records. Each record gets the new order the next time one of its values changes.
+### Applying a new order to existing records
+
+Reordering doesn't recalculate existing golden records by itself. Once the order has changed, the Sources page and **Home** tell admins so, and the **Re-merge all records** button on the Sources page is enabled. Click it when the sources are in the order you want, and confirm. Grein then merges the records again in the background, in every active entity type, also those with [auto-merge](merging.md#automatically) off. In those, other changes waiting to be merged are merged too.
+
+Until you do, a record gets the new order only when one of its values changes. The **Merge** button in the data grid doesn't apply it: that merges only records with unmerged changes.
 
 ## Per-source required and unique fields
 

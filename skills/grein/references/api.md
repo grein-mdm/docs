@@ -104,7 +104,7 @@ Only when the user asks to erase a person's data. It can't be undone, so always 
 | `PUT /entities/{entityType}/field-order` | `{ "fields": [every slug once] }`. |
 | `GET` / `PUT /entities/{entityType}/duplicates` | `{ min_match, fields: { slug: { match: "same" \| "similar" \| null, rules_out, by_meaning } }, check }`. |
 | `POST /sources` | `{ name, slug? }`. |
-| `PUT /source-order` | `{ "sources": [every slug but merged once] }`. |
+| `PUT /source-order` | `{ "sources": [every slug but merged once] }`. Existing merged values stay as they are until an admin clicks **Re-merge all records** on the Sources page in Grein; `POST /{entityType}/merge` doesn't apply the new order. Tell the user. |
 
 All take `?dryRun=true`. They answer `{ data, warnings }` (`201` when something was created; a dry run answers `200` with `"dryRun": true` added), or `422 { errors }` with every problem keyed by property. Unknown properties are refused. A key can't set a sensitivity above its own.
 
