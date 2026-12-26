@@ -2,7 +2,7 @@
 
 The REST API gives scripts and integrations full access to your master data: load records from an ERP or CRM, read golden records back incrementally, export Parquet files, set up entity types and fields, and work through stewardship questions. All endpoints are under `/api/v1`, take an [API key](api-keys.md), and are available if your plan includes API access.
 
-Interactive documentation with request and response examples is at `/api/docs` (Swagger UI). For code generators and AI coding tools, the API is also described in OpenAPI format: see [OpenAPI descriptions](#openapi-descriptions).
+Interactive documentation with request and response examples is at `/api/docs` (Swagger UI). Open it with **API documentation** on the **Data Dictionary** and **Schemas** pages, or **Documentation** under **API Access** in **Settings**. For code generators and AI coding tools, the API is also described in OpenAPI format: see [OpenAPI descriptions](#openapi-descriptions).
 
 ## Which interface to use
 

@@ -2,7 +2,7 @@
 
 The data dictionary lists every entity type and field you can see on one page, with their API names, types, descriptions, sensitivity and keys. Send people here when they need to know what a column in the [REST API](api.md) or a Power BI model built on the [OData feed](odata.md) means.
 
-Click **Data Dictionary** under **Tools** in the sidebar. Every member of the workspace can open it, viewers included, and it always shows the current schema.
+Click **Data Dictionary** under **Tools** in the sidebar. Every member of the workspace can open it, viewers included, and it always shows the current schema. If your plan includes API access, **API documentation** at the top opens the [REST API](api.md)'s interactive reference.
 
 ![The Data Dictionary: each entity type with its description and a table of its fields, their types, descriptions and sensitivity.](../images/data-dictionary-overview.png)
 
