@@ -259,6 +259,8 @@ Most field types are plain JSON values. These are the formats, as the API return
 
 Your workspace's [OpenAPI description](#openapi-descriptions) names each reference field's lookup field. Older reference fields without a lookup field take the referenced record's ID instead.
 
+A field that refers to its own entity type makes a [hierarchy](hierarchies.md). An entity type can have only one, and creating a second returns `422`. A write that would put a record below itself, among the source's own values, returns `422` with an error for that field.
+
 ## Writing records
 
 Every write names the [source](sources.md) the values belong to, in a `source` field or the `?source=` parameter. It can't be `merged` or `manual`. Grein applies the same [transformations and validation rules](validation-and-lookups.md) as the web interface. A value that fails validation returns `422` with a map of field errors, unless the field is set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors). The unique key is always checked, also when another field's error is deferred.
@@ -338,6 +340,7 @@ Imports a CSV, TSV or other delimited text file, or an Apache Parquet file, in o
 - The delimiter is detected automatically.
 - Column headers are matched to field machine names, ignoring case. Columns that match no field, or a field outside the key's clearance, are ignored.
 - Rows are matched to existing records by unique key: existing records are updated and new ones created.
+- A reference is written as its lookup value. For a field that refers to its own entity type, that can be another row of the same file, [in any order](hierarchies.md#loading-a-hierarchy).
 - Files can be up to 50 MB. Parquet files can have up to 100,000 rows, and nested column types (arrays, maps, structs) are skipped. A file that can't be read, or that has no column matching a field, returns `422` with the reason.
 
 Valid rows are imported and invalid rows skipped. The response says what happened: `unchanged` counts rows that matched a record whose values in the source were already the same.
@@ -598,7 +601,7 @@ With `detail=full`, each entity type and field is described completely, in the f
 
 | Part | Properties |
 |---|---|
-| Entity type | `sensitivity`, `auto_merge`, `retention_days`, the number of `records`, and `duplicate_detection` (its status and minimum match). |
+| Entity type | `sensitivity`, `auto_merge`, `retention_days`, `display_field` (the field that [names its records](entities-and-fields.md#what-records-are-called) where others refer to them; `null` is automatic), the number of `records`, and `duplicate_detection` (its status and minimum match). |
 | Field | `sensitivity`, `personal_data` (whether it's marked as [personal data](personal-data.md)), `default_value`, `validation` (rules such as `maxLength` or `allowedValues`), `transformations`, `survivorship` (how the merged value is chosen), `retention_days` and `embeddings`. |
 | Field, by type | `reference` (the entity type it refers to and the unique field a value names it by), `soft_reference` (text fields that suggest links), `lookup` (the lookup type, its number of values and where to list them), `unit` (the unit type, its units and the unit values are stored in) and `format` (for [custom field types](entities-and-fields.md)). |
 | Field, per source | `source_keys`: required and unique settings that differ for one source. |
@@ -611,7 +614,7 @@ These endpoints need an **Admin** key. Changes to entity types and fields update
 | Request | What it does |
 |---|---|
 | `POST /api/v1/entities` | Creates an entity type: `{ "name": "Supplier" }`, optionally with `slug`, `description`, `sensitivity`, `auto_merge` and `retention_days`. Without a `slug`, one is made from the name. |
-| `PATCH /api/v1/entities/{entityType}` | Changes an entity type. Only the properties you send change. A new `slug` changes the entity type's URLs and its OData entity set: try it with `?dryRun=true` first and read the `warnings`. |
+| `PATCH /api/v1/entities/{entityType}` | Changes an entity type. Only the properties you send change. `display_field` can be set here, once the entity type has fields. A new `slug` changes the entity type's URLs and its OData entity set: try it with `?dryRun=true` first and read the `warnings`. |
 | `POST /api/v1/entities/{entityType}/fields` | Adds a field: at least `name` and `datatype`, plus any of the properties listed above. |
 | `PATCH /api/v1/entities/{entityType}/fields/{field}` | Changes a field. Only the properties you send change. A new `slug` changes the field's key in records and its OData column; writes that use the old key are then refused. Try it with `?dryRun=true` first and read the `warnings`. The datatype can't change: add a new field and remove the old one instead. |
 | `DELETE /api/v1/entities/{entityType}/fields/{field}` | Removes a field, as **Remove** does in the web interface. Its values are kept but no longer shown, and its slug is free to use again. |

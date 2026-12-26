@@ -48,10 +48,10 @@ Within each kind, the entity type with the most issues (or closest to its limit)
 Click **Fix data issues** in the sidebar (editors and admins) to open the overview. It has a row for every active entity type you have clearance for:
 
 - **Finding duplicates** says which fields Grein compares to find duplicate records, or **Not looked for yet.** Beside it, admins get **Set up** or **Change**, which opens [Find duplicates](#finding-duplicates). While all records are being checked, the column shows the progress, for example **Checking 640 of 1,000 records…**.
-- **Actions** has a button for each kind of issue, with its count. **Compare (n)** opens the [Compare page](#comparing-records); its count includes pairs and references. **Correct values (n)** opens the [grid in correction mode](#correcting-values) and counts records. When records in several sources need correcting, **Correct values** opens a list of those sources with their counts: pick one to work on.
+- **Actions** has a button for each kind of issue, with its count. **Compare (n)** opens the [Compare page](#comparing-records); its count includes pairs and references. **Correct values (n)** opens the [grid in correction mode](#correcting-values) and counts records. When records in several sources need correcting, **Correct values** opens a list of those sources with their counts: pick one to work on. **Loop in *field* (n)** appears when records are above and below each other in a [hierarchy](hierarchies.md#loops), and opens one of them in the tree.
 - While records are being processed, badges such as **12 embedding…** or **40 queued…** appear next to the entity type's name.
 
-Hover over a button, or move to it with the keyboard, to see what it opens. The counts refresh every 10 seconds.
+Hover over a button, or move to it with the keyboard, to see what it opens. The counts refresh every 10 seconds, except for loops, which are counted when you open the page.
 
 ## Comparing records
 

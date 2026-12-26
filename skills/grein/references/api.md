@@ -48,7 +48,7 @@ A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field
 | `POST /{entityType}` | Create a record (no matching: prefer the upsert). |
 | `PUT /{entityType}/{id}` | Update a record's values in a source. Fields left out keep their values; `null` clears one. |
 | `DELETE /{entityType}/{id}?source=<slug>` | Delete the record's values in that source (the record, when no source has values left). `409` if that would delete the record and other records reference it. |
-| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, errors: [{ row, messages }] }`. No dry run. |
+| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, errors: [{ row, messages }] }`. A parent (a reference to the same entity type) may be another row of the file, in any order. No dry run. |
 | `POST /{entityType}/merge` | Merge the entity type now; returns when done. |
 
 Every row needs `source` (or `?source=`). A key that isn't a field the key may see is a `422` for that row (`id`, `createdAt` and `updatedAt` sent back from a read are ignored). Value formats:
@@ -97,7 +97,7 @@ Only when the user asks to erase a person's data. It can't be undone, so always 
 | Request | Does |
 |---|---|
 | `POST /entities` | `{ name, slug?, description?, sensitivity?, auto_merge?, retention_days? }`. |
-| `PATCH /entities/{entityType}` | Change those properties (not the slug). |
+| `PATCH /entities/{entityType}` | Change those properties (not the slug), or `display_field`: the slug of the field that names its records where others refer to them (`null`: automatic, the first text field outside the unique key). Text, number, date, list or lookup fields only. |
 | `POST /entities/{entityType}/fields` | `{ name, datatype, slug?, description?, is_unique?, is_required?, validation?, transformations?, survivorship?, default_value?, sensitivity?, personal_data?, reference?, soft_reference?, source_keys?, embeddings?, retention_days? }`. |
 | `PATCH /entities/{entityType}/fields/{field}` | Change a field (not its slug or datatype). |
 | `DELETE /entities/{entityType}/fields/{field}` | Remove a field (deactivated; its values are kept but hidden). |

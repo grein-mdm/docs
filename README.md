@@ -49,6 +49,7 @@ For admins, the **Getting started** panel on the workspace's **Home** page track
 
 **Setting up**
 - [Entity types and fields](guide/entities-and-fields.md)
+- [Hierarchies](guide/hierarchies.md)
 - [Sources](guide/sources.md)
 - [Transformations and validation](guide/validation-and-lookups.md)
 - [Enrichments](guide/enrichments.md)

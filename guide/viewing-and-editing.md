@@ -57,7 +57,7 @@ Amount and quantity fields can't be sorted, since each value has two parts (a cu
 
 Click the filter icon in the search box to open the filter panel. Click **Add filter**, then pick a field, an operator and a value. The operators are `=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty** and **is not empty**. **contains** and **starts with** match the text exactly as typed: `%` and `_` are not wildcards, as they would be in SQL `LIKE`.
 
-A record must match every condition, so "Country `=` SE" and "Employees `≥` 50" together give Swedish companies with at least 50 employees. Click **Apply**, or press Enter in a value. Filters use the selected source's values. While filters are applied, the filter icon shows how many; **Clear all** removes them. Press Esc or click outside the panel to close it without applying your changes.
+A record must match every condition, so "Country `=` SE" and "Employees `≥` 50" together give Swedish companies with at least 50 employees. For `=` and `≠` on a reference field, search for the record by name. Click **Apply**, or press Enter in a value. Filters use the selected source's values. While filters are applied, the filter icon shows how many; **Clear all** removes them. Press Esc or click outside the panel to close it without applying your changes.
 
 ## Inline editing
 
@@ -70,9 +70,11 @@ With editor or admin access, in Manual entry or [Merged results](#editing-in-mer
 
 Changes are saved a moment after you finish editing. If a value fails validation, the cell turns red (hover over it for the message) and the row isn't saved until you fix it.
 
-Each field type has its own editor: text and number inputs, dates typed as `YYYY-MM-DD`, checkboxes for booleans, dropdowns for enum fields, reference fields and custom list types, text inputs with suggestions for lookup types (such as countries and currencies), amount fields (currency and value) and quantity fields (value and unit).
+Each field type has its own editor: text and number inputs, dates typed as `YYYY-MM-DD`, checkboxes for booleans, dropdowns for enum fields and custom list types, a search box for reference fields (type part of the record's [name](entities-and-fields.md#what-records-are-called) or its lookup value, and pick it from the list), text inputs with suggestions for lookup types (such as countries and currencies), amount fields (currency and value) and quantity fields (value and unit).
 
 Edits are saved to Manual entry. Whether they change the golden record depends on the field's [survivorship rule](merging.md#survivorship-rules) and where Manual entry sits in the [source priority](sources.md#source-priority). Fields you don't have clearance for aren't shown, and their values are left unchanged.
+
+A field that refers to its own entity type, such as Parent company, has a tree icon next to its value. Click it to [browse the hierarchy](hierarchies.md#browsing-the-hierarchy).
 
 ### Editing in Merged results
 

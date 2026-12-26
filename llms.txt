@@ -31,7 +31,8 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 ## Concepts
 
 - [Terminology](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/terminology.md): golden record, survivorship, sources and other terms
-- [Entity types and fields](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/entities-and-fields.md): field types, required and unique fields, references, retention
+- [Entity types and fields](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/entities-and-fields.md): field types, required and unique fields, references, display names, retention
+- [Hierarchies](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/hierarchies.md): parent fields (a reference to the same entity type), browsing the tree, changing parents, loops, loading parents and children from one file
 - [Sources](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sources.md): where data comes from, source priority, the merged and manual sources
 - [Merging and survivorship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/merging.md): how values from sources are merged, survivorship rules
 - [Transformations and validation](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/validation-and-lookups.md): how values are cleaned and checked on write, deferred validation errors

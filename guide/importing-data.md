@@ -28,12 +28,13 @@ A Parquet file is read on the server instead of being shown in the text area. Th
 
 Once there's data and an entity type, the **Column mapping** table appears, with a row per column and a dropdown to choose the field it maps to. Columns whose header matches a field's display name or API name (ignoring case) are mapped for you; map the rest by hand. Leave a column on **— skip —** to leave it out. Each field can be mapped to one column, and unique fields are marked ★.
 
-Two field types take more than a number:
+Some field types need a word of explanation:
 
 - **Amount fields** expect a currency code and a number, such as `GBP 123.45` or `123.45 GBP`.
 - **Quantity fields** get a second dropdown for the column's unit. Plain numbers are read in that unit; values with their own unit, such as `100 km`, keep it.
+- **Reference fields** expect the value of the lookup field, shown in the list as in **Parent company (by Customer no)**. For a field that refers to its own entity type, the parent can be [in the same file](hierarchies.md#loading-a-hierarchy).
 
-Reference fields can't be mapped, and only fields you have clearance for are listed.
+Only fields you have clearance for are listed. Reference fields whose lookup field you can't see are left out too.
 
 ![The column mapping for companies-crm.csv: each column mapped to a Company field, with the unique Org number marked with a star.](../images/importing-data-mapping.png)
 
@@ -61,7 +62,7 @@ Nothing is created until you confirm the import. Then the entity type is created
 
 ## Previewing
 
-Click **Preview** to check the data without writing anything. Each row goes through exactly what an import does: [transformations](validation-and-lookups.md#transformations) are applied, and values are checked against the fields' [validation rules](validation-and-lookups.md#validation-rules), with the destination source's required and unique settings. The preview shows:
+Click **Preview** to check the data without writing anything. Each row goes through exactly what an import does: [transformations](validation-and-lookups.md#transformations) are applied, and values are checked against the fields' [validation rules](validation-and-lookups.md#validation-rules), with the destination source's required and unique settings. References are looked up as well. The preview shows:
 
 - How many rows were read, how many are valid, and how many have errors.
 - The rows with errors, with row numbers and messages (the first 20).

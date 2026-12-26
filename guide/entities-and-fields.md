@@ -10,6 +10,7 @@ Click **Schemas** under **Configure** in the sidebar, then **New Entity Type**. 
 - **Slug**: the name in API URLs and the OData feed, such as `customer`. Grein suggests one from the display name. It starts with a letter, has only lowercase letters, digits and underscores, and is at most 100 characters. `id`, `created_at`, `updated_at`, `entities`, `sources`, `lookups`, `datatypes` and `privacy` are reserved. To change it later, click **Change** next to it. When you save, Grein first lists what the new slug breaks: API clients and scripts that use the old one, and reports on the OData feed. Click **Save** again to change it.
 - **Description**: optional; what the entity type holds. It's shown on the schema page and in the data dictionary.
 - **Auto-merge**: on by default. Grein updates the golden records shortly after source data changes. Turn it off to [merge](merging.md#triggering-a-merge) only when you choose to.
+- **Display name field**: which field names a record where other records refer to it. You can choose it once the entity type has fields, on its **Edit** form. See [What records are called](#what-records-are-called).
 - **Sensitivity**: the [sensitivity label](sensitivity.md) for all of the entity type's records. Defaults to Internal.
 - **Retention period (days)**: optional. Values not edited for this many days are deleted automatically. See [Retention policies](#retention-policies).
 
@@ -125,11 +126,17 @@ Custom types enforce a specific format, such as a phone number in international 
 
 ## Reference fields
 
-A `reference` field links each record to a record of another entity type: an Invoice can reference the Supplier that issued it. It can also point to its own entity type: a **Parent company** field on Customer links each customer to the customer that owns it.
+A `reference` field links each record to a record of another entity type: an Invoice can reference the Supplier that issued it. It can also point to its own entity type: a **Parent company** field on Customer links each customer to the customer that owns it. An entity type can have only one field that refers to itself. See [Hierarchies](hierarchies.md).
 
 Under **Field Type**, choose the **Referenced Entity Type**, then a **Lookup field**: one of that entity type's unique fields, such as the supplier number. People and integrations then enter the supplier number rather than an internal record ID, and Grein finds the record. A lookup field is required, so the referenced entity type needs at least one unique field; the form tells you if it has none.
 
-The referenced record must exist before you refer to it. When a file holds both parents and children, import the parents first: a row that names a record from the same file is refused.
+The referenced record must exist before you refer to it. The exception is a file with both parents and children of the same entity type, which can be [loaded in one go](hierarchies.md#loading-a-hierarchy).
+
+### What records are called
+
+A lookup field is often a number, which is right for integrations but says little to people. In the web interface, a reference therefore shows the referenced record's name, and you pick a record by typing part of its name or its lookup value.
+
+The name comes from the referenced entity type's **Display name field**, on its **Edit** form. **Automatic** uses the first text field that isn't part of the unique key, such as Company name. Text, number, date, list and lookup fields can be chosen. If you don't have [clearance](sensitivity.md) for the field, you see the lookup value instead. A record without a name is shown by its record number, such as `#42`, with a note that says so.
 
 ## Soft references
 
