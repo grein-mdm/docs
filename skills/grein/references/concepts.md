@@ -44,6 +44,7 @@ What you need to know to change data in Grein without surprises. The user docume
 
 - **Duplicate detection** is set per entity type: which fields must be the `same` and which `similar`, and how alike records must be (`min_match`). Until it is set up, Grein finds no duplicates.
 - Possible duplicates, and incomplete records with a record they may belong to, become **pairs** for a person to answer: *same* (combine into one record) or *different*.
+- An admin can let Grein combine records that share an identifier by itself (`combine`). A record you know may then be gone: its values are on the record it was combined into, under that record's id.
 - Combining moves every value of one record to the other and deletes the first. The kept record keeps its id.
 - **Corrections** are records with values to fix: incomplete records and values that break a rule.
 

@@ -8,7 +8,9 @@ Merging turns each record's source values into its golden record. For every fiel
 
 Before anything can be merged, the values from different sources have to land on the same record. Grein matches them on the entity type's unique key. When a row arrives through an [import](importing-data.md), the [API](api.md) or the web app, Grein looks for a record with the same key values: if there is one, the row's values are added to it under the row's source; if not, a new record is created. So when the CRM and the ERP both send org number `556677-8899`, their values end up side by side in one record.
 
-Records with different keys stay apart, even when they're the same customer. Grein finds those as [possible duplicates](stewardship.md#comparing-records) for someone to combine.
+Records with different keys stay apart, even when they're the same customer. Grein finds those as [possible duplicates](stewardship.md#comparing-records) for someone to combine, or [combines them automatically](stewardship.md#combining-automatically) when they share an identifier you have chosen for that.
+
+Once records have been combined, each source keeps its own key. An import looks for a row's key among its own source's keys first, then among the golden records' keys, so the next ERP file still finds the record that the CRM knows under another number.
 
 ## Survivorship rules
 

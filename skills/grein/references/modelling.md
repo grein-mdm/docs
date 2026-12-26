@@ -54,6 +54,7 @@ python3 scripts/grein.py PUT "/api/v1/entities/supplier/duplicates?dryRun=true" 
 
 - `same`: for identifiers (organisation number, VAT number, email). A shared value says a lot; a different one counts against the pair, but other fields can outweigh it.
 - `rules_out: true` (with `same`): for values each thing has only one of, such as an organisation number. Records whose values differ are then never suggested.
+- `combine: true` (with `same`): records with the same value are combined automatically, existing ones included, without a person. Leave it off unless the user asks for it, and only use it for values that identify one thing, never for phone numbers or email addresses. Dry-run it first and show the user `combine_preview`: how many records would be `combined` now, and how many are `left` for a person and why. It is `null` until every record has been checked with the same settings, so save them without `combine` and with `"check": true` first. A combination can be taken apart only in the web app.
 - `similar`: for names and addresses, compared by spelling. `by_meaning: true` also compares text by meaning, where the workspace has an embedding service.
 - `min_match`, from 0.4 to 1 (default 0.5): how alike records must be to be suggested. Raise it if too many suggestions turn out to be different.
 - The `GET` lists what each field `can` do. Records are compared on their merged values.

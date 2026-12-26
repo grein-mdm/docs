@@ -102,7 +102,7 @@ Only when the user asks to erase a person's data. It can't be undone, so always 
 | `PATCH /entities/{entityType}/fields/{field}` | Change a field (not its slug or datatype). |
 | `DELETE /entities/{entityType}/fields/{field}` | Remove a field (deactivated; its values are kept but hidden). |
 | `PUT /entities/{entityType}/field-order` | `{ "fields": [every slug once] }`. |
-| `GET` / `PUT /entities/{entityType}/duplicates` | `{ min_match, fields: { slug: { match: "same" \| "similar" \| null, rules_out, by_meaning } }, check }`. |
+| `GET` / `PUT /entities/{entityType}/duplicates` | `{ min_match, fields: { slug: { match: "same" \| "similar" \| null, rules_out, combine, by_meaning } }, check }`. A dry run with `combine` answers with `combine_preview`. |
 | `POST /sources` | `{ name, slug? }`. |
 | `PUT /source-order` | `{ "sources": [every slug but merged once] }`. Existing merged values stay as they are until an admin clicks **Re-merge all records** on the Sources page in Grein; `POST /{entityType}/merge` doesn't apply the new order. Tell the user. |
 

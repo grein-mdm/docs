@@ -1,6 +1,6 @@
 # Data stewardship
 
-When several systems feed the same master data, things go wrong in predictable ways: the same customer is created twice under slightly different names, rows arrive without their key, values break your rules, and free text such as "Fjallvind" should point at a company record but doesn't. Grein finds these problems for you, in the background, and puts each one in front of a person as a single question. You decide; Grein combines, links and re-merges the records, so your golden records stay clean.
+When several systems feed the same master data, things go wrong in predictable ways: the same customer is created twice under slightly different names, rows arrive without their key, values break your rules, and free text such as "Fjallvind" should point at a company record but doesn't. Grein finds these problems for you, in the background, and puts each one in front of a person as a single question. You decide; Grein combines, links and re-merges the records, so your golden records stay clean. The certain duplicates it can also [combine by itself](#combining-automatically), if you let it.
 
 In MDM this is called data stewardship: people taking responsibility for the quality of shared data. In Grein it lives on three screens: the **Needs your attention** list on **Home**, the overview under **Fix data issues** in the sidebar, and the Compare page.
 
@@ -47,7 +47,7 @@ Within each kind, the entity type with the most issues (or closest to its limit)
 
 Click **Fix data issues** in the sidebar (editors and admins) to open the overview. It has a row for every active entity type you have clearance for:
 
-- **Finding duplicates** says which fields Grein compares to find duplicate records, or **Not looked for yet.** Beside it, admins get **Set up** or **Change**, which opens [Find duplicates](#finding-duplicates). While all records are being checked, the column shows the progress, for example **Checking 640 of 1,000 records…**.
+- **Finding duplicates** says which fields Grein compares to find duplicate records, or **Not looked for yet.** Beside it, admins get **Set up** or **Change**, which opens [Find duplicates](#finding-duplicates). While all records are being checked, the column shows the progress, for example **Checking 640 of 1,000 records…**. If records have been [combined automatically](#combining-automatically), a link says how many and lists them.
 - **Actions** has a button for each kind of issue, with its count. **Compare (n)** opens the [Compare page](#comparing-records); its count includes pairs and references. **Correct values (n)** opens the [grid in correction mode](#correcting-values) and counts records. When records in several sources need correcting, **Correct values** opens a list of those sources with their counts: pick one to work on. **Loop in *field* (n)** appears when records are above and below each other in a [hierarchy](hierarchies.md#loops), and opens one of them in the tree.
 - While records are being processed, badges such as **12 embedding…** or **40 queued…** appear next to the entity type's name.
 
@@ -175,9 +175,10 @@ The page lists the entity type's fields with a few of their most common values, 
 | **Similar value** | Names and addresses. | Values spelled alike count, such as "Polartrans UK PLC" and "POLARTRAN UK PLC". Numbers and dates count by how close they are. |
 | **Not used** | Everything else. | The field plays no part. |
 
-Two options refine these:
+Three options refine these:
 
 - **A different value rules out a match** (for **Same value**): tick it for values each thing has only one of, such as an organisation number. Two records whose values differ are then never suggested, however alike the rest is. Leave it off for values a thing can have several of, such as phone numbers or email addresses. If either record has no value, it has no effect.
+- **Combine automatically** (for **Same value**): Grein combines records with the same value itself, instead of asking. See [Combining automatically](#combining-automatically).
 - **Also compare by meaning** (for **Similar value** on text fields): also counts values that mean the same but are written differently, such as "Volvo Cars" and "Volvo Personvagnar". This turns on [vector embeddings](entities-and-fields.md#matching) for the field, and is only offered when your workspace has an embedding service.
 
 The first time you open the page, Grein suggests settings from your data: fields whose values look like identifiers are set to **Same value**, names and addresses to **Similar value**. Check the suggestions before you save.
@@ -202,6 +203,37 @@ When you change which fields are compared, or how, the records need checking aga
 Your earlier answers are kept: a pair you said was **Different** isn't suggested again by a new check, unless one of the records has changed since and the pair is more alike than before.
 
 Changing **Also compare by meaning** in a field's own [Matching](entities-and-fields.md#matching) settings also changes how duplicates are found, so the records are marked as not checked with the current settings.
+
+### Combining automatically
+
+Some duplicates are certain enough that nobody needs to look at them, such as a customer who has the same organisation number in the CRM and the ERP. Tick **Combine automatically** for a **Same value** field, and Grein combines records that share its value in the background, both existing records and new ones. An [incomplete record](#what-makes-a-record-incomplete) joins the complete record that has the same value.
+
+It works as [combining by hand](#what-combining-does) does: the oldest record is kept, with the values from all sources, and references follow. If three or more records share a value, all of them are combined, or none.
+
+Grein leaves records on the Compare page for a person to decide when:
+
+- they are less alike than the minimum match, or another field rules them out
+- only the end of the value is the same, as with a phone number written with and without "+46"
+- the same source has different values for them. If the ERP has two customers with the same organisation number, it sees them as two. Values from [enrichments](validation-and-lookups.md#enrichments) don't count here, except in unique key fields
+- one of them refers to the other, such as a parent company
+- more than 10 records share the value
+- someone has answered that they are **Different**
+
+Choose only fields that identify one thing, such as an organisation number. A phone number or email address can be shared by several.
+
+Click **Preview** before you save. It shows how many records would be combined now, how many are left for a person and why, and examples of what would be combined, the least alike first. If the examples look wrong, raise the minimum match or tick **A different value rules out a match** for another field.
+
+Nothing is combined until all records have been checked with the current settings, or while [auto-merge](merging.md#automatically) is off for the entity type.
+
+#### Taking records apart
+
+The overview links to what has been combined: **3 combined automatically**, for example. The list shows the kept record, the removed one, the value they shared and when it happened. If two of them are different after all, click **Take apart** (editors and admins):
+
+- The removed record comes back with its old record number and the values its sources have now.
+- References that were changed to the kept record name the old one again, unless someone has changed them since.
+- The pair counts as **Different**, so Grein doesn't combine it again.
+
+You can do this until the removed record is [purged](audit.md#retention), or the kept record has itself been combined into another one or deleted. Records you combined by hand can't be taken apart this way, only [undone](#undoing-an-answer) for about a minute.
 
 ### When nothing shows up
 
