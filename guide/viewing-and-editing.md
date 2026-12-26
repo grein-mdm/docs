@@ -172,6 +172,7 @@ The dialog shows what will be removed; type the record number to confirm. This r
 - The record, with its values from every source and its entire change history.
 - Any duplicate records that were combined into it, and their history.
 - Open duplicate and reference suggestions involving the record.
+- Copies of its values that other records [inherited](enrichments.md#inherit-from-parent) from it.
 
 Records that refer to the deleted record are kept, with the reference emptied, even where it's required. Their change history isn't changed. The [privileged action log](audit.md#privileged-action-log) records who permanently deleted the record and when, but none of its values.
 

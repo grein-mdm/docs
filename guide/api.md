@@ -548,12 +548,14 @@ POST /api/v1/privacy/remove
 ```json
 {
   "records": [
-    { "id": 42, "action": "delete", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "sources": [{ "slug": "crm", "name": "CRM", "kind": "source" }], "warnings": [], "combinedRecords": 0, "clearedReferences": 2, "referencingRecords": 1 },
-    { "id": 57, "action": "clear_fields", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "fields": [{ "slug": "name", "name": "Name", "placeholder": true }, { "slug": "email", "name": "Email", "placeholder": false }], "sources": [{ "slug": "erp", "name": "ERP", "kind": "source" }], "warnings": [], "combinedRecords": 0, "removedValues": 2 }
+    { "id": 42, "action": "delete", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "sources": [{ "slug": "crm", "name": "CRM", "kind": "source" }], "warnings": [], "combinedRecords": 0, "clearedReferences": 2, "referencingRecords": 1, "inheritedCopies": 0 },
+    { "id": 57, "action": "clear_fields", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "fields": [{ "slug": "name", "name": "Name", "placeholder": true }, { "slug": "email", "name": "Email", "placeholder": false }], "sources": [{ "slug": "erp", "name": "ERP", "kind": "source" }], "warnings": [], "combinedRecords": 0, "removedValues": 2, "inheritedCopies": 3 }
   ],
   "sources": [{ "slug": "crm", "name": "CRM" }, { "slug": "erp", "name": "ERP" }]
 }
 ```
+
+`inheritedCopies` is the number of other records that had [inherited](enrichments.md#inherit-from-parent) the values, which are removed there too.
 
 `sources` at the end lists the sources that held the data. Remove the person there too, or their next import brings the data back.
 

@@ -33,6 +33,10 @@ Type in the cell to search for the new parent, as in any reference field. Or ope
 
 To move many records at once, select them and use [bulk editing](viewing-and-editing.md#editing-fields-in-bulk).
 
+## Filling gaps from the parent
+
+An [Inherit from parent](enrichments.md#inherit-from-parent) enrichment gives records the values they lack from the records above them: a subsidiary without a mailing address gets its parent company's. When you move a record to another parent, it inherits from the new one.
+
 ## Loops
 
 A record can't be above and below another at the same time. Grein refuses a parent that is the record itself or any record below it:

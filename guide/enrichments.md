@@ -1,6 +1,6 @@
 # Enrichments
 
-An enrichment works out more data from the values a record already has, every time those values change. It can put a phone number in standard form and find its country, split an address into street, postal code and city, add a legal form's details, have your AI model read fields out of free text, set values by if–then rules of your own, or call a web service of yours. The results are stored in a [source](sources.md) of their own and [merged](merging.md) into the golden record (the one row per customer you'd want in your dimension table) like data from any other system.
+An enrichment works out more data from the values a record already has, every time those values change. It can put a phone number in standard form and find its country, split an address into street, postal code and city, add a legal form's details, fill gaps from a parent record, have your AI model read fields out of free text, set values by if–then rules of your own, or call a web service of yours. The results are stored in a [source](sources.md) of their own and [merged](merging.md) into the golden record (the one row per customer you'd want in your dimension table) like data from any other system.
 
 For example, your CRM sends a customer with the phone number `070-123 45 67` and the country `SE`. A **Phone number** enrichment writes `+46701234567`, `mobile` and `SE` to its own source, Phone lookup, and the merge uses those values by your survivorship rules, as it would a CRM or ERP value.
 
@@ -18,6 +18,7 @@ Admins set up enrichments under **Enrichments** in the sidebar. If your plan doe
 | **Legal form details** | Looks up a legal form by code, name or abbreviation and adds its details. | **Legal form**; **Country** (optional) |
 | **AI extraction** | Your AI model reads free text and fills in the fields you choose. | **Text** (one or more fields) |
 | **If–then rules** | Sets fields to fixed values when a record meets conditions you define. | The fields its conditions use |
+| **Inherit from parent** | Fills fields from the records above in a [hierarchy](hierarchies.md), such as a parent company's address. | The hierarchy field and the fields to fill |
 | **Extract JSON** | Reads JSON from a field and copies values from it into other fields. | **JSON** (a text or JSON field) |
 | **Custom API** | Calls a web service of your own and maps its JSON answer to fields. | **Value** (one or more fields) |
 
@@ -149,6 +150,48 @@ The fields the conditions use are the enrichment's input fields, and the fields 
 
 ![The Rules section of an If–then rules enrichment with three rules, each with its conditions and the fields it sets.](../images/enrichments-rules.png)
 
+### Inherit from parent
+
+A subsidiary often lacks something its parent company has, such as a mailing address. **Inherit from parent** fills such fields from the records above in the [hierarchy](hierarchies.md). Choose an entity type with a hierarchy, tick the fields under **Fields to fill**, and choose **When to inherit**:
+
+| When to inherit | What a record gets |
+| --- | --- |
+| **Only when all the fields are empty** (the default) | If it has no value in any of the fields: all of them from the nearest record above that has a value in at least one. |
+| **Fill the fields that are empty** | Each empty field on its own, from the nearest record above that has a value in it. |
+| **Always, also over existing values** | Each field from the topmost record above that has a value in it. |
+
+Say Fjällhamn Group has the street *Kungsgatan 1* and the city *Stockholm*. Its subsidiary Fjällhamn Bygg only has a city, *Malmö*, and Bygg's own subsidiary, Fjällhamn Solna, has neither:
+
+| When to inherit | Bygg shows | Solna shows |
+| --- | --- | --- |
+| Only when all the fields are empty | Malmö | Malmö |
+| Fill the fields that are empty | Kungsgatan 1, Malmö | Kungsgatan 1, Malmö |
+| Always | Kungsgatan 1, Stockholm | Kungsgatan 1, Stockholm |
+
+The second row is an address that doesn't exist. For fields that belong together, keep the default. Filling fields one by one suits fields that have nothing to do with each other, such as an account manager and a segment.
+
+![The settings of an Inherit from parent enrichment, and a try on five companies: four get the address of the company above, one has its own.](../images/enrichments-inherit.png)
+
+It differs from the other kinds in a few ways:
+
+- **It runs after each merge**, not when a record is saved, so there is no **Run on changes in**. It reads the golden records and runs for the merged records and everything below them. A new address on the parent, or a new parent, reaches the records below shortly after. If the entity type isn't [merged automatically](merging.md#automatically), records inherit once you've merged them, and the values show after the next merge.
+- **Only a record's own values are passed on**, never one that it inherited.
+- **Inherited values don't count when Grein looks for [duplicates](stewardship.md#finding-duplicates)**, or a parent and its subsidiaries would all look alike.
+- The hierarchy field itself and unique fields can't be inherited, and a field can be in only one such enrichment.
+
+#### Which value shows
+
+Inherited values are stored in the enrichment's source, and [source priority](sources.md#source-priority) decides whether they or the record's own values show. Create a new source for them, and Grein gives it the right place: last, so that a record's own value wins, or directly after Manual entry with **Always**, so that the inherited one does. If an existing source is in the wrong place, the form says so.
+
+#### Inherited values are never removed
+
+The enrichment adds and replaces values, but never removes one. When a parent loses its address, or a company leaves the group, the companies that inherited the address keep it. It can also be mixed with a record's own: if Solna has inherited *Kungsgatan 1, Stockholm* and later gets the city *Malmö* from the CRM, it shows *Kungsgatan 1, Malmö*.
+
+- To correct one record, [enter the right value](viewing-and-editing.md#inline-editing) in the grid.
+- To remove all inherited values, delete the enrichment and then [its source](sources.md#removing-a-source).
+
+The exception is [removing personal data](personal-data.md): what you remove from a record is also removed from the records that inherited it.
+
 ### Custom API
 
 A **Custom API** enrichment calls a web service of your own, any URL that answers with JSON. Set the request up in its **Request** section:
@@ -177,7 +220,7 @@ A value that isn't valid JSON, or isn't an object or array, is skipped: nothing 
 2. Under **Basic**, enter a **Display name**. The **Machine name** is made from it and can't be changed later.
 3. Under **Kind**, choose the [kind of enrichment](#kinds-of-enrichment).
 4. Under **Input**, choose the **Entity type** and the fields for its inputs (see [Input](#input)).
-5. Fill in what the kind needs: its **Settings** (Phone number, Postal address, AI extraction), its **Rules** (If–then rules) or its **Request** (Custom API).
+5. Fill in what the kind needs: its **Settings** (Phone number, Postal address, AI extraction, Inherit from parent), its **Rules** (If–then rules) or its **Request** (Custom API).
 6. Check the result under [Try it out](#try-it-out).
 7. Under [Target](#target), choose the source for the results and the fields to fill.
 8. Click **Create enrichment**. With **Also run for the records that already exist** ticked (the default), it also runs for every existing record of the entity type with a value in its main input.
@@ -195,7 +238,7 @@ Each of the kind's inputs takes a field of the entity type; the main input is re
 Try the enrichment as set up in the form, before you save it. Nothing is saved or written.
 
 - **Send test** runs it for values you type, one box per input (for an input with several fields, type the values separated by commas). For a custom API it shows the service's raw JSON answer, which helps you write the URL template, headers and mappings; for a built-in kind, its outputs.
-- **Try on 5 records** runs it for up to five records picked at random from those a run for existing records would cover, and shows each record's inputs and the value each mapped field would get. Choose the entity type, inputs and mappings first. It's the only test for If–then rules, which read several fields.
+- **Try on 5 records** runs it for up to five records picked at random from those a run for existing records would cover, and shows each record's inputs and the value each mapped field would get. Choose the entity type, inputs and mappings first. It's the only test for If–then rules, which read several fields, and for Inherit from parent, where it shows which record each value would come from.
 
 Only fields your [access level](sensitivity.md) lets you see can be used. A test times out after at most 15 seconds. For AI extraction, the tokens used are shown too.
 
@@ -205,13 +248,13 @@ Only fields your [access level](sensitivity.md) lets you see can be used. A test
 
 **Source** is where the enrichment's results are stored, its result source: **Use an existing source** (any source except **Manual** and **Merged**) or **Create a new source** with a **Source display name** and **Source slug**. A source of its own for each enrichment, or for a group of related ones, makes it easy to see and rank where values came from.
 
-**Fields** maps the results to fields of the entity type. For a built-in kind, choose one of its outputs for each field you want filled. **New field** creates the field when you save, named after the main input's first field and the output (for example `phone_e164`), with the output's field type and the highest [sensitivity](sensitivity.md) of the input fields. **Map every output to a new field** adds a row for every output not yet mapped; remove the ones you don't need before saving. A custom API and Extract JSON map paths instead (see [Custom API](#custom-api)), AI extraction has **Fields to fill**, and If–then rules fill the fields their rules set.
+**Fields** maps the results to fields of the entity type. For a built-in kind, choose one of its outputs for each field you want filled. **New field** creates the field when you save, named after the main input's first field and the output (for example `phone_e164`), with the output's field type and the highest [sensitivity](sensitivity.md) of the input fields. **Map every output to a new field** adds a row for every output not yet mapped; remove the ones you don't need before saving. A custom API and Extract JSON map paths instead (see [Custom API](#custom-api)), AI extraction and Inherit from parent have **Fields to fill**, and If–then rules fill the fields their rules set.
 
 ![The Target section of a phone number enrichment: its source and the mappings from its outputs to fields.](../images/enrichments-built-in-mappings.png)
 
 ## How enrichments work
 
-An enrichment runs when a record is saved or imported with a new or changed value in one of its input fields:
+An enrichment runs when a record is saved or imported with a new or changed value in one of its input fields ([Inherit from parent](#inherit-from-parent) runs after each merge instead):
 
 | What changed the record | When the enrichment runs |
 | --- | --- |
@@ -245,6 +288,8 @@ When one enrichment fills a field that another uses as an input, the second one 
 - It runs only when the first one's results changed. If the first returns the same values, the chain stops.
 - It works when both write to the same result source too. If an address enrichment and a phone enrichment share one, filling **Country** from the address makes the phone enrichment read the phone numbers in that country again.
 - An enrichment set to run on changes in one source is only triggered by enrichments that write to that source.
+
+The values from an [Inherit from parent](#inherit-from-parent) enrichment trigger other enrichments in the same way, but nothing triggers it except a merge.
 
 An enrichment can't be saved if its results would lead back to itself, for example when the sales region enrichment fills a field the address enrichment reads. Grein checks this when you create or save an enrichment, and names the enrichments and fields that make up the loop. Inactive enrichments are left out of the check; activating one checks it.
 
@@ -283,6 +328,8 @@ Enrichments run when records change. To run one for records saved before it exis
 | **Run for all existing records** | Every record again, for example after adding a mapping, changing a setting, or to pick up updated reference data. Only values that come out differently are written. |
 
 Both run only for records of the entity type with a value in the main input, taken from the record's highest-priority source that has one (with **Run on changes in**, from that source only, so records without a value there are skipped). The other inputs are read from the same source where it has them, otherwise as described in [Where inputs are read from](#where-inputs-are-read-from).
+
+An [Inherit from parent](#inherit-from-parent) enrichment only has **Run for all existing records**, which covers every record with a parent.
 
 Records are enriched in the background, a batch at a time, so a large run can take a while; the Enrichments page shows how many are queued. A record already waiting for the enrichment isn't queued twice. A custom API is called once per record, and AI extraction sends up to 10 records per call, so check your service's rate limits and costs before running over many records.
 

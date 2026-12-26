@@ -64,7 +64,7 @@ A step that tidies incoming values before they're validated, such as trimming wh
 
 ## Enrichment
 
-A step that adds data to a record when its input fields are saved, and writes the result to a source of its own. Grein has built-in enrichments (a phone number's standard formats, an address's parts, a country's details, if–then rules you define, and extraction with AI), and you can also call a web service of your own and map its response to fields: for example, looking up a company's timezone from its country code. See [Enrichments](validation-and-lookups.md#enrichments).
+A step that adds data to a record when its input fields are saved, and writes the result to a source of its own. Grein has built-in enrichments (a phone number's standard formats, an address's parts, a country's details, values from a parent record, if–then rules you define, and extraction with AI), and you can also call a web service of your own and map its response to fields: for example, looking up a company's timezone from its country code. See [Enrichments](validation-and-lookups.md#enrichments).
 
 ## Background processing
 

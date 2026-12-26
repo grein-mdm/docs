@@ -36,7 +36,7 @@ Notes for AI agents working in a workspace through the API (the Grein skill, bel
 - [Sources](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sources.md): where data comes from, source priority, the merged and manual sources
 - [Merging and survivorship](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/merging.md): how values from sources are merged, survivorship rules
 - [Transformations and validation](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/validation-and-lookups.md): how values are cleaned and checked on write, deferred validation errors
-- [Enrichments](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/enrichments.md): built-in enrichments (phone numbers, postal addresses, country, currency and legal form details), if–then rules, custom web APIs and AI extraction that add data to records; chaining and loop protection
+- [Enrichments](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/enrichments.md): built-in enrichments (phone numbers, postal addresses, country, currency and legal form details), values inherited from a parent record, if–then rules, custom web APIs and AI extraction that add data to records; chaining and loop protection
 - [Sensitivity labels](https://raw.githubusercontent.com/grein-mdm/docs/main/guide/sensitivity.md): which fields users and API keys can see
 
 ## Tutorials

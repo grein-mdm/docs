@@ -36,7 +36,7 @@ For each record, choose one of:
 - **Clear fields**: the record and its fields stay, but the fields you tick lose their values in every source, with their history. Use it when you need the rest of the record, such as an invoice.
 - **Delete permanently**: the whole record goes, with its values from every source and its history. References to it in other records are cleared. This is what [Permanently delete…](viewing-and-editing.md#permanently-deleting-a-record) on the record's history page does.
 
-Both also cover records that were combined into the record. **Clear fields** also removes any values still stored for fields that have been [removed](entities-and-fields.md#removing-a-field) from the entity type.
+Both also cover records that were combined into the record, and copies of its values that other records [inherited](enrichments.md#inherit-from-parent) from it. **Clear fields** also removes any values still stored for fields that have been [removed](entities-and-fields.md#removing-a-field) from the entity type.
 
 ### Fields that can't be empty
 
