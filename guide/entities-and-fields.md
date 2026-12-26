@@ -148,7 +148,7 @@ With vector embeddings on both text fields, values are compared on what they mea
 
 ## Editing a field
 
-Click **Edit** next to a field on the schema page. Everything can be changed except the API name and the field type.
+Click **Edit** next to a field on the schema page. Everything can be changed except the field type. Changing the [API name](#identity) breaks whatever uses the old one, so Grein lists what that is before it saves.
 
 ## Removing a field
 

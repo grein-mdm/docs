@@ -5,7 +5,7 @@ What you need to know to change data in Grein without surprises. The user docume
 ## Entity types, fields and records
 
 - An **entity type** (`company`, `product`) is a kind of thing. Its **slug** is the name used in URLs.
-- A **field** has a slug, a display name, a **datatype** and rules. Slugs are lowercase with underscores (`org_number`) and never change.
+- A **field** has a slug, a display name, a **datatype** and rules. Slugs are lowercase with underscores (`org_number`). An admin can change them, so read the current ones rather than relying on slugs you saved earlier.
 - A **record** is one thing (one company), with a numeric `id`. Its values are kept per source.
 
 ## Sources and the golden record
