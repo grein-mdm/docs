@@ -36,7 +36,7 @@ What you need to know to change data in Grein without surprises. The user docume
 - **Validation rules** (`minLength`, `pattern`, `min`, `allowedValues`…) refuse values with `422` and a message per field.
 - A field can **defer validation errors** for a source: a value that breaks a rule is then stored, flagged and left out of the golden record until it is corrected. A dry run reports these as `warnings`; `GET /api/v1/{entityType}/corrections` lists them.
 - **Lookup fields** (country, currency, language…) hold a code from a list Grein maintains. Names and alternative codes are translated on write.
-- **Reference fields** point at a record of another entity type: write the referenced record's value in the field's lookup field (`reference.lookup_field`), even when that value is a number. Only a field without a lookup field takes the record's `id`. Reads return the `id`, as a string.
+- **Reference fields** point at a record of another entity type, or of their own (a parent company): write the referenced record's value in the field's lookup field (`reference.lookup_field`), even when that value is a number. Only a field without a lookup field takes the record's `id`. Reads return the `id`, as a string.
 - **Soft references** are text fields (a company name on a contact) that Grein compares with another entity type, to suggest links for a person to confirm.
 - **Enrichments** can be set up to fill fields automatically when a record changes (from a phone number, an address, an outside service or AI). They write to their own source, a little after your write, so their results can appear in `merged` later than yours.
 

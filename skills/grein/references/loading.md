@@ -14,7 +14,7 @@ Map each column of the file to a field slug, and show the user the mapping as a 
 
 - Columns without a field: leave them out, or propose new fields ([modelling.md](modelling.md)).
 - Values: write them in the field's format ([api.md](api.md#writing-records-e)). Convert dates to `YYYY-MM-DD`, numbers to JSON numbers, amounts to `{ "amount", "currency" }`. Leave lookup values (country names, currency codes) as they are: Grein translates them, and a dry run shows the result.
-- Reference fields: write the referenced record's value in the field's lookup field (such as the supplier's organisation number), not its `id`. The record must already exist, so load the referenced entity type first.
+- Reference fields: write the referenced record's value in the field's lookup field (such as the supplier's organisation number), not its `id`. The record must already exist, so load the referenced entity type first, and when a field refers to its own entity type, the parents before the children.
 - Empty cells: leave the field out of the row. `null` clears a value that is already stored.
 
 ## 3. Dry run a sample

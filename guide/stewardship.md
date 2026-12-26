@@ -95,7 +95,7 @@ After each answer, the next pair is shown and the count of what's left is update
 
 Every answer except **Skip** can be undone for about a minute, for pairs and for [references](#linking-references) alike: click **Undo** at the top of the page. Grein puts everything back as it was and asks the question again, so you can answer it differently. Only your last answer can be undone, and only by you.
 
-Undoing **Same: combine them** or **Yes: link them** stops being possible once one of the values it wrote has been changed (by someone else, an import or the API). A restart of Grein within that minute can also end the chance to undo.
+Undoing **Same: combine them** or **Yes: link them** stops being possible once one of the values it wrote, references in other records included, has been changed (by someone else, an import or the API). A restart of Grein within that minute can also end the chance to undo.
 
 Answers given through the [REST API](api.md) or an [AI app](mcp.md) can't be undone.
 
@@ -104,6 +104,7 @@ Answers given through the [REST API](api.md) or an [AI app](mcp.md) can't be und
 Combining moves every value of one record, from every source, into the other, and removes the record that's no longer needed.
 
 - **The record number that stays** is the existing record's (for an incomplete record) or the older record's (for two duplicates), because other systems are likelier to have stored it. The card says which. Systems that stored the other number won't find it any more.
+- **References to the removed record** in [reference fields](entities-and-fields.md#reference-fields), of any entity type, are changed to the kept record: if the removed customer was another customer's parent company, the kept one now is. If one of the two refers to the other, that reference is cleared, so the combined record doesn't refer to itself.
 - **Values from different sources** are all kept, and survivorship decides the golden record's value as usual. Nothing is thrown away.
 - **Values from the same source**: when both records hold a different value from the same source for a field, only one can stay. If that changes the golden record, you choose in the row itself by selecting one of the two values; the newer one, marked **Newer value**, is selected to begin with. When the two values can't be shown in their records' cells (for example, the source holds two values for the field in each record), the question appears under the row instead, such as "CRM has two values for City. Which is right?". You aren't asked when the answer wouldn't change the result because a higher-priority source holds the value anyway: the newer value stays, and the other remains in the record's history. For fields you can't see, the newer value stays.
 

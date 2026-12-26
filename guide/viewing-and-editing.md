@@ -104,11 +104,9 @@ If the unique key values you enter match exactly one existing record (one create
 
 In Manual entry, click the delete button (**×**) at the end of the row and confirm.
 
-If the record itself will be deleted (see below) and other records refer to it through [reference fields](entities-and-fields.md#reference-fields), a dialog lists them and offers three choices:
+If the record itself will be deleted (see below) and other records refer to it through [reference fields](entities-and-fields.md#reference-fields), a dialog shows how many there are and through which fields. Click **Clear references and delete** to go ahead: the other records are kept, with their reference to this record emptied. Each record's [history](#record-history) shows the change.
 
-- **Cancel — do not delete anything**.
-- **Clear references, then delete this record**: the referencing records are kept, with their reference field emptied.
-- **Delete all *n* referencing records, then delete this record** (admins only).
+If the reference is required, or part of the other record's unique key, it can't be emptied, so the record can't be deleted yet. The dialog links to the records concerned: point them to another record first, or delete them.
 
 Deleting from the grid removes the record's Manual entry values. If no other source has values for the record, the record itself is deleted. If other sources still have values, the record stays, with their data.
 
@@ -148,7 +146,7 @@ The values are saved to Manual entry, whichever source you're viewing. Records t
    - **Their values in another source** (admins only). This removes what that source contributed. The source's next import can bring the values back.
    - **The whole records, in every source** (admins only). If a source still has them, its next import adds them again, as new records.
 2. Click **Review**. The dialog shows how many records have values to delete, and how many records will be deleted.
-3. If records outside the selection refer to records that will be deleted, choose whether to **Clear their references** or **Delete those records too** (admins only).
+3. If records outside the selection refer to records that will be deleted, the dialog lists them. Their references are cleared, as when [deleting a single record](#deleting-a-record). If one of them can't do without its reference, nothing is deleted until you have pointed it to another record or deleted it.
 4. Click the delete button.
 
 ### Confirming large changes
@@ -173,7 +171,7 @@ The dialog shows what will be removed; type the record number to confirm. This r
 - Any duplicate records that were combined into it, and their history.
 - Open duplicate and reference suggestions involving the record.
 
-Records that refer to the deleted record are kept, with the reference emptied, as with **Clear references** above. Their change history isn't changed. The [privileged action log](audit.md#privileged-action-log) records who permanently deleted the record and when, but none of its values.
+Records that refer to the deleted record are kept, with the reference emptied, even where it's required. Their change history isn't changed. The [privileged action log](audit.md#privileged-action-log) records who permanently deleted the record and when, but none of its values.
 
 > [!WARNING]
 > Permanent deletion can't be undone. Copies outside Grein, such as exports, or systems that sync from the API or the OData feed, aren't affected: remove the person's data there separately.

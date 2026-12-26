@@ -42,6 +42,7 @@ Click **Add Field** on the schema page. The **Identity** settings are on the for
 - **Description**: optional; what the field means and how to use it. It's shown on the schema page and in the data dictionary.
 - **API name**: the field's key in the API and its column name in the OData feed. Grein suggests one from the display name. The rules are the same as for a slug (lowercase letters, digits and underscores, starting with a letter, at most 100 characters), it must be unique within the entity type, and `id`, `created_at`, `updated_at`, `source` and `source_id` are reserved. Amount and quantity fields also get a currency or unit column in the OData feed (`price` gets `price_currency`, `weight` gets `weight_unit`), so those names can't be used for other fields of the entity type. To change it later, click **Change** next to it. When you save, Grein first lists what the new name breaks, such as API clients, OData reports and import files that use the old one. Click **Save** again to change it.
 - **Field Type**: what kind of data the field holds. See [Field types](#field-types). It can't be changed later.
+- **Referenced Entity Type** and **Lookup field** (reference fields only): what the field points to. See [Reference fields](#reference-fields).
 - **Required**: a value must be given when a record is created or updated. This is the default for all sources, and can be [overridden per source](#source-key-overrides).
 - **Unique**: makes the field part of the entity type's unique key. A row from an [import](importing-data.md) or the [API](api.md), or a value from another source, with the same key value updates the same record instead of creating a new one. Several unique fields together form a composite key. A unique field is always required. Amount, quantity and JSON fields can't be unique.
 
@@ -61,7 +62,7 @@ Amount and quantity fields have no source key overrides.
 - **Validation Rules**: limits that depend on the field type, such as a minimum and maximum length or a pattern for text, a range and decimal places for numbers, the earliest and latest date, or the allowed values of an enum. See [Validation rules](validation-and-lookups.md#validation-rules).
 - **Convert incoming values to** (quantity fields only): converts every incoming value to the unit you choose.
 
-For [reference fields](#reference-fields), this is where you choose the entity type they point to. Lookup and custom field types have no Format section, as their validation is built in.
+Lookup and custom field types have no Format section, as their validation is built in.
 
 ### Data processing
 
@@ -97,7 +98,7 @@ The **Field Type** list groups the types as below.
 | `date` | A calendar date, `YYYY-MM-DD`. Supports an earliest and a latest date. |
 | `boolean` | True or false, shown as a checkbox. |
 | `enum` | One of a fixed list of values, set in the field's Format section. |
-| `reference` | A link to a record of another entity type, stored as that record's ID. See [Reference fields](#reference-fields). |
+| `reference` | A link to a record of another entity type, or of the same one, stored as that record's ID. See [Reference fields](#reference-fields). |
 | `amount` | A sum of money: a three-letter currency code and an amount, such as `USD 1,234.56`. Supports a minimum, a maximum and decimal places. Can't be unique. |
 | `json` | A JSON object or array, such as `{"city": "Malmö"}`. A value that isn't valid JSON is refused. It's stored without extra spaces or line breaks, so the same data written differently doesn't count as a change. Can't be unique or used to find duplicates. Use an [Extract JSON](enrichments.md#extract-json) enrichment to copy values from it into other fields. |
 
@@ -124,9 +125,11 @@ Custom types enforce a specific format, such as a phone number in international 
 
 ## Reference fields
 
-A `reference` field links each record to a record of another entity type: an Invoice can reference the Supplier that issued it.
+A `reference` field links each record to a record of another entity type: an Invoice can reference the Supplier that issued it. It can also point to its own entity type: a **Parent company** field on Customer links each customer to the customer that owns it.
 
-In the field's **Format** section, choose the **Referenced Entity Type**, then a **Lookup field**: one of that entity type's unique fields, such as the supplier number. People and integrations then enter the supplier number rather than an internal record ID, and Grein finds the record. A lookup field is required, so the referenced entity type needs at least one unique field; the form tells you if it has none.
+Under **Field Type**, choose the **Referenced Entity Type**, then a **Lookup field**: one of that entity type's unique fields, such as the supplier number. People and integrations then enter the supplier number rather than an internal record ID, and Grein finds the record. A lookup field is required, so the referenced entity type needs at least one unique field; the form tells you if it has none.
+
+The referenced record must exist before you refer to it. When a file holds both parents and children, import the parents first: a row that names a record from the same file is refused.
 
 ## Soft references
 
