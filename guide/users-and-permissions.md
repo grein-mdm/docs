@@ -42,9 +42,9 @@ Every member of a workspace has one of three roles, and each role can do everyth
 Grein emails the invitation, with your name, the workspace name and their role; it can take a minute or two to arrive. It has a button for each [sign-in method](#sign-in-methods) the workspace allows:
 
 - **Open &lt;workspace&gt;** signs them in with Microsoft. They get access the next time they use **Sign in with Microsoft Entra** with that email address, through the link or not.
-- **Set up a passkey** is for people without a Microsoft work or school account, or who'd rather not use it. Opening the link proves they own the address and lets them [create a passkey](#signing-in-with-a-passkey); they get access as soon as it's saved. The link works once.
+- **Set up a passkey** is for people without a Microsoft work or school account, or who'd rather not use it. Opening the link proves they own the address and lets them [create a passkey](#signing-in-with-a-passkey); they get access as soon as it's saved. The link works once. For someone who already has a passkey, the button is called **Use your passkey** and lets them sign in with that one.
 
-Until then, the invitation is listed under **Pending invites** in the Users dialog, where you can **Revoke** it. An unused invitation expires after 30 days; invite the person again if they still need access. If they're already a member of another Grein workspace, yours appears in their workspace list the next time they sign in.
+Until then, the invitation is listed under **Pending invites** in the Users dialog, where you can **Revoke** it. An unused invitation expires after 30 days; invite the person again if they still need access. If they're already signed in to Grein, they don't need to sign in again: yours appears when they open the workspace list, or your workspace itself.
 
 Invitations and revocations are recorded in the [privileged action log](audit.md#privileged-action-log) with the invited email address. If an invitation ends unused (revoked or expired) and the person neither signs in nor is invited again within 30 days, the address in the log is replaced by a pseudonym, **invitee #&lt;number&gt;**, and an entry with the action `invitee_anonymised` records it. The entries themselves stay. Once someone signs in, their address is handled like any other user's (see [what happens to a removed user's personal data](#what-happens-to-a-removed-users-personal-data)).
 
@@ -58,7 +58,7 @@ From then on, anyone in your organisation's Microsoft Entra directory (the one y
 
 Your plan may limit the number of users in a workspace. Pending invitations count towards the limit. When it's reached, inviting someone else shows an error asking you to upgrade.
 
-On the Free plan, a person can be in only one workspace. You can't invite someone who is already in another free workspace. If someone has invitations to several free workspaces, they join the one that invited them first and are told about the others when they sign in. Those invitations stay open until they expire, and are accepted at a later sign-in once the person has left their other free workspace, or once either workspace has moved to a paid plan.
+On the Free plan, a person can be in only one workspace. You can't invite someone who is already in another free workspace. If someone has invitations to several free workspaces, they join the one that invited them first and are told about the others when they sign in or open the workspace list. Those invitations stay open until they expire. They can open such a workspace once they have left their other free workspace, or once either workspace has moved to a paid plan.
 
 ## Signing in
 
