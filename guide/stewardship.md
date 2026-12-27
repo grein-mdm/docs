@@ -60,7 +60,7 @@ The Compare page is where you settle which records are the same thing. It shows 
 A pair is one of:
 
 - **An incomplete record and an existing record it may belong to.** The incomplete record is missing part of its unique key, so it isn't in the golden records yet.
-- **Two possible duplicates**: two complete records that look like the same thing entered twice, such as "Polartrans UK PLC" from the CRM and "POLARTRAN UK PLC" from the ERP, each under its own customer number. Grein finds them by comparing the records' merged values on the fields [set up for finding duplicates](#finding-duplicates): text by spelling (or also by meaning, where that is ticked), numbers and dates by how close they are. Different unique key values don't stop a pair from being suggested, since two systems often give the same thing two ids. Two records with identical unique key values (possible when a uniqueness error was deferred) are always suggested.
+- **Two possible duplicates**: two complete records that look like the same thing entered twice, such as "Polartrans UK PLC" from the CRM and "POLARTRAN UK PLC" from the ERP, each under its own customer number. Grein finds them by comparing the records' merged values on the fields [set up for finding duplicates](#finding-duplicates): text by the words they share (and by meaning, where that is ticked), numbers and dates by how close they are. Different unique key values don't stop a pair from being suggested, since two systems often give the same thing two ids. Two records with identical unique key values (possible when a uniqueness error was deferred) are always suggested.
 
 Incomplete records are compared with existing records on the fields set up for finding duplicates and on the unique key fields. For an entity type where finding duplicates isn't set up yet, they're compared on every field.
 
@@ -172,14 +172,14 @@ The page lists the entity type's fields with a few of their most common values, 
 | Choice | Use it for | How it counts |
 |---|---|---|
 | **Same value** | Identifiers: VAT number, organisation number, email address, phone number. | Two records with the same value are likely the same. Case, spaces and punctuation don't count, and numbers written with or without a prefix ("+46", "SE") count as the same. A different value counts against the pair, but other fields can outweigh it. |
-| **Similar value** | Names and addresses. | Values spelled alike count, such as "Polartrans UK PLC" and "POLARTRAN UK PLC". Numbers and dates count by how close they are. |
+| **Similar value** | Names and addresses. | Text counts by the words the two values share, misspelt ones included, such as "Polartrans UK PLC" and "POLARTRAN UK PLC". Rare words count for more than common ones: "Polartrans" says which company it is, "PLC" says very little. Words with digits, such as house numbers, must be the same. Numbers and dates count by how close they are. |
 | **Not used** | Everything else. | The field plays no part. |
 
 Three options refine these:
 
 - **A different value rules out a match** (for **Same value**): tick it for values each thing has only one of, such as an organisation number. Two records whose values differ are then never suggested, however alike the rest is. Leave it off for values a thing can have several of, such as phone numbers or email addresses. If either record has no value, it has no effect.
 - **Combine automatically** (for **Same value**): Grein combines records with the same value itself, instead of asking. See [Combining automatically](#combining-automatically).
-- **Also compare by meaning** (for **Similar value** on text fields): also counts values that mean the same but are written differently, such as "Volvo Cars" and "Volvo Personvagnar". This turns on [vector embeddings](entities-and-fields.md#matching) for the field, and is only offered when your workspace has an embedding service.
+- **Also compare by meaning** (for **Similar value** on text fields): also counts words that mean the same but are written differently, such as "Volvo Cars" and "Volvo Personvagnar". A close meaning raises the score, but isn't enough by itself: "Andersson Building" and "Andersson Painting" are close in meaning too, and are different companies. This turns on [vector embeddings](entities-and-fields.md#matching) for the field, and is only offered when your workspace has an embedding service.
 
 The first time you open the page, Grein suggests settings from your data: fields whose values look like identifiers are set to **Same value**, names and addresses to **Similar value**. Check the suggestions before you save.
 
