@@ -1,6 +1,6 @@
 # Enrichments
 
-An enrichment works out more data from the values a record already has, every time those values change. It can put a phone number in standard form and find its country, split an address into street, postal code and city, add a legal form's details, fill gaps from a parent record, have your AI model read fields out of free text, set values by if–then rules of your own, or call a web service of yours. The results are stored in a [source](sources.md) of their own and [merged](merging.md) into the golden record (the one row per customer you'd want in your dimension table) like data from any other system.
+An enrichment works out more data from the values a record already has, every time those values change. It can put a phone number in standard form and find its country, split an address into street, postal code and city, add a legal form's details, convert an amount to another currency, fill gaps from a parent record, have your AI model read fields out of free text, set values by if–then rules of your own, or call a web service of yours. The results are stored in a [source](sources.md) of their own and [merged](merging.md) into the golden record (the one row per customer you'd want in your dimension table) like data from any other system.
 
 For example, your CRM sends a customer with the phone number `070-123 45 67` and the country `SE`. A **Phone number** enrichment writes `+46701234567`, `mobile` and `SE` to its own source, Phone lookup, and the merge uses those values by your survivorship rules, as it would a CRM or ERP value.
 
@@ -15,6 +15,7 @@ Admins set up enrichments under **Enrichments** in the sidebar. If your plan doe
 | **Phone number** | Checks a phone number and writes it in standard formats, with its country and line type. | **Phone number**; **Country** (optional) |
 | **Postal address** | Splits an address into its parts, puts them in the country's standard form if you like, and writes the address out again in full. | **Address line** (one or more fields); **Postal code**, **City**, **Country** (optional) |
 | **Country details**, **Currency details** | Looks the value up in Grein's reference data and adds its codes, name and other details. | **Country** or **Currency** |
+| **Currency conversion** | Converts an amount to another currency, at the most recent rate or the rate on a date. | **Amount**; **Convert to**, **Date** (optional) |
 | **Legal form details** | Looks up a legal form by code, name or abbreviation and adds its details. | **Legal form**; **Country** (optional) |
 | **AI extraction** | Your AI model reads free text and fills in the fields you choose. | **Text** (one or more fields) |
 | **If–then rules** | Sets fields to fixed values when a record meets conditions you define. | The fields its conditions use |
@@ -126,9 +127,64 @@ Grein's reference data is updated from time to time, and records already enriche
 
 Postal code formats and the city list come from [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), country names in other languages from the [Unicode CLDR](https://cldr.unicode.org), and legal forms from the [GLEIF](https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list) Entity Legal Forms code list.
 
+### Currency conversion
+
+**Currency conversion** converts the amount in an amount field to another currency, for example to compare invoices in euros whatever currency they were sent in.
+
+1. For **Amount**, choose the amount field to convert.
+2. For **Convert to**, keep **A specific currency** and choose it with **Convert to currency** under **Settings**, or choose a currency field if it differs between records.
+3. For **Date**, keep **Most recent exchange rate**, or choose a date field, such as the invoice date, to use the rate on that date.
+4. Choose the **Exchange rates** (below).
+5. Read the statement at the end of the form, under **Please confirm**, and tick the box. You can't save the enrichment without it.
+
+An invoice of USD 1,000 dated 24 December 2026 is converted to EUR 935.02, with these outputs:
+
+| Output | Example |
+| --- | --- |
+| **Converted amount** | EUR 935.02, rounded to the currency's number of decimals (none for Japanese yen, for example) |
+| **Exchange rate** | 0.935016, the value of 1 USD in EUR |
+| **Inverse exchange rate** | 1.0695, the value of 1 EUR in USD |
+| **Rate date** | 2026-12-24 |
+| **Rate source** | European Central Bank (Frankfurter) |
+
+Map **Rate date** and **Rate source** too if you want to be able to explain an amount later. Number fields keep six decimals, so for a currency with a very small value, map the exchange rate that is above 1.
+
+#### Exchange rates
+
+| Choice | What it has |
+| --- | --- |
+| **Average of central banks** (the default) | The average of the rates that central banks around the world publish. It covers nearly all currencies. |
+| **European Central Bank** | The ECB's [euro reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html), for about 30 currencies, on its working days. |
+
+Both are collected by [Frankfurter](https://frankfurter.dev), and Grein fetches them every night. They are daily rates from 1 January 2000 on. A date without a rate, such as a weekend or a holiday, gets the last one before it, at most 14 days older. A date in the future gets the most recent rate.
+
+Be careful with old dates for the few currencies that have had zeros removed, such as Venezuela's and Zimbabwe's: their historical rates can be far off around those dates.
+
+Your amounts aren't sent anywhere: Grein converts them itself.
+
+#### When an amount is converted
+
+An amount is converted once, when a save or an import changes the amount, the currency or the date. It happens in the background, usually within a minute. The converted amount then stays the same, even though exchange rates change every day. To convert again at today's rates, use **Run for all existing records**.
+
+Nothing is written when:
+
+- a field you chose for **Convert to** or **Date** is empty in the record
+- there is no rate for one of the currencies on that date.
+
+An amount converted earlier then stays, like all values that an enrichment has written. The **Rate date** helps you spot those.
+
+Today's rates are fetched the following night, so an invoice dated today is normally converted at the previous day's rate.
+
+#### Converting a field in place
+
+The result can go into the same field that the amount comes from. Choose **Create a new source** for it: Grein puts it right below Manual entry, so the merged record shows the converted amount, and the original stays in the source it came from. A value you type in by hand still wins, and isn't converted. If more than one source has the amount, choose the one to convert under **Run on changes in**.
+
+> [!WARNING]
+> Converted amounts are indicative. The rates come from third parties and can be delayed, missing or wrong, so check the amounts before you rely on them for accounting, pricing, payments or other decisions.
+
 ### AI extraction
 
-**AI extraction** sends the text in its input fields to your workspace's AI model with your **Instructions**, and fills the fields you tick under **Fields to fill**. Unlike the other kinds, it never runs during a save: records are queued and sent to the model in the background, up to 10 at a time, and only when a save changed the text. See [AI extraction](ai-extraction.md) for setting it up and what it sends.
+**AI extraction** sends the text in its input fields to your workspace's AI model with your **Instructions**, and fills the fields you tick under **Fields to fill**. It never runs during a save: records are queued and sent to the model in the background, up to 10 at a time, and only when a save changed the text. See [AI extraction](ai-extraction.md) for setting it up and what it sends.
 
 ### If–then rules
 
@@ -220,7 +276,7 @@ A value that isn't valid JSON, or isn't an object or array, is skipped: nothing 
 2. Under **Basic**, enter a **Display name**. The **Machine name** is made from it and can't be changed later.
 3. Under **Kind**, choose the [kind of enrichment](#kinds-of-enrichment).
 4. Under **Input**, choose the **Entity type** and the fields for its inputs (see [Input](#input)).
-5. Fill in what the kind needs: its **Settings** (Phone number, Postal address, AI extraction, Inherit from parent), its **Rules** (If–then rules) or its **Request** (Custom API).
+5. Fill in what the kind needs: its **Settings** (Phone number, Postal address, Currency conversion, AI extraction, Inherit from parent), its **Rules** (If–then rules) or its **Request** (Custom API).
 6. Check the result under [Try it out](#try-it-out).
 7. Under [Target](#target), choose the source for the results and the fields to fill.
 8. Click **Create enrichment**. With **Also run for the records that already exist** ticked (the default), it also runs for every existing record of the entity type with a value in its main input.
@@ -258,7 +314,7 @@ An enrichment runs when a record is saved or imported with a new or changed valu
 
 | What changed the record | When the enrichment runs |
 | --- | --- |
-| A save in the web UI or through the [REST API](api.md) | Right after the save, before the answer is returned, so a slow web service can hold up the save by up to its timeout. AI extraction is queued instead. |
+| A save in the web UI or through the [REST API](api.md) | Right after the save, before the answer is returned, so a slow web service can hold up the save by up to its timeout. AI extraction and currency conversion are queued instead. |
 | An [import](importing-data.md), or a file upload through the REST API | In the background shortly after the import, for records whose input values the import added or changed. Re-importing the same values runs nothing. |
 | Another enrichment's results | In the background: see [Chaining enrichments](#chaining-enrichments). |
 
@@ -308,7 +364,7 @@ A paused record isn't enriched again by that enrichment until an admin resumes i
 
 The Enrichments page lists each enrichment with its entity type, input fields (the first, and how many more), the source it runs on changes in, its target source, its number of mappings, its queue and whether it's active. Custom API enrichments are marked **API**, and AI extractions **AI**.
 
-**Queued** counts the records waiting to be enriched in the background: after an import, a run for existing records, another enrichment's results, an AI extraction, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records).
+**Queued** counts the records waiting to be enriched in the background: after an import, a run for existing records, another enrichment's results, an AI extraction, a currency conversion, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records).
 
 - **Edit** opens the enrichment, where you can change everything but the machine name, and turn it on or off with **Enable this enrichment**. Inactive enrichments don't run.
 - **Delete** removes the enrichment for good.

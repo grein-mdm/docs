@@ -89,9 +89,17 @@ To correct a golden record, edit it where you see it, in Merged results. Only th
 
 ### Default currency and units
 
-An admin can choose a default currency, and a default unit for each kind of quantity (for example `ft` for distance or `lb` for mass), under **Defaults** in **Settings**. When you start editing an empty amount or quantity cell, the default is already filled in; the same goes for the new record form. In an empty amount cell, the cursor starts in the currency with the default selected: type a code to replace it, or press Tab to move to the amount. If you type a digit instead, it goes straight into the amount.
+An admin can choose a default currency, and a default unit for each kind of quantity (for example `ft` for distance or `lb` for mass), under **Defaults and locale** in **Settings**. When you start editing an empty amount or quantity cell, the default is already filled in; the same goes for the new record form. In an empty amount cell, the cursor starts in the currency with the default selected: type a code to replace it, or press Tab to move to the amount. If you type a digit instead, it goes straight into the amount.
 
 The default is only a suggestion: you can pick another currency or unit, and nothing is saved until you enter a number. Existing values, imports and the API aren't affected. The defaults apply to the whole workspace.
+
+### Number format
+
+Under **Defaults and locale** in **Settings**, an admin can also choose how numbers are shown: the thousands separator and the decimal sign, for example `1 234 567.89`, `1,234,567.89` or `1.234.567,89`. The choice applies to everyone in the workspace.
+
+- Amounts and quantities are shown with thousands separators. Number and percent fields only use the decimal sign, as a number field can hold a year or a code.
+- When you edit a cell, the number has no thousands separators.
+- Exports, the API and OData aren't affected. Dates are always shown as `YYYY-MM-DD`.
 
 ## Creating a record
 
