@@ -14,7 +14,7 @@ It's the incremental load you'd build for any source table, with Grein's `update
 1. Remember where you got to. After each run, store the highest `updatedAt` you received: your watermark.
 2. Ask only for what changed. On the next run, request `?source=merged&since=<watermark minus 5 minutes>`. The overlap catches changes that were still being saved during the previous run.
 3. Write by ID. Insert or update each record in the destination by its `id`, so a record that arrives twice is written twice and does no harm.
-4. Reload in full now and then. Deleted records don't show up in an incremental sync. A periodic full load, for example weekly, removes them from the destination.
+4. Remove what's gone. Deleted records aren't among the changes; ask for them with `/company/deleted?since=…` and delete them by `id`.
 
 The first run has no watermark, so it fetches everything: that's the full load.
 
@@ -60,7 +60,18 @@ while True:
         break
     page += 1
 
-if "since" not in params:  # a full load: anything we didn't see has been deleted
+if "since" in params:  # what was deleted since the last run
+    page = 1
+    while True:
+        r = requests.get(f"{BASE}/company/deleted", headers=HEADERS,
+                         params={"since": params["since"], "pageSize": 200, "page": page})
+        r.raise_for_status()
+        body = r.json()
+        db.executemany("DELETE FROM company WHERE id = ?", [(rec["id"],) for rec in body["data"]])
+        if page >= body["totalPages"]:
+            break
+        page += 1
+else:  # a full load: anything we didn't see has been deleted
     db.execute("DELETE FROM company WHERE id NOT IN (SELECT value FROM json_each(?))",
                (json.dumps(list(seen)),))
 
@@ -70,7 +81,7 @@ db.commit()
 print(f"Synced {len(seen)} companies, watermark {highest}")
 ```
 
-Run it a few times. The first run copies every company; later runs copy only what changed, often nothing. Run it with `FULL_RELOAD=1` for a full load, which also removes deleted companies.
+Run it a few times. The first run copies every company; later runs copy only what changed, often nothing, and remove the companies that were deleted. Run it with `FULL_RELOAD=1` to load everything again, for example after you have added a field.
 
 Before you schedule it, add the `429` handling from the [quickstart](api-quickstart-python.md), so a busy period doesn't fail the run.
 
@@ -84,7 +95,7 @@ Before you schedule it, add the `429` handling from the [quickstart](api-quickst
 
 ## Next steps
 
-You have an incremental sync that copies only changed golden records and removes deleted ones on a full load.
+You have an incremental sync that copies only changed golden records and removes deleted ones.
 
 - [Incremental sync](../guide/api.md#incremental-sync): every change that counts as an update, including the ones Grein makes by itself.
 - [Scheduling a nightly file upload](scheduling-a-nightly-upload.md): the other direction, from a system into Grein.

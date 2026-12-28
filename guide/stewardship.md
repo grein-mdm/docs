@@ -62,7 +62,7 @@ A pair is one of:
 - **An incomplete record and an existing record it may belong to.** The incomplete record is missing part of its unique key, so it isn't in the golden records yet.
 - **Two possible duplicates**: two complete records that look like the same thing entered twice, such as "Polartrans UK PLC" from the CRM and "POLARTRAN UK PLC" from the ERP, each under its own customer number. Grein finds them by comparing the records' merged values on the fields [set up for finding duplicates](#finding-duplicates): text by the words they share (and by meaning, where that is ticked), numbers and dates by how close they are. Different unique key values don't stop a pair from being suggested, since two systems often give the same thing two ids. Two records with identical unique key values (possible when a uniqueness error was deferred) are always suggested.
 
-Incomplete records are compared with existing records on the fields set up for finding duplicates and on the unique key fields. For an entity type where finding duplicates isn't set up yet, they're compared on every field.
+Incomplete records are compared with existing records in the same way, on the fields set up for finding duplicates and on the unique key fields. For an entity type where finding duplicates isn't set up yet, they're compared on every field, and fields with few different values, such as a country, count for less.
 
 ![The Compare page with two customers that are very likely the same: their values side by side, the values to keep selected, and the Same, Different and Skip buttons.](../images/stewardship-compare.png)
 
@@ -161,7 +161,7 @@ To set it up, click **Set up** (or **Change**) in the entity type's row on the o
 The import preview also points out [possible duplicates](importing-data.md#previewing) in a file before you import it.
 
 > [!NOTE]
-> The [unique key](entities-and-fields.md#identity) decides which record an imported row, or a value from another source, updates. It doesn't hide duplicates: two records with different key values can still be suggested, since imports often give the same thing two ids. The page marks the unique key fields, and you can use them to find duplicates too.
+> The [unique key](entities-and-fields.md#identity) decides which record an imported row, or a value from another source, updates. It doesn't hide duplicates: two records with different key values can still be suggested, since imports often give the same thing two ids (unless [a different key rules out a match](#choosing-the-fields)). The page marks the unique key fields, and you can use them to find duplicates too.
 
 ![The Find duplicates page: how each field is compared, the minimum match and how many pairs it would suggest.](../images/stewardship-find-duplicates.png)
 
@@ -177,11 +177,14 @@ The page lists the entity type's fields with a few of their most common values, 
 
 Three options refine these:
 
-- **A different value rules out a match** (for **Same value**): tick it for values each thing has only one of, such as an organisation number. Two records whose values differ are then never suggested, however alike the rest is. Leave it off for values a thing can have several of, such as phone numbers or email addresses. If either record has no value, it has no effect.
+- **A different value rules out a match** (for **Same value**): tick it for values each thing has only one of, such as a VAT number. Two records whose values differ are then never suggested, however alike the rest is. Leave it off for values a thing can have several of, such as phone numbers or email addresses. If either record has no value, it has no effect. Leave it off for the [unique key](entities-and-fields.md#identity) too, as the warning below explains.
 - **Combine automatically** (for **Same value**): Grein combines records with the same value itself, instead of asking. See [Combining automatically](#combining-automatically).
 - **Also compare by meaning** (for **Similar value** on text fields): also counts words that mean the same but are written differently, such as "Volvo Cars" and "Volvo Personvagnar". A close meaning raises the score, but isn't enough by itself: "Andersson Building" and "Andersson Painting" are close in meaning too, and are different companies. This turns on [vector embeddings](entities-and-fields.md#matching) for the field, and is only offered when your workspace has an embedding service.
 
 The first time you open the page, Grein suggests settings from your data: fields whose values look like identifiers are set to **Same value**, names and addresses to **Similar value**. Check the suggestions before you save.
+
+> [!WARNING]
+> Don't tick **A different value rules out a match** for a unique key field. Two records for the same customer usually have different keys, or they would have been one record already. With the option ticked, Grein never suggests those pairs, so most duplicates go unnoticed. Incomplete records are still suggested, as they have no key to compare. The page warns you when the option is ticked for such a field.
 
 ### How two records score
 
@@ -189,9 +192,9 @@ A pair's score is the average over the fields that are set up and that both reco
 
 ### How alike records must be
 
-The **Minimum match** slider sets how alike two records must be to be suggested, from 40% to 100% (50% by default). Lower values give more suggestions, and more pairs that turn out to be different; higher values give fewer. Once the records have been checked, the line below the slider says how many pairs each setting would suggest. For duplicates, a new minimum applies at once, without checking the records again.
+The **Minimum match** slider sets how alike two records must be to be suggested, from 40% to 100% (50% by default). Lower values give more suggestions, and more pairs that turn out to be different; higher values give fewer. Once the records have been checked, the line below the slider says how many pairs each setting would suggest.
 
-The minimum match also sets how alike an incomplete record and an existing record must be, and reference text and a record. Those suggestions follow a new minimum the next time the records change.
+The minimum match also sets how alike an incomplete record and an existing record must be, and reference text and a record. A new minimum applies to all of them at once, without checking the records again.
 
 ### Checking all records again
 

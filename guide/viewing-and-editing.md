@@ -112,13 +112,13 @@ If the unique key values you enter match exactly one existing record (one create
 
 ## Deleting a record
 
-In Manual entry, click the delete button (**×**) at the end of the row and confirm.
+In Manual entry, click the delete button (**×**) at the end of the row and confirm. Admins also have the button in Merged results, and choose what to delete, as [in bulk](#deleting-in-bulk): the record's values in one source, or the whole record.
 
 If the record itself will be deleted (see below) and other records refer to it through [reference fields](entities-and-fields.md#reference-fields), a dialog shows how many there are and through which fields. Click **Clear references and delete** to go ahead: the other records are kept, with their reference to this record emptied. Each record's [history](#record-history) shows the change.
 
 If the reference is required, or part of the other record's unique key, it can't be emptied, so the record can't be deleted yet. The dialog links to the records concerned: point them to another record first, or delete them.
 
-Deleting from the grid removes the record's Manual entry values. If no other source has values for the record, the record itself is deleted. If other sources still have values, the record stays, with their data.
+Deleting a record in Manual entry removes its Manual entry values. If no other source has values for the record, the record itself is deleted. If other sources still have values, the record stays, with their data.
 
 The deleted values stay in the record's history until they're [purged](audit.md#retention). To remove a record together with its history, for example when a person asks for their data to be erased, [delete it permanently](#permanently-deleting-a-record). To delete many records at once, use [bulk actions](#bulk-actions).
 
@@ -154,10 +154,21 @@ The values are saved to Manual entry, whichever source you're viewing. Records t
 1. Click **Delete…** and choose what to delete:
    - **Their values in Manual entry.** This does for each record what [deleting a record](#deleting-a-record) does: values from other sources stay, and a record with no values left in any source is deleted.
    - **Their values in another source** (admins only). This removes what that source contributed. The source's next import can bring the values back.
-   - **The whole records, in every source** (admins only). If a source still has them, its next import adds them again, as new records.
+   - **The whole records, in every source** (admins only). If a source still has them, its next import adds them again, as new records, unless you tick [**Block them from coming back**](#blocking-deleted-records).
 2. Click **Review**. The dialog shows how many records have values to delete, and how many records will be deleted.
 3. If records outside the selection refer to records that will be deleted, the dialog lists them. Their references are cleared, as when [deleting a single record](#deleting-a-record). If one of them can't do without its reference, nothing is deleted until you have pointed it to another record or deleted it.
 4. Click the delete button.
+
+### Blocking deleted records
+
+When a source keeps sending a record you don't want, such as a test customer, delete the whole record and tick **Block them from coming back**. Imports, the API and other integrations then skip it, whichever source it comes from.
+
+- Grein recognises the record by its [unique key](entities-and-fields.md#identity), as each source gave it. A record without a complete unique key in any source can't be blocked; the review says how many that is.
+- If a live record has the same unique key, imports update that one as usual.
+- The record keeps its values until deleted data is [purged](audit.md#retention). After that, only its unique key is left.
+- If you change which fields make up the unique key, purged records may no longer be recognised.
+
+Admins see how many records are blocked next to the grid's record count. Click it for the list. Tick the ones you want back and click **Restore the ticked records**: each returns with its own ID and the values that are left, and the next import fills in the rest. References to it that were cleared stay empty.
 
 ### Confirming large changes
 
@@ -184,10 +195,12 @@ The dialog shows what will be removed; type the record number to confirm. This r
 
 Records that refer to the deleted record are kept, with the reference emptied, even where it's required. Their change history isn't changed. The [privileged action log](audit.md#privileged-action-log) records who permanently deleted the record and when, but none of its values.
 
+If a source still has the record, tick **Block it from coming back** to have imports skip it. Grein then keeps its unique key, and nothing else, to recognise it by. The dialog names those fields, and warns you if one is marked as personal data. In that case, remove the person at the source rather than block the record. Permanently deleting a [blocked record](#blocking-deleted-records) without ticking the box ends the block.
+
 > [!WARNING]
 > Permanent deletion can't be undone. Copies outside Grein, such as exports, or systems that sync from the API or the OData feed, aren't affected: remove the person's data there separately.
 
-Integrations that load changes incrementally don't see deleted records, permanently deleted or not. Records whose reference was emptied do count as changed, so incremental loads pick them up.
+Integrations find deleted records, permanently deleted or not, with the API's [list of deleted records](api.md#list-deleted-records). Records whose reference was emptied do count as changed, so incremental loads pick them up.
 
 ## Exporting data
 
@@ -199,7 +212,7 @@ The columns are the fields' display names. Values are formatted for reading: dat
 
 - **Viewers** can browse, search, sort, filter, expand records, open their history and export.
 - **Editors** can also edit Manual entry and Merged results (saving to Manual entry), create and delete records in Manual entry, and use bulk actions on Manual entry values.
-- **Admins** can also run **Merge**, delete other sources' values or whole records in bulk, and delete records permanently.
+- **Admins** can also run **Merge**, delete other sources' values or whole records, block and restore deleted records, and delete records permanently.
 
 The grid only shows the fields within your [sensitivity clearance](sensitivity.md). If your clearance is lower than the entity type's, you can't open its grid at all. A [deactivated](entities-and-fields.md#deactivating-an-entity-type) entity type's grid shows a notice, and all its records are read-only.
 

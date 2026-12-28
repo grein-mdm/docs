@@ -51,14 +51,16 @@ The review lists what will happen to each record. You can enter a reference, suc
 > [!WARNING]
 > This can't be undone.
 
+For a record you delete, you can tick **Block it from coming back**, so that imports and integrations skip it. Grein then keeps the record's unique key, to recognise it by, and nothing else. It's off unless you choose it, as the key may itself be personal data, such as an email address or a personal number. The review names the fields that are kept.
+
 The [privileged action log](audit.md#privileged-action-log) records who removed what and when: the record's number, the names of the fields and your reference, but never the values or what you searched for. That entry is your evidence that the request was handled. Nobody can edit it, so don't use the person's name as the reference.
 
 ## Afterwards
 
 Grein removes the data it holds. The last page lists what's left for you to do:
 
-- **Remove the person at the source.** Grein doesn't block them from coming back. If they're still in the CRM, the next import or sync from it brings the data back. The page names the sources that held it.
-- **Remove copies outside Grein**, such as exported files. Systems and reports that read from the API or the OData feed and only load changes pick up cleared fields, but don't notice deleted records: reload them in full.
+- **Remove the person at the source.** If they're still in the CRM, the next import or sync from it brings the data back, except for records you blocked. The page names the sources that held it.
+- **Remove copies outside Grein**, such as exported files. Systems and reports that read from the API or the OData feed and only load changes pick up cleared fields, but don't notice deleted records: remove them there, or reload in full. The API [lists deleted records](api.md#list-deleted-records).
 - **Backups** still hold the data until they expire.
 
 To check the result, click **Search again to check**.

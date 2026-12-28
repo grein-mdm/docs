@@ -165,7 +165,7 @@ Grein offers only the tools the connection allows: an API key's role, or for an 
 | `search_records` | Viewer | Finds records with [conditions](api.md#list-records) and text search, or counts them. |
 | `get_record` | Viewer | One record, with its values in each source, and optionally its history. |
 | `list_review_items` | Viewer | Stewardship work: records to correct, possible duplicates, reference questions. |
-| `validate_records` | Editor | Checks records as a [dry run](api.md#checking-before-you-write-dry-runs): what would be created or updated, and what would fail. Writes nothing. |
+| `validate_records` | Editor | Checks records as a [dry run](api.md#checking-before-you-write-dry-runs): what would be created or updated, what would fail, and what would be skipped as [blocked](viewing-and-editing.md#blocking-deleted-records). Writes nothing. |
 | `write_records` | Editor | Creates or updates up to 500 records in a source. |
 | `merge_entity_type` | Editor | Merges an entity type's records now, so merged values are up to date straight after writing. |
 | `answer_review` | Editor | Answers a stewardship question: same or different, or which record a reference points to. Can be dry run first. |

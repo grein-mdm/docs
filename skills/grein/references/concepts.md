@@ -27,7 +27,7 @@ What you need to know to change data in Grein without surprises. The user docume
 - **Upsert** (`PUT /api/v1/{entityType}`) finds the record with the same key and updates its values in your source, or creates a record. All unique fields must be in each row.
 - The same key in two sources means the same record: that is how values from a CRM and an ERP end up in one golden record.
 - A record missing part of its key is **incomplete**. It is stored but not merged, until someone fills in the key or combines it with the record it belongs to (see stewardship).
-- A field can be required or unique **for one source only** (`source_keys`), for example when one system has no organisation number.
+- A field can be required or unique **for one source only** (`source_keys`), for example when one system has no organisation number. An upsert matches on the key of the source it writes to, so such a system can be matched on its own id: see [loading.md](loading.md#a-source-without-the-shared-key).
 - An entity type without unique fields can't be upserted; every record is its own.
 
 ## Values: transformations, validation, lookups

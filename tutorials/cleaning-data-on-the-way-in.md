@@ -15,7 +15,7 @@ Data from other systems arrives with stray spaces, keys in the wrong format and 
 3. Drop `companies-messy.csv` onto the text area.
 4. Click **Preview**. Don't confirm yet.
 
-The summary reads 3 rows, 2 valid, 1 errors. Here's what Grein makes of each row:
+The summary reads 3 rows, 2 valid, 1 error. Here's what Grein makes of each row:
 
 | Row | Company | What happens |
 |---|---|---|

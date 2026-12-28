@@ -53,6 +53,8 @@ The unique key decides which record a row updates, not which records are duplica
 
 When you have sources besides Manual entry, you can give a field different settings per source, because systems rarely deliver the same set of fields. For example, the ERP may be required to send a customer number that the CRM doesn't have. Choose a source in the list, then set its **Required** and **Unique** checkboxes.
 
+A source that doesn't have your unique key at all can have a key of its own, such as the system's own customer ID: tick **Unique** for that source on the ID field, and untick it on the shared key. Its imports and API loads are then matched on the ID. See [Sources without the shared key](api.md#sources-without-the-shared-key) for the steps.
+
 Ticking **Defer Errors** lets that source's invalid values in instead of refusing the row. They're kept out of the golden record and flagged for someone to fix. See [Deferred validation errors](validation-and-lookups.md#deferred-validation-errors).
 
 Amount and quantity fields have no source key overrides.
@@ -177,7 +179,7 @@ Retention policies delete data you no longer need, which helps you meet privacy 
 
 If both the field and its entity type have a period, the shorter one applies. If neither has one, data is kept.
 
-Deleted values take their change history with them, and can't be recovered. References to a deleted record are cleared. The golden record is merged again from the values that are left: right away with auto-merge, otherwise the next time you merge. Retention runs once a day (UTC). See [Retention](audit.md#retention) for how it affects audit data.
+Deleted values take their change history with them, and can't be recovered. References to a deleted record are cleared. A record that's [blocked from coming back](viewing-and-editing.md#blocking-deleted-records) keeps its unique key past the period, until you restore it or delete it permanently. The golden record is merged again from the values that are left: right away with auto-merge, otherwise the next time you merge. Retention runs once a day (UTC). See [Retention](audit.md#retention) for how it affects audit data.
 
 ## Deactivating an entity type
 

@@ -56,7 +56,7 @@ The outputs, which you map to fields under **Target**:
 
 | Group | Outputs |
 | --- | --- |
-| Set aside | **Care of (c/o)** (a first line starting with `c/o`), **Attention (Att:)** (lines such as `Att: Purchasing`, `Attn`, `FAO`, `z. Hd.`, `t.a.v.`). Neither is read as part of the street. |
+| Set aside | **Care of (c/o)** (a first line starting with `c/o`, or `co` in lower case), **Attention (Att:)** (lines such as `Att: Purchasing`, `Attn`, `FAO`, `z. Hd.`, `t.a.v.`). Neither is read as part of the street. |
 | Building and street | **Building or venue name**, **Street**, **House number**, **Unit (apartment, suite)**, **Floor**, **Staircase**, **Entrance**, **PO box** |
 | Area | **Postal code**, **Suburb or neighbourhood**, **City district**, **City**, **Island**, **County or district**, **State or region**, **Part of the country**, **Country** |
 | Checks | **Postal code is valid**, **City found in the city list**, **How the country was found (address, field, postcode, city, default)**, **City, local name** |

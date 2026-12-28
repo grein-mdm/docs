@@ -98,7 +98,7 @@ python grein_quickstart.py
 Nordlys Analytics AB now has 44 employees in its golden record, because the CRM has priority over the ERP, and Granskog Data AB is listed as a new company.
 
 > [!NOTE]
-> Grein merges in the background, usually within half a minute of a write. If step 4 still shows the old values, run the script again a little later, or call `POST /company/merge` before step 4: it returns once the merge has finished.
+> Grein merges in the background, usually within half a minute of a write. If step 4 still shows the old values, run the script again a little later, or merge straight away by adding `call("POST", "/company/merge")` before step 4: it returns once the merge has finished.
 
 ![The history of Nordlys Analytics AB: 44 employees in the merged values, and the CRM change to 44 made by API — Quickstart.](../images/tutorial-api-quickstart-history.png)
 

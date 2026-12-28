@@ -74,7 +74,7 @@ Start each load a few minutes before the stored value, for example 5 minutes, an
 
 ### When you need a full reload
 
-- **Deleted records** aren't in the feed, so incremental loads don't see deletions. Reload the table in full now and then, for example nightly or weekly, to remove them.
+- **Deleted records** aren't in the feed, so incremental loads don't see deletions. Reload the table in full now and then, for example nightly or weekly, to remove them, or remove those that the REST API [lists as deleted](api.md#list-deleted-records).
 - **Schema changes.** When a field is added or removed, or a sensitivity change hides or reveals one, the table's columns change. Reload the table in full.
 
 ## Other tools and scripts

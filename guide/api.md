@@ -55,7 +55,8 @@ The tutorials walk through the same steps as a complete script in [curl](../tuto
 | You want to | Use |
 |---|---|
 | Load or update records from another system | A batch [upsert](#upsert-create-or-update), or [upload a file](#upload-a-file) for large loads. |
-| Keep a warehouse or another system in step with Grein | [List records](#list-records) with `since`, as in [Incremental sync](#incremental-sync). |
+| Load a system that doesn't have your unique key | An upsert on [a key of its own](#sources-without-the-shared-key). |
+| Keep a warehouse or another system in step with Grein | [List records](#list-records) and [deleted records](#list-deleted-records) with `since`, as in [Incremental sync](#incremental-sync). |
 | Load a whole table into a lakehouse | The [Parquet export](#export-records-as-parquet). |
 | Find out why a golden record has a value | [A record's values in every source](#a-records-values-in-every-source). |
 | Fix data quality from a script or an AI agent | The [stewardship](#stewardship) endpoints. |
@@ -71,7 +72,7 @@ Send your API key as a Bearer token in the `Authorization` header:
 Authorization: Bearer mdm_your_api_key_here
 ```
 
-`POST`, `PUT` and `PATCH` requests must send `Content-Type: application/json`, except [file upload](#upload-a-file), which uses `multipart/form-data`.
+`POST`, `PUT` and `PATCH` requests must send `Content-Type: application/json` and a JSON body. There are two exceptions: [file upload](#upload-a-file) uses `multipart/form-data`, and [triggering a merge](#trigger-a-merge) needs no body.
 
 A missing, unknown or disabled key returns `401 Unauthorized`. A valid key for a workspace that doesn't have API access returns `403 Forbidden`.
 
@@ -169,6 +170,29 @@ GET /api/v1/{entityTypeName}/count
 
 Returns how many records match, as `{ "count": 128 }`, without reading them. Takes the same `source`, `since`, `q`, filter and condition parameters as the list.
 
+### List deleted records
+
+```http
+GET /api/v1/{entityTypeName}/deleted
+```
+
+Returns the IDs of records that no longer exist, the first deleted first, so that you can remove them from systems that hold a copy. Takes `since` (only records deleted after that time), `page` and `pageSize`. Other parameters return `400`.
+
+```json
+{
+  "data": [
+    { "id": 42, "deletedAt": "2026-03-19T09:12:44.120Z", "replacedBy": null },
+    { "id": 57, "deletedAt": "2026-03-19T10:03:10.483Z", "replacedBy": 31 }
+  ],
+  "page": 1,
+  "pageSize": 50,
+  "total": 2,
+  "totalPages": 1
+}
+```
+
+The list has every record that's gone, however it was deleted: by a user or an integration, with its source, by a retention period, or permanently. `replacedBy` is the record it was [combined](stewardship.md) into, if any. A record that comes back, because it was restored or taken apart again, leaves the list and counts as changed for `since` on the other endpoints.
+
 ### A record's values in every source
 
 ```http
@@ -233,12 +257,10 @@ A typical sync loop:
 
 1. Fetch records with `?source=merged&since=2026-03-19T00:00:00Z`, following `page` until you reach `totalPages`.
 2. Insert or update the records by `id` in your destination.
-3. Store the highest `updatedAt` you received, for the next sync.
+3. Fetch the [deleted records](#list-deleted-records) with the same `since`, and delete them by `id` in your destination.
+4. Store the highest `updatedAt` you received in step 1, for the next sync.
 
 Start each sync a few minutes before the stored timestamp, for example 5 minutes, and let the update by `id` absorb the overlap. A change that was still being saved during your previous sync can carry a slightly earlier timestamp than records you already received; the overlap makes sure you don't miss it.
-
-> [!NOTE]
-> Deleted records no longer appear in the API, so an incremental sync doesn't see deletions. Reload in full now and then to remove them from your destination.
 
 ## Field values
 
@@ -276,13 +298,61 @@ PUT /api/v1/{entityTypeName}
 Creates a record or updates an existing one, matched on the entity type's [unique fields](entities-and-fields.md). This is the endpoint for data integrations: it handles new and existing records in one call, so a sync can safely run again.
 
 - Every unique field must be in the body (`422` otherwise), and an entity type without a unique field can't be upserted (`422`).
+- The unique fields are those that apply to the source you write to. If the source has [overrides](entities-and-fields.md#source-key-overrides), it is matched on its own key: see [Sources without the shared key](#sources-without-the-shared-key).
 - One match: the record is updated. Fields left out of the body keep their current values.
 - No match: a new record is created.
 - Several matches: `409 Conflict`.
+- No match, but the unique key is that of a record an admin deleted and [blocked from coming back](viewing-and-editing.md#blocking-deleted-records): nothing is written, and the answer is `200 OK` with `{ "blocked": true, "id": 42 }`. This isn't an error, so a sync needs no special handling, and in an array it doesn't count as a failure.
 
 A single object returns `200 OK` (updated) or `201 Created` (created) with the record.
 
 Send an **array** to upsert many records in one call. Each row is processed on its own, and the response is an array with one result per row, in the same order: the record, or an object with `error` or `errors` for a row that failed. The status is `200 OK` when every row succeeded and `207 Multi-Status` when at least one failed. Each row is written to the source in its own `source` field; a row without one uses `?source=`, or else the first row's source.
+
+### Sources without the shared key
+
+Some systems don't have the value your unique key is built on. Say companies are matched on `org_number`, which the ERP sends, but your time tracking system only has its own client ID. Give that source a key of its own. Its rows are then matched on the client ID, and every other source still on `org_number`.
+
+An admin sets this up once:
+
+1. Add a field for the system's own ID, such as `time_tracking_id`, with **Required** and **Unique** unticked.
+2. In that field's [Source Key Overrides](entities-and-fields.md#source-key-overrides), add the time tracking source with **Required** and **Unique** ticked.
+3. In the overrides of **Org number**, add the same source with both unticked. Without this step, its rows need both values.
+
+Through the API, steps 2 and 3 are two requests with an **Admin** key. `source_keys` replaces all of a field's overrides, so include those it already has:
+
+```http
+PATCH /api/v1/entities/company/fields/time_tracking_id
+
+{ "source_keys": [{ "source": "time_tracking", "is_required": true, "is_unique": true }] }
+```
+
+```http
+PATCH /api/v1/entities/company/fields/org_number
+
+{ "source_keys": [{ "source": "time_tracking", "is_required": false, "is_unique": false }] }
+```
+
+Then upsert as usual, on every run:
+
+```http
+PUT /api/v1/company?source=time_tracking
+
+[
+  { "time_tracking_id": "64a1f0", "company_name": "Nordlys Analytics" },
+  { "time_tracking_id": "64a1f7", "company_name": "Granskog Data" }
+]
+```
+
+- **The first run** creates a record per row. They have no `org_number`, so they are [incomplete](stewardship.md#what-makes-a-record-incomplete): stored, but not in the golden records.
+- **Someone matches them.** Grein suggests which company each one belongs to, on the [Compare page](stewardship.md#comparing-records) and in [`review/pairs`](#pairs-of-records-to-compare). Answering **Same** moves the values, `time_tracking_id` included, to that company's record.
+- **Later runs** find each record by its `time_tracking_id`, whether it has been matched yet or not, and update it. Nobody has to match it again.
+
+A company that only the time tracking system knows stays incomplete until it gets an `org_number`, for example with an [update by ID](#update-by-id). If another record already has that number, combine the two on the Compare page instead.
+
+If some of the source's rows do have an `org_number`, send it. They still aren't matched on it, so a company the ERP also has gets a second record with the same number. To have Grein join the two, set **Org number** to **Same value** with **Combine automatically** under [Find duplicates](stewardship.md#combining-automatically).
+
+> [!WARNING]
+> Making `org_number` optional for the source isn't enough if you load it more than once. Without a key of its own, nothing tells Grein that a row has been loaded before: a `POST`, an upsert with `"org_number": null` or a file upload creates the same records again on every run.
 
 ### Create a record
 
@@ -290,7 +360,7 @@ Send an **array** to upsert many records in one call. Each row is processed on i
 POST /api/v1/{entityTypeName}
 ```
 
-Creates a new record, without matching it to existing ones:
+Creates a new record, without matching it to existing ones. For a load that runs more than once, use the [upsert](#upsert-create-or-update) instead: sending the same row again returns `422` if the source already has its unique key, and creates another record if the row has no complete key.
 
 ```json
 {
@@ -301,7 +371,7 @@ Creates a new record, without matching it to existing ones:
 }
 ```
 
-Returns `201 Created` with the new record, including its `id`. The values in the response are the ones stored for that source.
+Returns `201 Created` with the new record, including its `id`, or `200 OK` with `"blocked": true` if the record is [blocked from coming back](#upsert-create-or-update). The values in the response are the ones stored for that source.
 
 ### Update by ID
 
@@ -325,7 +395,7 @@ Add `?dryRun=true` to a create, upsert or update to check the records without wr
 }
 ```
 
-`action` is `create` or `update`, and `id` the record that would be updated. `values` are the values as they would be stored for the source, after transformations and lookups (here "Sweden" became `SE`). `warnings` lists values that break a rule of a field set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors): they would be saved, but left out of the merged record until corrected. Values that would be refused return `422` as usual.
+`action` is `create`, `update` or `blocked` (the record is [blocked from coming back](#upsert-create-or-update) and would be skipped), and `id` the record that would be updated, or that is blocked. `values` are the values as they would be stored for the source, after transformations and lookups (here "Sweden" became `SE`). `warnings` lists values that break a rule of a field set to [defer validation errors](validation-and-lookups.md#deferred-validation-errors): they would be saved, but left out of the merged record until corrected. Values that would be refused return `422` as usual.
 
 An array upsert gets one such result per row. Rows are checked against the records already stored, not against each other, so two rows with the same unique key both show as `create`.
 
@@ -339,11 +409,11 @@ Imports a CSV, TSV or other delimited text file, or an Apache Parquet file, in o
 
 - The delimiter is detected automatically.
 - Column headers are matched to field machine names, ignoring case. Columns that match no field, or a field outside the key's clearance, are ignored.
-- Rows are matched to existing records by unique key: existing records are updated and new ones created.
+- Rows are matched to existing records by unique key (the source's [own key](#sources-without-the-shared-key), if it has one): existing records are updated and new ones created.
 - A reference is written as its lookup value. For a field that refers to its own entity type, that can be another row of the same file, [in any order](hierarchies.md#loading-a-hierarchy).
 - Files can be up to 50 MB. Parquet files can have up to 100,000 rows, and nested column types (arrays, maps, structs) are skipped. A file that can't be read, or that has no column matching a field, returns `422` with the reason.
 
-Valid rows are imported and invalid rows skipped. The response says what happened: `unchanged` counts rows that matched a record whose values in the source were already the same.
+Valid rows are imported and invalid rows skipped. The response says what happened: `unchanged` counts rows that matched a record whose values in the source were already the same, and `blocked` those skipped because the record is [blocked from coming back](viewing-and-editing.md#blocking-deleted-records).
 
 ```json
 {
@@ -351,6 +421,7 @@ Valid rows are imported and invalid rows skipped. The response says what happene
   "updated": 8,
   "unchanged": 950,
   "skipped": 1,
+  "blocked": 0,
   "errors": [
     { "row": 42, "messages": ["Email must be a valid email address"] }
   ]
@@ -383,6 +454,13 @@ POST /api/v1/{entityTypeName}/merge
 ```
 
 Merges the entity type's records now, combining every source's values into the golden records, and returns `{ "ok": true }` when it has finished. Use it when the entity type isn't merged automatically, or to read merged values straight after writing. See [Merging](merging.md).
+
+The request needs no body and no `Content-Type`:
+
+```bash
+curl -s -X POST "https://app.grein.se/api/v1/company/merge" \
+  -H "Authorization: Bearer $GREIN_API_KEY"
+```
 
 ## Stewardship
 
@@ -537,7 +615,7 @@ POST /api/v1/privacy/remove
 }
 ```
 
-- `delete` removes the record permanently, with its values from every source and its history, and clears references to it.
+- `delete` removes the record permanently, with its values from every source and its history, and clears references to it. Add `"block": true` to also [block it from coming back](personal-data.md#review-and-remove): imports and integrations then skip it, and its unique key is kept to recognise it by. The dry run says which fields that is (`keyFields`, each with `personalData`), and whether the record can be blocked at all (`canBlock`).
 - `clear_fields` keeps the record and its fields, but removes the listed fields' values and history. [Fields that can't be empty](personal-data.md#fields-that-cant-be-empty) get a random value where possible (`"placeholder": true` in the answer).
 - `reference` is optional and kept in the [privileged action log](audit.md#privileged-action-log), at most 100 characters. One that contains `@` is refused, as it must not name the person.
 - At most 200 records per request.
@@ -548,7 +626,7 @@ POST /api/v1/privacy/remove
 ```json
 {
   "records": [
-    { "id": 42, "action": "delete", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "sources": [{ "slug": "crm", "name": "CRM", "kind": "source" }], "warnings": [], "combinedRecords": 0, "clearedReferences": 2, "referencingRecords": 1, "inheritedCopies": 0 },
+    { "id": 42, "action": "delete", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "sources": [{ "slug": "crm", "name": "CRM", "kind": "source" }], "warnings": [], "blocked": false, "combinedRecords": 0, "clearedReferences": 2, "referencingRecords": 1, "inheritedCopies": 0 },
     { "id": 57, "action": "clear_fields", "ok": true, "entityType": { "id": 3, "slug": "customer", "name": "Customer", "state": "active" }, "fields": [{ "slug": "name", "name": "Name", "placeholder": true }, { "slug": "email", "name": "Email", "placeholder": false }], "sources": [{ "slug": "erp", "name": "ERP", "kind": "source" }], "warnings": [], "combinedRecords": 0, "removedValues": 2, "inheritedCopies": 3 }
   ],
   "sources": [{ "slug": "crm", "name": "CRM" }, { "slug": "erp", "name": "ERP" }]
@@ -557,7 +635,7 @@ POST /api/v1/privacy/remove
 
 `inheritedCopies` is the number of other records that had [inherited](enrichments.md#inherit-from-parent) the values, which are removed there too.
 
-`sources` at the end lists the sources that held the data. Remove the person there too, or their next import brings the data back.
+`sources` at the end lists the sources that held the data. Remove the person there too, or their next import brings the data back. Sources that only held records you blocked aren't listed.
 
 Each record is handled on its own. If some fail, the answer is `207` and those have `"ok": false` and an `error`; the rest are done, and you can send the failed ones again. A malformed request, or one that names an unknown field, is refused with `422` before anything is removed.
 
@@ -621,7 +699,7 @@ These endpoints need an **Admin** key. Changes to entity types and fields update
 | `PATCH /api/v1/entities/{entityType}/fields/{field}` | Changes a field. Only the properties you send change. A new `slug` changes the field's key in records and its OData column; writes that use the old key are then refused. Try it with `?dryRun=true` first and read the `warnings`. The datatype can't change: add a new field and remove the old one instead. |
 | `DELETE /api/v1/entities/{entityType}/fields/{field}` | Removes a field, as **Remove** does in the web interface. Its values are kept but no longer shown, and its slug is free to use again. |
 | `PUT /api/v1/entities/{entityType}/field-order` | Puts the fields in order: `{ "fields": ["name", "org_number", "country"] }`, every field once. |
-| `GET` and `PUT /api/v1/entities/{entityType}/duplicates` | Reads and changes how [duplicates are found](stewardship.md#finding-duplicates): `{ "min_match": 0.8, "fields": { "name": { "match": "similar" }, "org_number": { "match": "same" } } }`. A field's setting can also have `rules_out` (with `same`: different values mean different records), `combine` (with `same`: [combine records with the same value automatically](stewardship.md#combining-automatically)) and `by_meaning` (with `similar`: compare text by meaning). `min_match` is from 0.4 to 1. Add `"check": true` to check every record again at once. With `combine`, try it with `?dryRun=true` first: `combine_preview` in the answer says how many records would be combined now and how many are left for a person, or is `null` if the records haven't all been checked with those settings. |
+| `GET` and `PUT /api/v1/entities/{entityType}/duplicates` | Reads and changes how [duplicates are found](stewardship.md#finding-duplicates): `{ "min_match": 0.8, "fields": { "name": { "match": "similar" }, "org_number": { "match": "same" } } }`. A field's setting can also have `rules_out` (with `same`: different values mean different records; [not for the unique key](stewardship.md#choosing-the-fields)), `combine` (with `same`: [combine records with the same value automatically](stewardship.md#combining-automatically)) and `by_meaning` (with `similar`: compare text by meaning). `min_match` is from 0.4 to 1. Add `"check": true` to check every record again at once. With `combine`, try it with `?dryRun=true` first: `combine_preview` in the answer says how many records would be combined now and how many are left for a person, or is `null` if the records haven't all been checked with those settings. |
 | `POST /api/v1/sources` | Creates a [source](sources.md): `{ "name": "Warehouse system" }`, optionally with a `slug`. |
 | `PUT /api/v1/source-order` | Puts the sources in priority order: `{ "sources": ["manual", "erp", "crm"] }`, every source except merged once. Existing golden records keep their values until an admin [re-merges them in the web app](sources.md#applying-a-new-order-to-existing-records). |
 
@@ -713,7 +791,7 @@ The API is described in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) form
 Use the workspace description when you generate code or ask an AI tool to build an integration. In it:
 
 - Each entity type has a record schema (for example `CompanyRecord`) with one property per field, typed after the field: amounts and units as objects, JSON fields as an object or array, enum fields with their allowed values, dates, numbers and booleans as such. Lookup fields such as country refer to a list of the valid codes (for example `CountryCode`).
-- The request schemas for creating, updating and upserting (`CompanyCreate`, `CompanyUpdate`, `CompanyUpsert`) mark the fields that must be present: the required fields when creating, the unique fields when upserting. Entity types without a unique field have no upsert endpoint.
+- The request schemas for creating, updating and upserting (`CompanyCreate`, `CompanyUpdate`, `CompanyUpsert`) mark the fields that must be present: the required fields when creating, the unique fields when upserting. These are the fields' default settings: a [source with its own key](#sources-without-the-shared-key) needs that key instead. Entity types without a unique field have no upsert endpoint.
 - The list and export endpoints have one filter parameter per field.
 - `source` lists your workspace's sources; for writes, only the ones the API can write to.
 - Field descriptions explain how values are written, for example which field a reference field looks records up by, and which unit a unit field's values are converted to.
@@ -737,7 +815,7 @@ See [AI tools](ai-integrations.md) for using it with an AI coding assistant.
 | `404` | Not found: the entity type, field or record doesn't exist, or a stewardship question has already been answered. |
 | `409` | Conflict: an upsert matched several records, or the record has dependents that prevent deletion. |
 | `413` | Too large: a JSON body can be up to 2 MB. Send fewer records per request, or [upload a file](#upload-a-file). |
-| `415` | Unsupported media type: write requests must use `Content-Type: application/json` (uploads: `multipart/form-data`), and the body can't be compressed. |
+| `415` | Unsupported media type: write requests must have a body with `Content-Type: application/json` (uploads: `multipart/form-data`; a merge needs none), and the body can't be compressed. |
 | `422` | Unprocessable: field validation errors, a missing, unknown or reserved `source` when writing, an upsert without every unique field, a file that can't be imported, a stored value above the key's clearance that breaks a rule, or a data model change that can't be saved. |
 | `429` | Too many requests: see [Rate limiting](#rate-limiting). |
 | `503` | Service unavailable: the workspace is under maintenance. See [Maintenance](#maintenance). |

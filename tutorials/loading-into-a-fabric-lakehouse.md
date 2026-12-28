@@ -77,7 +77,7 @@ Add the notebook to a data pipeline, or use the notebook's **Schedule** setting,
 - The five-minute overlap catches changes that were still being saved during the previous load, which can carry a slightly earlier timestamp than records that load already received.
 - Spark returns the highest `_updated_at` without a time zone, in the session time zone (UTC unless you've changed it), which is why the script adds `Z`.
 - The last file stays under `Files/grein` in the lakehouse, which helps when you need to check what a run loaded.
-- Incremental exports don't include deleted companies. Drop the table now and then (for example weekly) to force a full reload that removes them.
+- Incremental exports don't include deleted companies. Drop the table now and then (for example weekly) to force a full reload that removes them, or delete the ones that the REST API [lists as deleted](../guide/api.md#list-deleted-records).
 - A new field adds a column to the export. Drop the table, or turn on schema evolution for the merge, so the table gets the new column.
 - The export is a single file. For entity types with millions of records the first full load takes a while; later incremental loads are small.
 

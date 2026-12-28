@@ -1,6 +1,6 @@
 # API reference (short)
 
-All endpoints are under `/api/v1`, with `Authorization: Bearer <key>`. Bodies are JSON (`Content-Type: application/json`). The full guide: <https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md>. The workspace's own OpenAPI description, with typed schemas of its fields: `GET /api/v1/openapi.json`.
+All endpoints are under `/api/v1`, with `Authorization: Bearer <key>`. Bodies are JSON (`Content-Type: application/json`). Every `POST`, `PUT` and `PATCH` needs one (`415` otherwise), except a merge. The full guide: <https://raw.githubusercontent.com/grein-mdm/docs/main/guide/api.md>. The workspace's own OpenAPI description, with typed schemas of its fields: `GET /api/v1/openapi.json`.
 
 The minimum role is in brackets: V = viewer, E = editor, A = admin.
 
@@ -36,6 +36,8 @@ Parameters of the list, count and export:
 - `{field}.{op}={value}`: a condition. `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like` (contains, text only), `starts` (text only), and `null` / `notnull` (no value given).
 - `since`: ISO 8601 time; records created or changed after it.
 
+Deleted records aren't in these answers. `GET /{entityType}/deleted` lists them, with only `since`, `page` and `pageSize`: `{ "data": [{ "id", "deletedAt", "replacedBy" }], … }`, the first deleted first. `replacedBy` is the record it was combined into, or null.
+
 All conditions are combined with AND. For OR, make several requests. An unknown field or operator is a `400`, never ignored.
 
 A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field slug>": value, … }`. A field without a value is left out.
@@ -44,12 +46,12 @@ A record looks like `{ "id": 42, "createdAt": "…", "updatedAt": "…", "<field
 
 | Request | Does |
 |---|---|
-| `PUT /{entityType}` | Upsert one object, or an array of objects, matched on the unique fields. `200` updated, `201` created; an array answers `200`, or `207` when some rows failed (each failed row has `error` or `errors`). |
-| `POST /{entityType}` | Create a record (no matching: prefer the upsert). |
+| `PUT /{entityType}` | Upsert one object, or an array of objects, matched on the unique fields (the source's own, if `source_keys` gives it a key). `200` updated, `201` created; an array answers `200`, or `207` when some rows failed (each failed row has `error` or `errors`). `{ "blocked": true, "id" }`: nothing was written, as an admin deleted that record and blocked it from coming back. That's intended, not an error: don't retry it or work around it. |
+| `POST /{entityType}` | Create a record. It matches nothing, so a repeated load creates duplicates: use the upsert. Answers `blocked` as the upsert does. |
 | `PUT /{entityType}/{id}` | Update a record's values in a source. Fields left out keep their values; `null` clears one. |
 | `DELETE /{entityType}/{id}?source=<slug>` | Delete the record's values in that source (the record, when no source has values left). `409` if that would delete the record and other records reference it. |
-| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, errors: [{ row, messages }] }`. A parent (a reference to the same entity type) may be another row of the file, in any order. No dry run. |
-| `POST /{entityType}/merge` | Merge the entity type now; returns when done. |
+| `POST /{entityType}/upload` | Multipart: `file` (CSV, TSV or Parquet, up to 50 MB) and `source`. Answers `{ created, updated, unchanged, skipped, blocked, errors: [{ row, messages }] }`. A parent (a reference to the same entity type) may be another row of the file, in any order. No dry run. |
+| `POST /{entityType}/merge` | Merge the entity type now; returns when done. Needs no body. |
 
 Every row needs `source` (or `?source=`). A key that isn't a field the key may see is a `422` for that row (`id`, `createdAt` and `updatedAt` sent back from a read are ignored). Value formats:
 
@@ -66,7 +68,7 @@ Every row needs `source` (or `?source=`). A key that isn't a field the key may s
 | lookup (`country`…) | The code, or a name that translates to one. | The code. |
 | `reference` | The referenced record's value in the field's lookup field (`reference.lookup_field` in `GET /entities?detail=full`), even when that value is a number. Only a field without a lookup field takes the record's `id`. | The referenced record's `id`, as a string: `"7"`. |
 
-**Dry run:** add `?dryRun=true` to `POST`, `PUT` and `DELETE`. The answer is `{ "dryRun": true, "action": "create" | "update", "id", "values", "warnings" }` (an array of them for an array upsert): `values` as they would be stored, `warnings` the values that would be stored but flagged. Errors are the same as without `dryRun`. Rows of one array are checked against stored records, not against each other.
+**Dry run:** add `?dryRun=true` to `POST`, `PUT` and `DELETE`. The answer is `{ "dryRun": true, "action": "create" | "update" | "blocked", "id", "values", "warnings" }` (an array of them for an array upsert): `values` as they would be stored, `warnings` the values that would be stored but flagged. Errors are the same as without `dryRun`. Rows of one array are checked against stored records, not against each other.
 
 ## Stewardship
 
@@ -86,7 +88,7 @@ Only when the user asks to erase a person's data. It can't be undone, so always 
 
 1. `POST /privacy/search` with `{ "terms": [1 to 5 texts, at least 3 characters each] }`. Answers `{ records: [{ id, entityType, deleted, label, matches, fields }], more }`: records with a value, now or earlier, that contains a term. At most 200; `more` says if there are others.
 2. Show the user the records. A match may be someone else with the same name. Let the user decide per record: `delete` (the whole record and its history) or `clear_fields` (only some fields' values and their history).
-3. `POST /privacy/remove?dryRun=true` with `{ "reference"?, "records": [{ "id", "action": "delete" | "clear_fields", "fields"?: [slugs] }] }`. Show the user the answer, with its `warnings`.
+3. `POST /privacy/remove?dryRun=true` with `{ "reference"?, "records": [{ "id", "action": "delete" | "clear_fields", "fields"?: [slugs], "block"?: true }] }`. Show the user the answer, with its `warnings`. `block` (only with `delete`) keeps the record's unique key, so that imports skip it: send it only if the user asks for that, after showing them the `keyFields` that would be kept, and which are `personalData`.
 4. When the user has confirmed, send the same body without `dryRun`. `207` means some records failed: see each one's `ok` and `error`.
 5. Tell the user which `sources` the answer lists: the person must be removed there too, or the next import brings the data back.
 
@@ -120,7 +122,7 @@ Field properties:
 - `survivorship`: `source-priority`, `most-recent`, `consensus`, `average`, `median`.
 - `reference`: `{ "entity_type": slug, "lookup_field": a unique field's slug }`.
 - `soft_reference`: `{ "entity_type", "field", "source" }`.
-- `source_keys`: `[{ "source", "is_required", "is_unique", "deferred_errors" }]`.
+- `source_keys`: `[{ "source", "is_required", "is_unique", "deferred_errors" }]`. Replaces the field's whole list.
 
 ## Errors
 
@@ -132,6 +134,6 @@ Field properties:
 | `404` | No such entity type, field, record, or open question. |
 | `409` | Upsert matched several records, or the record to delete is referenced by others and has no values in another source. |
 | `413` | The JSON body is over 2 MB: send fewer records per request, or use the upload. |
-| `415` | Wrong `Content-Type`, or a compressed body: send it uncompressed. |
+| `415` | Wrong `Content-Type`, no body, or a compressed body: send it uncompressed. |
 | `422` | Validation errors `{ "errors": { field: message } }`, a missing, unknown or reserved source when writing, an upsert without every unique field, a file that can't be imported, or a data model change that can't be saved. |
 | `429`, `503` | Rate limit or maintenance: wait `Retry-After` seconds and retry. |

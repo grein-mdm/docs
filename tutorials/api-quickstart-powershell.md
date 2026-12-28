@@ -63,6 +63,9 @@ A `PUT` with an array is a batch upsert into one source, here `crm`, matched on 
 ## 4. Read the changed golden records
 
 ```powershell
+# Merge now, so that the golden records include what step 3 wrote.
+Invoke-RestMethod @common -Method Post -Uri "$base/company/merge" | Out-Null
+
 # Read the golden records that changed since just before the write.
 $since = $started.AddMinutes(-5).ToString('o')
 $page = 1
@@ -75,6 +78,8 @@ do {
 } while ($page -le $res.totalPages)
 ```
 
+Grein merges in the background, usually within half a minute of a write. `POST /company/merge` merges at once and returns when it has finished, so the script can read the result straight away.
+
 A golden record is what Grein merges from all the sources that know a company: the one row per company you'd want in a dimension table. `source=merged` reads golden records, and `since` returns only the records changed after the given time. The script starts five minutes before the write, to allow for a difference between your clock and the server's. Results come in pages of up to 200 records; the loop follows `page` up to `totalPages`. For a `GET`, `Invoke-RestMethod` sends `-Body` as query parameters.
 
 Run the script:
@@ -84,9 +89,6 @@ pwsh ./grein-quickstart.ps1
 ```
 
 Nordlys Analytics AB now has 44 employees in its golden record, because the CRM has priority over the ERP, and Granskog Data AB is listed as a new company.
-
-> [!NOTE]
-> Grein merges in the background, usually within half a minute of a write. If step 4 still shows the old values, run the script again a little later, or call `POST /company/merge` before step 4: it returns once the merge has finished.
 
 ![The history of Nordlys Analytics AB: 44 employees in the merged values, and the CRM change to 44 made by API — Quickstart.](../images/tutorial-api-quickstart-history.png)
 

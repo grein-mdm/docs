@@ -109,7 +109,7 @@ Nordlys Analytics AB now has 44 employees in its golden record, because the CRM 
 The program reads responses as `JsonNode` to stay short. In a real integration, define a class for your entity type and use `ReadFromJsonAsync<T>()`. A record can leave out fields that have no value, so make every property nullable.
 
 > [!NOTE]
-> Grein merges in the background, usually within half a minute of a write. If step 4 still shows the old values, run the program again a little later, or call `POST /company/merge` before step 4: it returns once the merge has finished.
+> Grein merges in the background, usually within half a minute of a write. If step 4 still shows the old values, run the program again a little later, or merge straight away by adding `await Call(HttpMethod.Post, "company/merge");` before step 4: it returns once the merge has finished.
 
 ![The history of Nordlys Analytics AB: 44 employees in the merged values, and the CRM change to 44 made by API — Quickstart.](../images/tutorial-api-quickstart-history.png)
 

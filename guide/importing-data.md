@@ -83,7 +83,7 @@ Click **Confirm import** to write the data. If some rows have errors, the button
 
 To import all or nothing, tick **Load rows transactionally** first. If any row has an error, nothing is imported, and the button reads **Fix *m* errors to import transactionally** until the data is corrected and previewed again.
 
-Afterwards, you're taken to the entity type's data grid, showing the destination source, with a message saying how many records were created, updated, unchanged and skipped.
+Afterwards, you're taken to the entity type's data grid, showing the destination source, with a message saying how many records were created, updated, unchanged and skipped. Rows for records that an admin deleted and [blocked from coming back](viewing-and-editing.md#blocking-deleted-records) are counted as blocked, and nothing is written for them.
 
 An import is refused if it could exceed your plan's record or storage limit. The data is kept for 30 minutes after the first preview; if you wait longer, preview it again before you import.
 
