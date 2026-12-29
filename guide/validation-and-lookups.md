@@ -55,6 +55,8 @@ The rules on offer depend on the [field type](entities-and-fields.md#field-types
 | Number | **Min Value**, **Max Value**, **Decimal Places** | Incoming values are rounded to the decimal places, and shown with that many. |
 | Percent | **Min %**, **Max %**, **Decimal Places** | The value is the percentage itself: `12.5`, `12,5` and `12.5%` all mean 12.5 %. |
 | Date | **Earliest Date**, **Latest Date** | Dates must be real calendar dates, written `YYYY-MM-DD`. |
+| Datetime | **Earliest Date and Time**, **Latest Date and Time** | Values have [no time zone](entities-and-fields.md#dates-and-times), and at most three decimals on the seconds. |
+| Time | **Earliest Time**, **Latest Time** | Times of day from `00:00` to `23:59:59`. |
 | Enum | **Allowed Values (comma-separated)** | For example `active, inactive, pending`. A value must match one of them exactly, case included. |
 | Amount | **Min Value**, **Max Value**, **Decimal Places** | An amount needs a number and a three-letter currency code (`USD`, `EUR`, `SEK`). Min and max compare the number alone, whatever the currency: no exchange rates are applied. Decimal places set how many decimals are shown. |
 | Quantity | **Min Value**, **Max Value**, **Decimal Places** | A quantity needs a number and a unit of the field's quantity type. Min and max are in the field's [conversion unit](#unit-conversion) if it has one, otherwise in the quantity type's SI unit (metres for a distance); values in other units are converted before they are compared. |

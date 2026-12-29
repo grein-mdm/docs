@@ -22,7 +22,7 @@ The first row must be a header row. Values may be enclosed in double quotes, so 
 
 ### Parquet files
 
-A Parquet file is read on the server instead of being shown in the text area. The page shows the file name and the number of rows, and the file's column names are used as headers. Columns with nested values (lists, structs or maps) are left out. A Parquet file can have at most 100,000 rows; split a larger one, or upload it through the [REST API](api.md) in parts. Typing or pasting into the text area afterwards replaces the loaded file.
+A Parquet file is read on the server instead of being shown in the text area. The page shows the file name and the number of rows, and the file's column names are used as headers. Columns with nested values (lists, structs or maps) are left out. Timestamps keep their time of day, so map them to a `datetime` field: a `date` field only takes those at midnight. A Parquet file can have at most 100,000 rows; split a larger one, or upload it through the [REST API](api.md) in parts. Typing or pasting into the text area afterwards replaces the loaded file.
 
 ## Mapping columns
 
@@ -54,9 +54,11 @@ Grein chooses each field's [type](entities-and-fields.md#field-types) from the c
 | Only `true` and `false` (any case) | `boolean` |
 | Only numbers, such as `42`, `-3.5` or `1e3` | `number` |
 | Only dates written as `YYYY-MM-DD` | `date` |
+| Only dates and times, such as `2026-03-31 14:30` | `datetime` |
+| Only times of day, such as `14:30` or `08:00:15` | `time` |
 | Anything else | `text` |
 
-Numbers with a leading zero or a leading `+` (postcodes, phone numbers, zero-padded codes) stay `text`, so nothing is lost. The preview's sample rows show the chosen type next to each column name.
+Numbers with a leading zero or a leading `+` (postcodes, phone numbers, zero-padded codes) stay `text`, so nothing is lost. So do times with a time zone, which [datetime and time fields](entities-and-fields.md#dates-and-times) don't have. The preview's sample rows show the chosen type next to each column name.
 
 Nothing is created until you confirm the import. Then the entity type is created with the same defaults as the new entity type form (auto-merge on, sensitivity Internal, or Public if that is your own access level, and a 50% minimum match), with the fields you named, and the rows are imported into it. Your plan's limit on entity types applies. Afterwards, you change the entity type and its fields like any other on its [schema page](entities-and-fields.md#the-schema-page), for example to make a column a [lookup type](entities-and-fields.md#lookup-types) or add validation rules.
 

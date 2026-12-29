@@ -118,7 +118,7 @@ Returns a page of records.
 | `since` | *none* | ISO 8601 timestamp: only records created or changed after it. See [Incremental sync](#incremental-sync). |
 | `q` | *none* | Text search: records with a text value that contains this, in any field the key may see. |
 
-**Filters.** Any other parameter filters on the field with that machine name: `?country=SE&status=active` returns records whose `country` is `SE` and `status` is `active`. Filters are exact matches. Write dates as `YYYY-MM-DD` and booleans as `true`/`false` (or `1`/`0`). A percent field is filtered on the percentage as the API returns it (`?rate=12.5` for 12.5%), an amount field on its currency code, a unit field on its unit, a lookup field on its code and a reference field on the referenced record's ID. An unknown field, a field outside the key's clearance, or a value that doesn't fit the field type returns `400 Bad Request`.
+**Filters.** Any other parameter filters on the field with that machine name: `?country=SE&status=active` returns records whose `country` is `SE` and `status` is `active`. Filters are exact matches. Write dates as `YYYY-MM-DD`, dates with times as `YYYY-MM-DDTHH:MM:SS`, times as `HH:MM:SS`, and booleans as `true`/`false` (or `1`/`0`). A percent field is filtered on the percentage as the API returns it (`?rate=12.5` for 12.5%), an amount field on its currency code, a unit field on its unit, a lookup field on its code and a reference field on the referenced record's ID. An unknown field, a field outside the key's clearance, or a value that doesn't fit the field type returns `400 Bad Request`.
 
 **Conditions.** For more than exact matches, add a dot and an operator to the field's machine name. These are the conditions of the record grid's advanced filters, and they mean the same:
 
@@ -272,12 +272,16 @@ Most field types are plain JSON values. These are the formats, as the API return
 | Number | A number | A number |
 | Percent | The percentage: 25% is `25` | The same |
 | Date | A date-time at midnight UTC: `"2026-03-19T00:00:00.000Z"` | `"2026-03-19"` |
+| Datetime | `"2026-03-19T14:30:00"`, with three decimals if it has any: `"2026-03-19T14:30:00.250"` | The same. A space instead of the `T` works too, and the seconds are optional. A date alone is midnight. |
+| Time | `"14:30:00"`, with three decimals if it has any | The same; the seconds are optional |
 | Boolean | `true` or `false` | The same |
 | Amount | `{ "currency": "SEK", "amount": 1500 }` | The same |
 | JSON | The object or array itself | The object or array, or a string holding it |
 | Unit | `{ "unit": "kg", "value": 12.5 }` | The same, in any unit of the type; converted to the field's unit if it has one |
 | Lookup (country, currency…) | The code: `"SE"` | The code, a name or an alternative code: `"Sweden"` and `"SWE"` are stored as `SE` |
 | Reference | The referenced record's ID, as a string: `"7"` | The referenced record's value in the reference field's lookup field, for example a product's SKU |
+
+Datetime and time fields have no time zone. A value with one (`Z` or `+02:00`), or with more than three decimals, returns `422`: convert it before you send it, for example from UTC to the time zone the field is kept in.
 
 Your workspace's [OpenAPI description](#openapi-descriptions) names each reference field's lookup field. Older reference fields without a lookup field take the referenced record's ID instead.
 
@@ -715,7 +719,7 @@ A field definition:
 }
 ```
 
-`datatype` is one of `text`, `number`, `percent`, `date`, `boolean`, `enum`, `reference`, `amount`, `json`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`. [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
+`datatype` is one of `text`, `number`, `percent`, `date`, `datetime`, `time`, `boolean`, `enum`, `reference`, `amount`, `json`, `unit:<unit type>` (for example `unit:mass`), a lookup type such as `country` or `currency` (see [Lookup values](#lookup-values)), or `custom:<name>`. [`GET /api/v1/datatypes`](#datatypes) lists them. A unique field is always required.
 
 A successful change returns `{ "data": …, "warnings": [] }` with what was saved, as `GET` describes it (`201 Created` when something was created). `warnings` says what the change does for others, for example that renaming a field renames its column in the OData feed, so reports that use it must be updated. A dry run answers `200` with the same body plus `"dryRun": true`: try changes with [`?dryRun=true`](#checking-before-you-write-dry-runs) first to see the warnings.
 

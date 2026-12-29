@@ -21,7 +21,7 @@ Each field has a survivorship rule that picks its merged value when sources disa
 | **Source Priority** | The value from the highest-priority source that has one, by the order on the [Sources page](sources.md#source-priority). | Can't happen. | All |
 | **Most Recent** | The value changed most recently, whichever source it's in. | Source priority decides. | All |
 | **Consensus** | The value the most sources agree on. Values that differ only in letter case count as the same. | Source priority decides. | All |
-| **Average** | The mean of the sources' values. | Can't happen. | Number, percent and date |
+| **Average** | The mean of the sources' values. | Can't happen. | Number, percent, date and datetime |
 | **Median** | The middle value once the sources' values are sorted; with an even number of values, the higher of the two middle ones. Less affected by an outlier than Average. | Can't happen. | All (text sorts alphabetically) |
 
 For example, take a Credit limit field that three sources fill in for the same customer:

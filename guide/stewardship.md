@@ -172,7 +172,7 @@ The page lists the entity type's fields with a few of their most common values, 
 | Choice | Use it for | How it counts |
 |---|---|---|
 | **Same value** | Identifiers: VAT number, organisation number, email address, phone number. | Two records with the same value are likely the same. Case, spaces and punctuation don't count, and numbers written with or without a prefix ("+46", "SE") count as the same. A different value counts against the pair, but other fields can outweigh it. |
-| **Similar value** | Names and addresses. | Text counts by the words the two values share, misspelt ones included, such as "Polartrans UK PLC" and "POLARTRAN UK PLC". Rare words count for more than common ones: "Polartrans" says which company it is, "PLC" says very little. Words with digits, such as house numbers, must be the same. Numbers and dates count by how close they are. |
+| **Similar value** | Names and addresses. | Text counts by the words the two values share, misspelt ones included, such as "Polartrans UK PLC" and "POLARTRAN UK PLC". Rare words count for more than common ones: "Polartrans" says which company it is, "PLC" says very little. Words with digits, such as house numbers, must be the same. Numbers, dates and times count by how close they are. |
 | **Not used** | Everything else. | The field plays no part. |
 
 Three options refine these:

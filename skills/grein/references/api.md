@@ -32,7 +32,7 @@ Parameters of the list, count and export:
 - `source`: the source to read (default `merged`). With another source, only records with values from it.
 - `page` (from 1) and `pageSize` (1–200, default 50).
 - `q`: text search in every field the key may see.
-- `{field}={value}`: exact match. Dates `YYYY-MM-DD`, booleans `true`/`false`, percentages as the percentage. On an amount field it matches the currency; on a unit field, the unit.
+- `{field}={value}`: exact match. Dates `YYYY-MM-DD`, datetimes `YYYY-MM-DDTHH:MM:SS` (a date alone is midnight; for a whole day use `.gte` and `.lt`), times `HH:MM:SS`, booleans `true`/`false`, percentages as the percentage. On an amount field it matches the currency; on a unit field, the unit.
 - `{field}.{op}={value}`: a condition. `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `like` (contains, text only), `starts` (text only), and `null` / `notnull` (no value given).
 - `since`: ISO 8601 time; records created or changed after it.
 
@@ -61,6 +61,8 @@ Every row needs `source` (or `?source=`). A key that isn't a field the key may s
 | `number` | A number. | The same. |
 | `percent` | The percentage: `12.5`. | The same. |
 | `date` | `"2026-03-19"`. | Midnight UTC: `"2026-03-19T00:00:00.000Z"`. |
+| `datetime` | `"2026-03-19T14:30:00"`, up to three decimals. No time zone: an offset or `Z` is a 422, so convert to the field's time zone first (ask the user which it is, if the field's description doesn't say). A date alone is midnight. | `"2026-03-19T14:30:00"`, without `Z`. Don't treat it as UTC. |
+| `time` | A time of day, `"14:30:00"`, up to three decimals, no time zone. | The same. |
 | `boolean` | `true` / `false`. | The same. |
 | `amount` | `{ "amount": 1500, "currency": "SEK" }` | The same. |
 | `json` | A JSON object or array, or a string holding one; anything else is a 422. | The object or array. |
@@ -117,6 +119,7 @@ Field properties:
   - number, percent, amount: `min`, `max`, `precision`, `customMessage`.
   - unit: the same, plus `convertToUnit`.
   - date: `min`, `max` (YYYY-MM-DD), `customMessage`.
+  - datetime, time: `min`, `max` (YYYY-MM-DDTHH:MM:SS, HH:MM:SS), `customMessage`.
   - enum: `allowedValues`.
 - `transformations`: `trim`, `uppercase`, `lowercase`, `title_case`, `remove_whitespace`, `replace_whitespace_with_space`, `collapse_spaces`, `keep_numeric`, `remove_numeric`, `first_word`, `last_word`, `unquote`.
 - `survivorship`: `source-priority`, `most-recent`, `consensus`, `average`, `median`.

@@ -133,7 +133,7 @@ Postal code formats and the city list come from [GeoNames](https://www.geonames.
 
 1. For **Amount**, choose the amount field to convert.
 2. For **Convert to**, keep **A specific currency** and choose it with **Convert to currency** under **Settings**, or choose a currency field if it differs between records.
-3. For **Date**, keep **Most recent exchange rate**, or choose a date field, such as the invoice date, to use the rate on that date.
+3. For **Date**, keep **Most recent exchange rate**, or choose a date or datetime field, such as the invoice date, to use the rate on that date.
 4. Choose the **Exchange rates** (below).
 5. Read the statement at the end of the form, under **Please confirm**, and tick the box. You can't save the enrichment without it.
 
@@ -196,7 +196,7 @@ An **If–then rules** enrichment holds an ordered list of rules. Each rule has 
 | **Org number** starts with `969` and **Country** = `SE` | **Legal form** to `HB` |
 | **Country** = `SE` | **Legal form** to `Other`, **Notes** to `Swedish company` |
 
-- Conditions work like the grid's [advanced filters](viewing-and-editing.md#advanced-filters): a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty**, **is not empty**) and a value. A rule applies when all its conditions hold; for "either … or", add a rule for each. Text is compared regardless of capitals, and **contains** and **starts with** match the text as typed (`%` and `_` are ordinary characters). Numbers, dates (`YYYY-MM-DD`) and true/false fields are compared as such. For a country, currency or other lookup field, `=` and `≠` also take a name or another code: `Sweden` is saved as `SE`.
+- Conditions work like the grid's [advanced filters](viewing-and-editing.md#advanced-filters): a field, an operator (`=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty**, **is not empty**) and a value. A rule applies when all its conditions hold; for "either … or", add a rule for each. Text is compared regardless of capitals, and **contains** and **starts with** match the text as typed (`%` and `_` are ordinary characters). Numbers, dates (`YYYY-MM-DD`), times (`HH:MM`) and true/false fields are compared as such. For a country, currency or other lookup field, `=` and `≠` also take a name or another code: `Sweden` is saved as `SE`.
 - Order matters: for each field, the first rule from the top that applies sets it. Above, a Swedish org number starting with `556` gets `AB`, not `Other`, and still gets **Notes** from the third rule, as the first two don't set it. Put the most specific rules first, and move rules with their up and down buttons.
 - A rule without conditions applies to every record. At the end of the list it works as an "otherwise": it sets the fields no rule above has set.
 - Values to set are checked when you save the enrichment, against the field's type and [validation rules](validation-and-lookups.md#validation-rules), so a rule can't set a value the field would refuse. Rules can't set amount or quantity fields.

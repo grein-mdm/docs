@@ -45,6 +45,8 @@ Tables are named after the entity type's machine name.
 | Number, amount, unit | Decimal number |
 | Percent | Decimal number, as a fraction (25% is 0.25) |
 | Date | Date/time with time zone (UTC). Date-only values appear as midnight. |
+| Datetime | Date/time with time zone. The field has no time zone, but OData requires one, so its times are marked as UTC: 14:30 appears as `14:30:00Z`. Don't convert it to local time in your report. |
+| Time | Time of day |
 | Boolean | True/false |
 | Reference | Whole number: the `_record_id` of the referenced record |
 
@@ -105,7 +107,7 @@ Responses are JSON (`$format=json` is accepted; other formats aren't). Only `GET
 | `$top`, `$skip` | `$top=100&$skip=200` |
 | `$count` | `$count=true` adds the number of matching records (`@odata.count`). |
 
-`$filter` supports `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `and`, `or`, `not`, parentheses and `null`. Each comparison compares a column with a literal value. Text values go in single quotes (write `''` for a quote inside a value), and dates as `2026-01-31T00:00:00Z` or `2026-01-31`. A true/false column works on its own as a condition: `$filter=is_active` or `$filter=not is_active`.
+`$filter` supports `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `and`, `or`, `not`, parentheses and `null`. Each comparison compares a column with a literal value. Text values go in single quotes (write `''` for a quote inside a value), dates as `2026-01-31T00:00:00Z` or `2026-01-31`, and times of day as `14:30:00`. For a datetime field, write the time as it's stored, followed by `Z`: another offset, such as `+02:00`, returns `400`. A true/false column works on its own as a condition: `$filter=is_active` or `$filter=not is_active`.
 
 These return `501 Not Implemented` rather than unfiltered data:
 

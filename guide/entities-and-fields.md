@@ -69,7 +69,7 @@ Lookup and custom field types have no Format section, as their validation is bui
 
 ### Data processing
 
-- **Survivorship Rule**: picks the golden record's value when sources disagree. Defaults to **Source Priority**; **Average** is only offered for number, percent and date fields. See [Survivorship rules](merging.md#survivorship-rules).
+- **Survivorship Rule**: picks the golden record's value when sources disagree. Defaults to **Source Priority**; **Average** is only offered for number, percent, date and datetime fields. See [Survivorship rules](merging.md#survivorship-rules).
 - **Transformations**: steps that tidy incoming values before validation, such as trimming whitespace. Not available for amount and quantity fields; JSON fields can only be trimmed. See [Transformations](validation-and-lookups.md#transformations).
 
 ### Matching
@@ -99,11 +99,19 @@ The **Field Type** list groups the types as below.
 | `number` | A number. Supports a minimum, a maximum and decimal places. |
 | `percent` | A percentage, entered as `12.5` or `12.5%` and shown with a % sign. Supports the same rules as number. |
 | `date` | A calendar date, `YYYY-MM-DD`. Supports an earliest and a latest date. |
+| `datetime` | A date and a time, `YYYY-MM-DD HH:MM:SS`. A date without a time means midnight. See [Dates and times](#dates-and-times). |
+| `time` | A time of day from `00:00` to `23:59:59`. For a length of time, such as a duration, use the **Time** [quantity type](#quantity-types) instead. |
 | `boolean` | True or false, shown as a checkbox. |
 | `enum` | One of a fixed list of values, set in the field's Format section. |
 | `reference` | A link to a record of another entity type, or of the same one, stored as that record's ID. See [Reference fields](#reference-fields). |
 | `amount` | A sum of money: a three-letter currency code and an amount, such as `USD 1,234.56`. Supports a minimum, a maximum and decimal places. Can't be unique. |
 | `json` | A JSON object or array, such as `{"city": "Malmö"}`. A value that isn't valid JSON is refused. It's stored without extra spaces or line breaks, so the same data written differently doesn't count as a change. Can't be unique or used to find duplicates. Use an [Extract JSON](enrichments.md#extract-json) enrichment to copy values from it into other fields. |
+
+### Dates and times
+
+`datetime` and `time` fields hold the time as it was written, without a time zone: 14:30 in is 14:30 out, wherever you are. A value with a time zone, such as `2026-03-31T14:30:00Z` or `14:30+02:00`, is refused. If your systems are in different time zones, decide which one a field uses, say so in its description, and convert the times before you send them.
+
+Seconds are optional and can have up to three decimals. A value with more decimals is refused rather than rounded.
 
 ### Quantity types
 
@@ -138,7 +146,7 @@ The referenced record must exist before you refer to it. The exception is a file
 
 A lookup field is often a number, which is right for integrations but says little to people. In the web interface, a reference therefore shows the referenced record's name, and you pick a record by typing part of its name or its lookup value.
 
-The name comes from the referenced entity type's **Display name field**, on its **Edit** form. **Automatic** uses the first text field that isn't part of the unique key, such as Company name. Text, number, date, list and lookup fields can be chosen. If you don't have [clearance](sensitivity.md) for the field, you see the lookup value instead. A record without a name is shown by its record number, such as `#42`, with a note that says so.
+The name comes from the referenced entity type's **Display name field**, on its **Edit** form. **Automatic** uses the first text field that isn't part of the unique key, such as Company name. Text, number, date, time, list and lookup fields can be chosen. If you don't have [clearance](sensitivity.md) for the field, you see the lookup value instead. A record without a name is shown by its record number, such as `#42`, with a note that says so.
 
 ## Soft references
 
@@ -169,7 +177,11 @@ Say an import made every field `text`, and you want real dates and numbers. Clic
 | From | To | How values are converted |
 |---|---|---|
 | Any type | `text` | As they're shown, such as `2026-03-31` or `12.5 kg`. A reference becomes the referenced record's lookup value. |
-| `text` | `date` | You choose how the dates are written, such as `DD/MM/YYYY`. |
+| `text` | `date` | You choose how the dates are written, such as `DD/MM/YYYY`. A value with a time of day can only become a `datetime`. |
+| `text` | `datetime` | You choose how the dates are written. The time comes after the date, such as `14:30` or `2:30 PM`; without one, it's midnight. |
+| `text` | `time` | Values such as `14:30`, `14:30:15` or `2:30 PM`. |
+| `date` | `datetime` | The time is midnight. |
+| `datetime` | `date` | Only when every value is at midnight, so that no time is lost. |
 | `text` | `number`, `percent` | Values must follow the workspace's number format, under **Settings** › **Defaults and locale**. |
 | `text`, `number` | `boolean` | `true`, `yes` and `1` become true; `false`, `no` and `0` become false. |
 | `text` | `enum` | Grein suggests the allowed values from the values there are, and you can edit the list. |

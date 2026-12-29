@@ -57,6 +57,8 @@ Amount and quantity fields can't be sorted, since each value has two parts (a cu
 
 Click the filter icon in the search box to open the filter panel. Click **Add filter**, then pick a field, an operator and a value. The operators are `=`, `≠`, `>`, `<`, `≥`, `≤`, **contains**, **starts with**, **is empty** and **is not empty**. **contains** and **starts with** match the text exactly as typed: `%` and `_` are not wildcards, as they would be in SQL `LIKE`.
 
+On a datetime field, a date alone means midnight. To find everything on 31 March 2026, use two conditions: `≥` `2026-03-31` and `<` `2026-04-01`.
+
 A record must match every condition, so "Country `=` SE" and "Employees `≥` 50" together give Swedish companies with at least 50 employees. For `=` and `≠` on a reference field, search for the record by name. Click **Apply**, or press Enter in a value. Filters use the selected source's values. While filters are applied, the filter icon shows how many; **Clear all** removes them. Press Esc or click outside the panel to close it without applying your changes.
 
 ## Inline editing
@@ -70,7 +72,7 @@ With editor or admin access, in Manual entry or [Merged results](#editing-in-mer
 
 Changes are saved a moment after you finish editing. If a value fails validation, the cell turns red (hover over it for the message) and the row isn't saved until you fix it.
 
-Each field type has its own editor: text and number inputs, dates typed as `YYYY-MM-DD`, checkboxes for booleans, dropdowns for enum fields and custom list types, a search box for reference fields (type part of the record's [name](entities-and-fields.md#what-records-are-called) or its lookup value, and pick it from the list), text inputs with suggestions for lookup types (such as countries and currencies), amount fields (currency and value) and quantity fields (value and unit).
+Each field type has its own editor: text and number inputs, dates typed as `YYYY-MM-DD`, times as `HH:MM` or `HH:MM:SS` (after the date in a datetime field), checkboxes for booleans, dropdowns for enum fields and custom list types, a search box for reference fields (type part of the record's [name](entities-and-fields.md#what-records-are-called) or its lookup value, and pick it from the list), text inputs with suggestions for lookup types (such as countries and currencies), amount fields (currency and value) and quantity fields (value and unit).
 
 Edits are saved to Manual entry. Whether they change the golden record depends on the field's [survivorship rule](merging.md#survivorship-rules) and where Manual entry sits in the [source priority](sources.md#source-priority). Fields you don't have clearance for aren't shown, and their values are left unchanged.
 
@@ -99,7 +101,7 @@ Under **Defaults and locale** in **Settings**, an admin can also choose how numb
 
 - Amounts and quantities are shown with thousands separators. Number and percent fields only use the decimal sign, as a number field can hold a year or a code.
 - When you edit a cell, the number has no thousands separators.
-- Exports, the API and OData aren't affected. Dates are always shown as `YYYY-MM-DD`.
+- Exports, the API and OData aren't affected. Dates are always shown as `YYYY-MM-DD` and times as `HH:MM:SS`.
 
 ## Creating a record
 
@@ -206,7 +208,7 @@ Integrations find deleted records, permanently deleted or not, with the API's [l
 
 Click **Export** in the grid's header to download a CSV file. It uses the current source, search and advanced filters, and is sorted as the grid is, but holds every matching record rather than just the ones loaded in the grid (up to 100,000).
 
-The columns are the fields' display names. Values are formatted for reading: dates as `YYYY-MM-DD`, booleans as `true`/`false`, amounts as `USD 1234.56` and quantities as `100 km`. Reference fields hold the ID of the referenced record. Only fields you have clearance for are included. Every role, viewers included, can export.
+The columns are the fields' display names. Values are formatted for reading: dates as `YYYY-MM-DD`, dates with times as `YYYY-MM-DD HH:MM:SS`, booleans as `true`/`false`, amounts as `USD 1234.56` and quantities as `100 km`. Reference fields hold the ID of the referenced record. Only fields you have clearance for are included. Every role, viewers included, can export.
 
 ## Who can see and change what
 
