@@ -42,7 +42,7 @@ Click **Add Field** on the schema page. The **Identity** settings are on the for
 - **Display Name**: the column header in the grid and the label in forms.
 - **Description**: optional; what the field means and how to use it. It's shown on the schema page and in the data dictionary.
 - **API name**: the field's key in the API and its column name in the OData feed. Grein suggests one from the display name. The rules are the same as for a slug (lowercase letters, digits and underscores, starting with a letter, at most 100 characters), it must be unique within the entity type, and `id`, `created_at`, `updated_at`, `source` and `source_id` are reserved. Amount and quantity fields also get a currency or unit column in the OData feed (`price` gets `price_currency`, `weight` gets `weight_unit`), so those names can't be used for other fields of the entity type. To change it later, click **Change** next to it. When you save, Grein first lists what the new name breaks, such as API clients, OData reports and import files that use the old one. Click **Save** again to change it.
-- **Field Type**: what kind of data the field holds. See [Field types](#field-types). It can't be changed later.
+- **Field Type**: what kind of data the field holds. See [Field types](#field-types). To change it later, see [Changing a field's type](#changing-a-fields-type).
 - **Referenced Entity Type** and **Lookup field** (reference fields only): what the field points to. See [Reference fields](#reference-fields).
 - **Required**: a value must be given when a record is created or updated. This is the default for all sources, and can be [overridden per source](#source-key-overrides).
 - **Unique**: makes the field part of the entity type's unique key. A row from an [import](importing-data.md) or the [API](api.md), or a value from another source, with the same key value updates the same record instead of creating a new one. Several unique fields together form a composite key. A unique field is always required. Amount, quantity and JSON fields can't be unique.
@@ -160,7 +160,30 @@ With vector embeddings on both text fields, values are compared on what they mea
 
 ## Editing a field
 
-Click **Edit** next to a field on the schema page. Everything can be changed except the field type. Changing the [API name](#identity) breaks whatever uses the old one, so Grein lists what that is before it saves.
+Click **Edit** next to a field on the schema page. To change the field type, see [Changing a field's type](#changing-a-fields-type). Changing the [API name](#identity) breaks whatever uses the old one, so Grein lists what that is before it saves.
+
+## Changing a field's type
+
+Say an import made every field `text`, and you want real dates and numbers. Click **Change…** next to **Field Type** on the field's edit page, choose the new type and click **Check**. Nothing is changed yet: Grein goes through the field's values in every source and shows how they would be converted, which ones can't be, and what else changes.
+
+| From | To | How values are converted |
+|---|---|---|
+| Any type | `text` | As they're shown, such as `2026-03-31` or `12.5 kg`. A reference becomes the referenced record's lookup value. |
+| `text` | `date` | You choose how the dates are written, such as `DD/MM/YYYY`. |
+| `text` | `number`, `percent` | Values must follow the workspace's number format, under **Settings** › **Defaults and locale**. |
+| `text`, `number` | `boolean` | `true`, `yes` and `1` become true; `false`, `no` and `0` become false. |
+| `text` | `enum` | Grein suggests the allowed values from the values there are, and you can edit the list. |
+| `text` | A lookup type | Codes and names are recognised, such as `SE` or `Sweden` for a country. |
+| `number` | `amount`, a quantity type | You choose the currency or unit that the numbers are in. |
+
+The type can only be changed when every value can be converted. Click a source next to a value in the list to find its records in the data grid, correct them, and check again. A value from another system has to be corrected there and sent again, or it comes back with the next import.
+
+When the check passes, click **Change type**. All values are converted, or none if anything goes wrong. The field keeps its API name, its place and its other settings, except those that the new type can't have. Older values in a record's [history](viewing-and-editing.md#record-history) are shown as they were, marked with their old type.
+
+> [!IMPORTANT]
+> Imports and integrations must send the new type's format from now on. Dates, for example, are always sent as `YYYY-MM-DD`, whichever format you chose for the conversion. The field's type also changes in the API and the OData feed, so check the reports that use it.
+
+You need [clearance](sensitivity.md) for the field, as the check shows its values. A field with more than 300,000 values, counting each source's, can't be converted this way. Nobody can save records while the values are converted, which can take up to a minute for a large field.
 
 ## Removing a field
 

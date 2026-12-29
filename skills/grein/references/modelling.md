@@ -65,7 +65,7 @@ Save it without `dryRun`, adding `"check": true` to check every record now. Poss
 ## Changing what exists
 
 - `PATCH /api/v1/entities/{entityType}/fields/{field}` changes a field. Dry-run it and read the `warnings` to the user. A new `slug` renames the field's key in records and its column in the OData feed: Power BI reports, scripts and import files using the old one must be updated, and writes that use the old key are refused. Only change a slug when the user asks, after showing them the dry run's warnings. The same goes for an entity type's slug (`PATCH /api/v1/entities/{entityType}`), which changes its URLs.
-- A field's datatype can't change. To change a datatype, add a new field, copy the values over (a load), and remove the old field once nothing uses it.
+- A field's datatype can't be changed through the API. Ask an admin to change it in the web app (**Change…** next to **Field Type** on the field's edit page): it converts the field's values, and first lists those that can't be converted. Afterwards, send the new datatype's format, and read the entity type again before writing.
 - `DELETE /api/v1/entities/{entityType}/fields/{field}` removes a field: its values are kept but hidden, and its slug becomes free. A field used by an enrichment can't be removed until the enrichment stops using it.
 - Tightening a rule doesn't touch stored values; the next write of a record that breaks it fails.
 - Entity types are deactivated or deleted in Grein's web interface, not through the API.

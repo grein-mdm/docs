@@ -178,7 +178,7 @@ Each bulk action is recorded in the [privileged action log](audit.md#privileged-
 
 ## Record history
 
-[Expand a record](#comparing-a-records-sources) and click **Version history**. The history page shows the record's current merged values at the top, then each source's changes, newest first: which fields changed, when and by whom. Changes made with an [API key](api-keys.md) are listed as `API — <label>`. If the record has changes that haven't been merged yet, a notice at the top says so.
+[Expand a record](#comparing-a-records-sources) and click **Version history**. The history page shows the record's current merged values at the top, then each source's changes, newest first: which fields changed, when and by whom. Changes made with an [API key](api-keys.md) are listed as `API — <label>`. If the record has changes that haven't been merged yet, a notice at the top says so. If a field's [type was changed](entities-and-fields.md#changing-a-fields-type), the page says when and by whom, and older values are marked with the type they had.
 
 ![The history page of a customer: the merged values at the top, then each source's changes with their date, time and user.](../images/viewing-and-editing-history.png)
 
