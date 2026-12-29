@@ -52,7 +52,7 @@ The **Postal address** enrichment splits an address into its parts. Its input is
 
 Commas and line breaks separate an address's lines best. A slash, dash, semicolon or vertical bar with spaces around it works too (`Rautatienkatu 73 / 33510 Tampere / Finland`). Without spaces, a slash or dash stays part of the address, as in `10/12`, `c/o` and `Saint-Denis`. Postal codes are found however they are written: `1072 RG`, `WC1V8BP`, `SE 431 51` or `170-56`.
 
-The outputs, which you map to fields under **Target**:
+The outputs, which you map to fields under **Target fields**:
 
 | Group | Outputs |
 | --- | --- |
@@ -177,7 +177,7 @@ Today's rates are fetched the following night, so an invoice dated today is norm
 
 #### Converting a field in place
 
-The result can go into the same field that the amount comes from. Choose **Create a new source** for it: Grein puts it right below Manual entry, so the merged record shows the converted amount, and the original stays in the source it came from. A value you type in by hand still wins, and isn't converted. If more than one source has the amount, choose the one to convert under **Run on changes in**.
+The result can go into the same field that the amount comes from. Choose **Create a new source** for it in the first step: Grein puts it right below Manual entry, so the merged record shows the converted amount, and the original stays in the source it came from. A value you type in by hand still wins, and isn't converted. If more than one source has the amount, choose the one to convert under **Run on changes in**.
 
 > [!WARNING]
 > Converted amounts are indicative. The rates come from third parties and can be delayed, missing or wrong, so check the amounts before you rely on them for accounting, pricing, payments or other decisions.
@@ -262,26 +262,39 @@ A **Custom API** enrichment calls a web service of your own, any URL that answer
 
 Only the first `{value}` in the URL and in the body is replaced. With several fields as the **Value** input, their values are joined in order with commas, leaving out empty ones: **Address line 1**, **Address line 2** and **City** send `Storgatan 1, lgh 1102, Stockholm`.
 
-Under **Target**, map values from the answer to fields with **Add mapping**. A **JSON path** is a dot-notation path into the answer: with the answer `{"region": {"name": "West"}}`, the path `region.name` gives `West`. Numeric segments pick array elements (`results.0.name`), and a path that ends at a list of plain values gives them joined with `, `. A path that ends at an object, or at a list of objects, gives it as JSON text, or as it is in a [JSON field](entities-and-fields.md#field-types).
+Under **Target fields**, map values from the answer to fields with **Add mapping**. A **JSON path** is a dot-notation path into the answer: with the answer `{"region": {"name": "West"}}`, the path `region.name` gives `West`. Numeric segments pick array elements (`results.0.name`), and a path that ends at a list of plain values gives them joined with `, `. A path that ends at an object, or at a list of objects, gives it as JSON text, or as it is in a [JSON field](entities-and-fields.md#field-types).
 
 ### Extract JSON
 
-**Extract JSON** reads the JSON in one text or JSON field and lets you copy values from it into other fields, as if a web service had answered with it. Under **Target**, add a mapping for each value, with a path written as for a [custom API](#custom-api): with `{"address": {"city": "Malmö"}, "lines": [{"sku": "A-1"}]}`, `address.city` gives `Malmö` and `lines.0.sku` gives `A-1`. **New field** creates a text field named after the path. **Send test** shows the whole parsed JSON, so you can see which paths there are.
+**Extract JSON** reads the JSON in one text or JSON field and lets you copy values from it into other fields, as if a web service had answered with it. Under **Target fields**, add a mapping for each value, with a path written as for a [custom API](#custom-api): with `{"address": {"city": "Malmö"}, "lines": [{"sku": "A-1"}]}`, `address.city` gives `Malmö` and `lines.0.sku` gives `A-1`. **New field** creates a text field named after the path. **Send test** shows the whole parsed JSON, so you can see which paths there are.
 
 A value that isn't valid JSON, or isn't an object or array, is skipped: nothing is written and nothing is retried.
 
 ## Creating an enrichment
 
-1. Click **Enrichments** in the sidebar, then **New enrichment**.
-2. Under **Basic**, enter a **Display name**. The **Machine name** is made from it and can't be changed later.
-3. Under **Kind**, choose the [kind of enrichment](#kinds-of-enrichment).
-4. Under **Input**, choose the **Entity type** and the fields for its inputs (see [Input](#input)).
-5. Fill in what the kind needs: its **Settings** (Phone number, Postal address, Currency conversion, AI extraction, Inherit from parent), its **Rules** (If–then rules) or its **Request** (Custom API).
-6. Check the result under [Try it out](#try-it-out).
-7. Under [Target](#target), choose the source for the results and the fields to fill.
-8. Click **Create enrichment**. With **Also run for the records that already exist** ticked (the default), it also runs for every existing record of the entity type with a value in its main input.
+Click **Enrichments** in the sidebar, then **New enrichment**. The first step says what the enrichment does:
 
-Without that last option, a new enrichment only runs for records saved or imported from now on, until you [run it for the existing records](#running-an-enrichment-for-existing-records).
+1. Enter a **Display name**. The **Machine name** is made from it.
+2. Choose the [kind of enrichment](#kinds-of-enrichment).
+3. Choose the entity type whose records it reads and fills.
+4. Choose the [target source](#target-source) for the results.
+5. Click **Next**.
+
+Everything but the display name is fixed once the enrichment is created. The second step has the fields and settings:
+
+1. Under [Input](#input), choose the fields it reads.
+2. Fill in what the kind needs: its **Settings** (Phone number, Postal address, Currency conversion, AI extraction, Inherit from parent), its **Rules** (If–then rules) or its **Request** (Custom API).
+3. Check the result under [Try it out](#try-it-out).
+4. Under [Target fields](#target-fields), choose the fields to fill.
+5. Click **Create enrichment**. With **Also run for the records that already exist** ticked (the default), it also runs for every existing record of the entity type with a value in its main input.
+
+**Back** takes you to the first step. What you entered in the second is kept, unless you choose another kind or entity type.
+
+Without **Also run for the records that already exist**, a new enrichment only runs for records saved or imported from now on, until you [run it for the existing records](#running-an-enrichment-for-existing-records).
+
+### Target source
+
+The target source is where the enrichment's results are stored: **Use an existing source** (any source except **Manual** and **Merged**) or **Create a new source** with a **Source display name** and **Source slug**. A source of its own for each enrichment, or for a group of related ones, makes it easy to see and rank where values came from.
 
 ### Input
 
@@ -294,19 +307,17 @@ Each of the kind's inputs takes a field of the entity type; the main input is re
 Try the enrichment as set up in the form, before you save it. Nothing is saved or written.
 
 - **Send test** runs it for values you type, one box per input (for an input with several fields, type the values separated by commas). For a custom API it shows the service's raw JSON answer, which helps you write the URL template, headers and mappings; for a built-in kind, its outputs.
-- **Try on 5 records** runs it for up to five records picked at random from those a run for existing records would cover, and shows each record's inputs and the value each mapped field would get. Choose the entity type, inputs and mappings first. It's the only test for If–then rules, which read several fields, and for Inherit from parent, where it shows which record each value would come from.
+- **Try on 5 records** runs it for up to five records picked at random from those a run for existing records would cover, and shows each record's inputs and the value each mapped field would get. Choose the inputs and mappings first. It's the only test for If–then rules, which read several fields, and for Inherit from parent, where it shows which record each value would come from.
 
 Only fields your [access level](sensitivity.md) lets you see can be used. A test times out after at most 15 seconds. For AI extraction, the tokens used are shown too.
 
 ![Try it out for a postal address enrichment: five records' addresses next to the parts the enrichment found.](../images/enrichments-try-it-out.png)
 
-### Target
+### Target fields
 
-**Source** is where the enrichment's results are stored, its result source: **Use an existing source** (any source except **Manual** and **Merged**) or **Create a new source** with a **Source display name** and **Source slug**. A source of its own for each enrichment, or for a group of related ones, makes it easy to see and rank where values came from.
+For a built-in kind, choose one of its outputs for each field you want filled. **New field** creates the field when you save, named after the main input's first field and the output (for example `phone_e164`), with the output's field type and the highest [sensitivity](sensitivity.md) of the input fields. **Map every output to a new field** adds a row for every output not yet mapped; remove the ones you don't need before saving. A custom API and Extract JSON map paths instead (see [Custom API](#custom-api)), AI extraction and Inherit from parent have **Fields to fill**, and If–then rules fill the fields their rules set.
 
-**Fields** maps the results to fields of the entity type. For a built-in kind, choose one of its outputs for each field you want filled. **New field** creates the field when you save, named after the main input's first field and the output (for example `phone_e164`), with the output's field type and the highest [sensitivity](sensitivity.md) of the input fields. **Map every output to a new field** adds a row for every output not yet mapped; remove the ones you don't need before saving. A custom API and Extract JSON map paths instead (see [Custom API](#custom-api)), AI extraction and Inherit from parent have **Fields to fill**, and If–then rules fill the fields their rules set.
-
-![The Target section of a phone number enrichment: its source and the mappings from its outputs to fields.](../images/enrichments-built-in-mappings.png)
+![The Target fields section of a phone number enrichment: the mappings from its outputs to fields.](../images/enrichments-built-in-mappings.png)
 
 ## How enrichments work
 
@@ -318,7 +329,7 @@ An enrichment runs when a record is saved or imported with a new or changed valu
 | An [import](importing-data.md), or a file upload through the REST API | In the background shortly after the import, for records whose input values the import added or changed. Re-importing the same values runs nothing. |
 | Another enrichment's results | In the background: see [Chaining enrichments](#chaining-enrichments). |
 
-It doesn't run for its own results, nor for anything saved or imported into its result source. Merged values never trigger it either, since merging only combines what the sources already hold. With **Run on changes in** set, changes in other sources are ignored.
+It doesn't run for its own results, nor for anything saved or imported into its target source. Merged values never trigger it either, since merging only combines what the sources already hold. With **Run on changes in** set, changes in other sources are ignored.
 
 The results then go through the target fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules). A value that fails is skipped and the others are saved. Only values that differ from those already stored are written, so an enrichment that gives the same answer again doesn't make the record look changed (to the [OData feed](odata.md) or the REST API's `since` parameter, for example). The results feed into the [merge](merging.md) like any other source's values.
 
@@ -327,7 +338,7 @@ The results then go through the target fields' [transformations](validation-and-
 A record can have values in several sources, so an enrichment reads each input from the source that was saved or imported. When that source has no value for an input, it uses the record's highest-[priority](sources.md#source-priority) source that has one. For example, if the phone number comes from your CRM and the country from an address enrichment, the phone number is read as a number of that country, and saving a new country alone runs the phone enrichment again with the CRM's number.
 
 - An input with several fields is read from one source, never pieced together from several.
-- The enrichment never reads its own results: in its result source, the fields it fills are skipped, while other values there (another enrichment's results, when two share a source) are read.
+- The enrichment never reads its own results: in its target source, the fields it fills are skipped, while other values there (another enrichment's results, when two share a source) are read.
 - Merged values are never read, as they can include the enrichment's own earlier results.
 - With **Run on changes in**, the main input is read from that source only.
 
@@ -340,9 +351,9 @@ A failed enrichment never undoes the save. If the service couldn't be reached, t
 When one enrichment fills a field that another uses as an input, the second one runs on the first one's results. For example, an address enrichment fills **Postal code**, and a custom API enrichment looks up the sales region for that postal code.
 
 - The second enrichment runs in the background shortly after the first has saved its results, even when the first ran during a save.
-- It reads its inputs from the first one's result source, as from any other source that was saved, and the rest from the record's other sources.
+- It reads its inputs from the first one's target source, as from any other source that was saved, and the rest from the record's other sources.
 - It runs only when the first one's results changed. If the first returns the same values, the chain stops.
-- It works when both write to the same result source too. If an address enrichment and a phone enrichment share one, filling **Country** from the address makes the phone enrichment read the phone numbers in that country again.
+- It works when both write to the same target source too. If an address enrichment and a phone enrichment share one, filling **Country** from the address makes the phone enrichment read the phone numbers in that country again.
 - An enrichment set to run on changes in one source is only triggered by enrichments that write to that source.
 
 The values from an [Inherit from parent](#inherit-from-parent) enrichment trigger other enrichments in the same way, but nothing triggers it except a merge.
@@ -366,10 +377,10 @@ The Enrichments page lists each enrichment with its entity type, input fields (t
 
 **Queued** counts the records waiting to be enriched in the background: after an import, a run for existing records, another enrichment's results, an AI extraction, a currency conversion, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records).
 
-- **Edit** opens the enrichment, where you can change everything but the machine name, and turn it on or off with **Enable this enrichment**. Inactive enrichments don't run.
+- **Edit** opens the enrichment, where you can change its fields and settings, and turn it on or off with **Enable this enrichment**. Inactive enrichments don't run. **Rename** changes the display name. The kind, entity type, target source and machine name are shown at the top and can't be changed: create a new enrichment instead.
 - **Delete** removes the enrichment for good.
 
-While an enrichment is active, its input fields and the fields it fills can't be removed, and its result source can't be deleted. Deactivate or delete it first.
+While an enrichment is active, its input fields and the fields it fills can't be removed, and its target source can't be deleted. Deactivate or delete it first.
 
 > [!NOTE]
 > Deleting an enrichment keeps its source and the values it wrote. They stay on the records under that source, and keep taking part in the merge, until you delete them or the source.

@@ -16,20 +16,25 @@ You need:
 
 ## Setting up an AI extraction
 
-Click **Enrichments** in the sidebar, then **New enrichment**, and choose **AI extraction** under **Kind**. The rest of the form works as for any enrichment (see [Creating an enrichment](enrichments.md#creating-an-enrichment)):
+Click **Enrichments** in the sidebar, then **New enrichment**, and choose **AI extraction** under **Kind**. It's set up in two steps, like any enrichment (see [Creating an enrichment](enrichments.md#creating-an-enrichment)). The first asks for:
 
 | Setting | Description |
 |---|---|
 | **Entity type** | The entity type whose records it reads and fills. |
+| **Target source** | The source the extracted values are written to. Give it a source of its own, such as "AI extraction": see [Where extracted values go](#where-extracted-values-go). |
+
+The second asks for:
+
+| Setting | Description |
+|---|---|
 | **Text** | The field with the free text. Click **Add field** to have the model read several, such as a name and a description; it then gets each with its field name. |
 | **Run on changes in** | Optional: run only when the text changes in one [source](sources.md), for example only for descriptions from the CRM. |
 | **Instructions** | Required. What to extract, in plain language, for example *"Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded."* |
-| **Source** | The source the extracted values are written to. Give it a source of its own, such as "AI extraction": see [Where extracted values go](#where-extracted-values-go). |
 | **Fields to fill** | Tick the fields the model should fill. |
 
 You can only choose fields your [access level](sensitivity.md) lets you see, since their values are sent to the AI provider.
 
-![An AI extraction enrichment: Description as the text to read, CRM as the trigger, the instructions, a new AI extraction source, and Industry and Founded year ticked.](../images/ai-extraction-setup.png)
+![The second step of an AI extraction for Company with a new AI extraction source: Description as the text to read, CRM as the trigger, the instructions, and Industry and Founded year ticked.](../images/ai-extraction-setup.png)
 
 ## Trying it out
 
@@ -78,7 +83,7 @@ An extraction's results can trigger other enrichments. For example, AI extractio
 ## Things to keep in mind
 
 - **Data leaves Grein.** Every try and every run sends the input fields' values to your AI provider. You can only choose fields at or below your own access level, but anything you can see can be sent, so check your policies before extracting from fields with personal or confidential data.
-- **Results are AI-generated.** The model can misread, guess or leave out values. Try it out first, and check a sample of records in the result source after a run.
+- **Results are AI-generated.** The model can misread, guess or leave out values. Try it out first, and check a sample of records in the target source after a run.
 - **One value per field.** For each field to fill, the model returns a single text, number or true/false value, or nothing. Simple field types such as `text`, `number`, `date` and `boolean` work best. For a country, currency or other reference-data field, the model may return a code or a name; names are turned into codes as for any value written to such a field.
 - **Tokens cost money.** Every record uses tokens on your provider account, billed by the provider. To keep the cost down, queued records are sent up to 10 at a time (fewer when their text is long), so the instructions and field descriptions are sent once for all of them. The rate limits under **Settings > External AI Model** apply. Use **Run on changes in** to limit it to one source, and deactivate the enrichment while you import large amounts of data you don't want extracted.
 - **The original language is kept.** The model is told not to translate, unless your instructions say otherwise, so values stay in the language of the text.

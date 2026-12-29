@@ -27,14 +27,16 @@ The model reads each field's name, type and description, so a good description s
 1. In the sidebar, under **Configure**, click **Enrichments**, then **New enrichment**.
 2. Under **Basic**, enter `Industry and founding year` as the **Display name**.
 3. Under **Kind**, choose **AI extraction**.
-4. Under **Input**, choose **Company** as the **Entity type**, **Description** as the **Text**, and **CRM** under **Run on changes in**.
-5. Under **Settings**, enter these **Instructions**:
+4. Under **Entity type**, choose **Company**.
+5. Under **Target source**, choose **Create a new source** and enter `AI extraction` as the **Source display name**.
+6. Click **Next**.
+7. Under **Input**, choose **Description** as the **Text**, and **CRM** under **Run on changes in**.
+8. Under **Settings**, enter these **Instructions**:
 
    ```text
    Extract the company's industry as a short English term (for example "Software" or "Logistics") and the year the company was founded.
    ```
-6. Under **Target**, choose **Create a new source** and enter `AI extraction` as the **Source display name**.
-7. Under **Fields to fill**, tick **Industry** and **Founded year**.
+9. Under **Fields to fill**, tick **Industry** and **Founded year**.
 
 The AI output goes to a source of its own, so you can always tell it apart from imported data. New sources rank last, so its values fill gaps and never override a value from the CRM or the ERP.
 

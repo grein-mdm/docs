@@ -16,11 +16,16 @@ On the Company schema page, add two text fields: **Region** (`region`) and **Inc
 
 ## 2. Describe the call
 
+An enrichment writes to a source of its own, so you can always tell its values from your systems' values. You choose that source first, then the call.
+
 1. In the sidebar, under **Configure**, click **Enrichments**, then **New enrichment**.
 2. Under **Basic**, enter `Region from country` as the **Display name**.
 3. Under **Kind**, choose **Custom API**.
-4. Under **Input**, choose **Company** as the **Entity type** and **Country** as the **Value**. Leave **Run on changes in** at **Any source**.
-5. Under **Request**, leave **Method** at **GET** and enter this **URL template**:
+4. Under **Entity type**, choose **Company**.
+5. Under **Target source**, choose **Create a new source** and enter `World Bank` as the **Source display name**. The **Source slug** fills in.
+6. Click **Next**.
+7. Under **Input**, choose **Country** as the **Value**. Leave **Run on changes in** at **Any source**.
+8. Under **Request**, leave **Method** at **GET** and enter this **URL template**:
 
    ```text
    https://api.worldbank.org/v2/country/{value}?format=json
@@ -49,13 +54,9 @@ Under **Try it out**, enter `SE` as the **Value** and click **Send test**. The r
 
 ![Try it out with SE as the value, and the World Bank API's response.](../images/tutorial-enriching-test.png)
 
-## 4. Choose where the results go
+## 4. Choose the fields to fill
 
-An enrichment writes to a source of its own, so you can always tell its values from your systems' values.
-
-1. Under **Target**, choose **Create a new source**.
-2. Enter `World Bank` as the **Source display name**. The **Source slug** fills in.
-3. Under **Fields**, click **Add mapping** twice and fill in the two rows:
+1. Under **Target fields**, click **Add mapping** twice and fill in the two rows:
 
    | JSON path | Field |
    |---|---|
@@ -63,8 +64,8 @@ An enrichment writes to a source of its own, so you can always tell its values f
    | `1.0.incomeLevel.value` | Income level |
 
    A path counts from 0 and steps into the response one part at a time: `1` is the second part of the list, `0` the first country in it, then the `region` object and its `value`.
-4. Leave **Also run for the records that already exist** ticked.
-5. Click **Create enrichment**.
+2. Leave **Also run for the records that already exist** ticked.
+3. Click **Create enrichment**.
 
 ## 5. See the results
 
