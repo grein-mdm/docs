@@ -170,7 +170,7 @@ Your amounts aren't sent anywhere: Grein converts them itself.
 
 #### When an amount is converted
 
-An amount is converted once, when a save or an import changes the amount, the currency or the date. It happens in the background, usually within a minute. The converted amount then stays the same, even though exchange rates change every day. To convert again at today's rates, use **Run for all existing records**.
+An amount is converted once, when a save or an import changes the amount, the currency or the date. It happens in the background, usually within a minute. The converted amount then stays the same, even though exchange rates change every day. To convert again at newer rates, use **Run for all existing records**, or [run it on a schedule](#running-an-enrichment-on-a-schedule).
 
 Nothing is written when:
 
@@ -374,7 +374,7 @@ A record can have values in several sources, so an enrichment reads each input f
 
 ### When an enrichment fails
 
-A failed enrichment never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had an error (HTTP 429 or 5xx), Grein tries again in the background after about 1, 2, 4 and 8 minutes, and gives up after five attempts. Other errors, such as a 404 or an answer that isn't JSON, aren't retried. (With [**Remove the earlier value**](#values-an-answer-doesnt-have), a 404 isn't an error but means that nothing was found.) A retry uses the record's values at that moment, and is dropped if the record or all its values have been deleted in the meantime.
+A failed enrichment never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had an error (HTTP 429 or 5xx), Grein tries again in the background after about 1, 2, 4 and 8 minutes, and gives up after five attempts. Other errors, such as a 404 or an answer that isn't JSON, aren't retried. (With [**Remove the earlier value**](#values-an-answer-doesnt-have), a 404 isn't an error but means that nothing was found.) A retry uses the record's values at that moment, and is dropped if the record or all its values have been deleted in the meantime. [Scheduled runs](#when-a-scheduled-run-fails) wait longer for a service that is down.
 
 ## Chaining enrichments
 
@@ -403,9 +403,9 @@ A paused record isn't enriched again by that enrichment until an admin resumes i
 
 ## Managing enrichments
 
-The Enrichments page lists each enrichment with its entity type, input fields (the first, and how many more), the source it runs on changes in, its target source, its number of mappings, its queue and whether it's active. Custom API enrichments are marked **API**, and AI extractions **AI**.
+The Enrichments page lists each enrichment with its entity type, input fields (the first, and how many more), the source it runs on changes in, its target source, its number of mappings, its queue, its [schedule](#running-an-enrichment-on-a-schedule) and whether it's active. Custom API enrichments are marked **API**, and AI extractions **AI**.
 
-**Queued** counts the records waiting to be enriched in the background: after an import, a run for existing records, another enrichment's results, an AI extraction, a currency conversion, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records). The counts refresh every 5 seconds while records are waiting to run.
+**Queued** counts the records waiting to be enriched in the background: after an import, a scheduled run or one for existing records, another enrichment's results, an AI extraction, a currency conversion, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records). The counts refresh every 5 seconds while records are waiting to run.
 
 - **Edit** opens the enrichment, where you can change its fields and settings, and turn it on or off with **Enable this enrichment**. Inactive enrichments don't run. **Rename** changes the display name. The kind, entity type, target source and machine name are shown at the top and can't be changed: create a new enrichment instead.
 - **Delete** removes the enrichment for good.
@@ -428,7 +428,29 @@ Both run only for records of the entity type with a value in the main input (for
 
 An [Inherit from parent](#inherit-from-parent) enrichment only has **Run for all existing records**, which covers every record with a parent.
 
-Records are enriched in the background, a batch at a time, so a large run can take a while; the Enrichments page shows how many are queued. A record already waiting for the enrichment isn't queued twice. A custom API is called once per record, and AI extraction sends up to 10 records per call, so check your service's rate limits and costs before running over many records.
+Records are enriched in the background, a batch at a time, so a large run can take a while; the Enrichments page shows how many are queued. Records that are saved or imported meanwhile go first. A record already waiting for the enrichment isn't queued twice. A custom API is called once per record, and AI extraction sends up to 10 records per call, so check your service's rate limits and costs before running over many records.
+
+## Running an enrichment on a schedule
+
+An answer can change even though the record doesn't: a supplier moves, and your company register has the new address. A **Custom API** or **Currency conversion** enrichment can run for all records regularly, to pick up such changes. Under **Schedule** on the enrichment's page:
+
+1. Under **Run for all records**, choose how often: every week, 2 weeks, 4 weeks, month, 3 months, 6 months or year.
+2. Under **Starting on**, enter the date to count from. It sets the weekday or the day of the month: start on the 1st of a month to run at the beginning of each month, or on 31 December to run at the end of each year. In a month without that day, the enrichment runs on the month's last day.
+3. Save. The page then shows the date of the **Next run**.
+
+A run starts some time after midnight (UTC) on its date, when Grein has the capacity. You can't choose the time, and a large run can take hours. If a date is missed, for example during maintenance, the run starts afterwards, once. An enrichment that isn't enabled skips its dates.
+
+A run covers the same records as [**Run for all existing records**](#running-an-enrichment-for-existing-records), and only values that come out differently are written. A custom API is called once per record in every run: the page shows how many requests that is, so check your service's rate limits and costs.
+
+An answer without any values never removes anything in a scheduled run, even with [**Remove the earlier value**](#values-an-answer-doesnt-have). An answer with some values does remove the others.
+
+### When a scheduled run fails
+
+- **The service is down or busy**: after a few failures in a row, the run waits and tries again every hour. It's stopped if the service still fails after a day.
+- **The service refuses the requests**, for example because an API key has expired: the run is stopped after a few records.
+- **Single records get no answer**, for example because the service doesn't find them: the run goes on with the others.
+
+Records without a result keep the values they had. The Enrichments page shows how many there were in the last run, and whether it was stopped; the enrichment's page shows why. When a run is stopped, the workspace's admins also get an email. Once you've fixed the cause, use **Run for all existing records**, or wait for the next date.
 
 ---
 
