@@ -164,11 +164,11 @@ Grein offers only the tools the connection allows: an API key's role, or for an 
 | `lookup_values` | Viewer | Finds the codes of a lookup type's values, such as countries or currencies. |
 | `search_records` | Viewer | Finds records with [conditions](api.md#list-records) and text search, or counts them. |
 | `get_record` | Viewer | One record, with its values in each source, and optionally its history. |
-| `list_review_items` | Viewer | Stewardship work: records to correct, possible duplicates, reference questions. |
+| `list_review_items` | Viewer | Stewardship work: records to correct, possible duplicates, reference questions, enrichment results to choose between. |
 | `validate_records` | Editor | Checks records as a [dry run](api.md#checking-before-you-write-dry-runs): what would be created or updated, what would fail, and what would be skipped as [blocked](viewing-and-editing.md#blocking-deleted-records). Writes nothing. |
 | `write_records` | Editor | Creates or updates up to 500 records in a source. |
 | `merge_entity_type` | Editor | Merges an entity type's records now, so merged values are up to date straight after writing. |
-| `answer_review` | Editor | Answers a stewardship question: same or different, or which record a reference points to. Can be dry run first. |
+| `answer_review` | Editor | Answers a stewardship question: same or different, which record a reference points to, or which of an enrichment's results is the record. Can be dry run first. |
 | `propose_schema_change` | Admin | Checks a change to the data model, with warnings about what it affects. Changes nothing. |
 | `apply_schema_change` | Admin | Makes the change: create or change entity types and fields, remove (deactivate) fields, put fields or sources in order, create sources, set up finding duplicates. |
 

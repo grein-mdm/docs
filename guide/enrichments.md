@@ -270,6 +270,43 @@ Only the first `{value}` in the URL and in the body is replaced. With several fi
 
 Under **Target fields**, map values from the answer to fields with **Add mapping**. A **JSON path** is a dot-notation path into the answer: with the answer `{"region": {"name": "West"}}`, the path `region.name` gives `West`. Numeric segments pick array elements (`results.0.name`), and a path that ends at a list of plain values gives them joined with `, `. A path that ends at an object, or at a list of objects, gives it as JSON text, or as it is in a [JSON field](entities-and-fields.md#field-types).
 
+#### Services that return several results
+
+A search often finds more than one thing: look a company up by name, and the register answers with every company called something similar. A number in the path, such as `0.orgnr`, always takes the first one, right or wrong. Write `*` instead, and Grein finds the record's own result, or asks someone.
+
+Put the `*` where the number of the result would be:
+
+| The service answers with | Paths |
+| --- | --- |
+| A list: `[{ "orgnr": "556000-1112", "addresses": [{ "city": "Malmö" }] }, …]` | `*.orgnr`, `*.addresses.0.city` |
+| An object with a list in it: `{ "hits": [{ "orgnr": "556000-1112" }, …] }` | `hits.*.orgnr` |
+
+A path can have one `*`, and it must be in the same place in every path that has one, so that all fields get their values from the same result. Use numbers for lists inside a result. A path without a `*` gives the same value whichever result is used.
+
+**Send test** tells you if the service found several results while your paths take a fixed one, and **Choose between them** changes the paths for you. **Try on 5 records** shows how many results each record gets, and whether someone would have to choose.
+
+With a `*` in a path, the form has a **Several results** section:
+
+| Setting | What to choose |
+| --- | --- |
+| **Also show when choosing** | Paths to details that help a person tell the results apart but aren't stored in a field, such as `*.name` or `*.status`. If you search by name, include the name: Grein also uses it to find an exact match. |
+| **Recognise a result by** | The path to something that never changes, such as a registration number. The record then keeps following the chosen company when it moves or changes its name. With **All its values**, someone has to choose again as soon as any detail changes. |
+| **Until someone has chosen** | **Leave the fields empty** (the default), or **Use the first result**, if the service puts the best match first and a likely value is better than none. |
+
+![The Several results section: the name and status are shown when choosing, and a result is recognised by its org number.](../images/enrichments-several-results.png)
+
+Grein uses a result without asking when:
+
+- it's the only one, unless someone chose another one, or none, for the same search
+- someone chose it for the record before, and the record is still looked up in the same way
+- it's the only one with the identifier the record already has from another source (the field that **Recognise a result by** fills)
+- it's the only one with exactly the text searched for, apart from case, spaces and punctuation, unless the record already has another identifier.
+
+Otherwise it asks, under **Fix data issues**: see [Choosing between results](stewardship.md#choosing-between-results). Values the enrichment wrote earlier stay while the question is open if they match one of the results. Otherwise, with **Leave the fields empty**, the question counts as an answer without values: see [Values an answer doesn't have](#values-an-answer-doesnt-have).
+
+> [!TIP]
+> To let Grein follow a result for an enrichment that already uses `0`, change the `0` to `*`, save, and click **Run for all existing records**.
+
 ### Extract JSON
 
 **Extract JSON** reads the JSON in one text or JSON field and lets you copy values from it into other fields, as if a web service had answered with it. Under **Target fields**, add a mapping for each value, with a path written as for a [custom API](#custom-api): with `{"address": {"city": "Malmö"}, "lines": [{"sku": "A-1"}]}`, `address.city` gives `Malmö` and `lines.0.sku` gives `A-1`. **New field** creates a text field named after the path. **Send test** shows the whole parsed JSON, so you can see which paths there are.
@@ -421,7 +458,7 @@ Enrichments run when records change. To run one for records saved before it exis
 
 | Button | Runs for |
 | --- | --- |
-| **Run for records not yet enriched** | Records with no value from this enrichment in any of its mapped fields. Use it after creating an enrichment without **Also run for the records that already exist**. |
+| **Run for records not yet enriched** | Records with no value from this enrichment in any of its mapped fields. Those that someone has chosen a result for, or still has to, are left out. Use it after creating an enrichment without **Also run for the records that already exist**. |
 | **Run for all existing records** | Every record again, for example after adding a mapping, changing a setting, or to pick up updated reference data. Only values that come out differently are written. |
 
 Both run only for records of the entity type with a value in the main input (for **Postal address**, in any of its inputs), taken from the record's highest-priority source that has one (with **Run on changes in**, from that source only, so records without a value there are skipped). The other inputs are read from the same source where it has them, otherwise as described in [Where inputs are read from](#where-inputs-are-read-from).

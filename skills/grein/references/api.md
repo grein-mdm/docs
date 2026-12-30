@@ -81,8 +81,10 @@ Every row needs `source` (or `?source=`). A key that isn't a field the key may s
 | `POST /{entityType}/review/pairs` | E | `{ kind, a, b, answer: "same" \| "different", keep, choices }`. `same` answers `{ keptId, removedId }`. |
 | `GET /{entityType}/review/references` | V | Texts that may name a record of another type: `field`, `text`, `records`, `entityType`, `candidates`. |
 | `POST /{entityType}/review/references` | E | `{ field, text, answer: "link" \| "not_linked", referenceId }`. Answers with `records`, the number of records linked. |
+| `GET /{entityType}/review/results` | V | Records an enrichment found several results for: `recordId`, `enrichment`, `version`, `search`, `total`, `results` (each `result`, `values`, `details`, `chosenBefore`). `pageSize` up to 20. |
+| `POST /{entityType}/review/results` | E | `{ recordId, enrichment, version, answer: "use_result" \| "none", result }`. `version` as listed. |
 
-`?dryRun=true` works on both `POST`s; for `same` it answers with the combined record (`pair`). An answered pair or question is `404`. There is no undo.
+`?dryRun=true` works on all the `POST`s; for `same` it answers with the combined record (`pair`). An answered pair or reference question is `404`; a result question that has changed or been answered is `409`. There is no undo.
 
 ## Removing a person's data [A]
 

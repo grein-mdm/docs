@@ -1,8 +1,8 @@
-# Stewardship: correcting values, duplicates and references
+# Stewardship: correcting values, duplicates, references and enrichment results
 
 Reading needs any key; answering needs an Editor key. **Answers given through the API can't be undone.** Propose answers and let a person confirm them, unless they have explicitly asked you to answer on your own. Even then, dry-run each answer and stop at anything unclear.
 
-A stewardship pass goes in this order: values to correct, then pairs (which settle which records exist), then references.
+A stewardship pass goes in this order: values to correct, then pairs (which settle which records exist), then references, then enrichment results.
 
 ## Values to correct
 
@@ -69,10 +69,29 @@ python3 scripts/grein.py POST /api/v1/contact/review/references --data '{"field"
 
 A link is written to every record whose field says the text.
 
+## Enrichment results
+
+An enrichment can look a record up in an outside service and find several results, such as companies with similar names. Those that Grein can't decide are listed here:
+
+```bash
+python3 scripts/grein.py GET /api/v1/prospect/review/results
+```
+
+Each question has the `recordId`, the `search` text, and up to 20 `results`: `values` (what would be written, by field) and `details` (not stored, such as a name or a status). `total` is how many the service found; if it is more than 20, the right one may not be listed.
+
+Compare each result with the record's other values (`GET /api/v1/{entityType}/{id}`): a matching identifier, address or email domain decides; the order of the results is only a hint. Propose `use_result` with the result's number (`result`, from 0) when one is clearly the record. Propose `none` only when none of them is: it removes the values the enrichment wrote. Leave the rest to a person. After the user confirms, dry-run each answer, then send it:
+
+```bash
+python3 scripts/grein.py POST "/api/v1/prospect/review/results?dryRun=true" --data '{"recordId":1997,"enrichment":"company_register","version":1,"answer":"use_result","result":0}'
+python3 scripts/grein.py POST /api/v1/prospect/review/results --data '{"recordId":1997,"enrichment":"company_register","version":1,"answer":"use_result","result":0}'
+```
+
+Send the `version` you read. A `409` means the question changed or was answered meanwhile: fetch the list again.
+
 ## Finding duplicates
 
 If `GET /api/v1/entities/{entityType}` shows `duplicate_detection.status` `off`, Grein looks for no duplicates. Setting it up needs an Admin key: see [modelling.md](modelling.md#duplicate-detection).
 
 ## Report
 
-End with what was answered (combined, kept apart, linked, corrected) with record ids, and what was left for a person and why.
+End with what was answered (combined, kept apart, linked, results chosen, corrected) with record ids, and what was left for a person and why.

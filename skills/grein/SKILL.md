@@ -66,7 +66,7 @@ Read the reference for the task before you start:
 |---|---|
 | Find records, count them, answer questions, explain a value | [references/analysing.md](references/analysing.md) |
 | Load or update records from a file or another system | [references/loading.md](references/loading.md) |
-| Correct values, compare possible duplicates, link references | [references/stewardship.md](references/stewardship.md) |
+| Correct values, compare possible duplicates, link references, choose between enrichment results | [references/stewardship.md](references/stewardship.md) |
 | Design or change entity types, fields, sources, duplicate detection | [references/modelling.md](references/modelling.md) |
 | Erase a person's data (GDPR) | [references/api.md](references/api.md#removing-a-persons-data-a) |
 | Endpoints, parameters, value formats and errors | [references/api.md](references/api.md) |

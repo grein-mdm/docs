@@ -2,7 +2,7 @@
 
 When several systems feed the same master data, things go wrong in predictable ways: the same customer is created twice under slightly different names, rows arrive without their key, values break your rules, and free text such as "Fjallvind" should point at a company record but doesn't. Grein finds these problems for you, in the background, and puts each one in front of a person as a single question. You decide; Grein combines, links and re-merges the records, so your golden records stay clean. The certain duplicates it can also [combine by itself](#combining-automatically), if you let it.
 
-In MDM this is called data stewardship: people taking responsibility for the quality of shared data. In Grein it lives on three screens: the **Needs your attention** list on **Home**, the overview under **Fix data issues** in the sidebar, and the Compare page.
+In MDM this is called data stewardship: people taking responsibility for the quality of shared data. In Grein it starts from two screens: the **Needs your attention** list on **Home**, and the overview under **Fix data issues** in the sidebar.
 
 ## How it works
 
@@ -18,6 +18,7 @@ Records that haven't changed aren't checked again on their own. When you change 
 |---|---|---|
 | **Pairs to compare** | Two records that may be the same thing: an [incomplete record](#what-makes-a-record-incomplete) and an existing record it may belong to, or two possible duplicates (once an admin has [set up finding duplicates](#finding-duplicates)). | The [Compare page](#comparing-records): combine them, or keep them apart. |
 | **References to link** | Text in a [soft reference](entities-and-fields.md#soft-references) field that is close to, but not exactly, the name of a record in the target entity type. | The [Compare page](#linking-references), after the pairs. |
+| **Results to choose** | Records that an [enrichment](enrichments.md#services-that-return-several-results) looked up in a web service and found several results for, such as companies with similar names. | The [Choose result page](#choosing-between-results). |
 | **Records to correct** | Incomplete records, and values saved despite failing validation because [Defer Errors](validation-and-lookups.md#deferred-errors) was on for the field. Both are kept out of the golden records. | The [data grid](#correcting-values), in correction mode. |
 
 ### What makes a record incomplete?
@@ -37,18 +38,19 @@ The **Needs your attention** list on **Home** (the first item in the sidebar) is
 2. **Source order changed** (admins only): the sources were reordered, and the golden records don't follow the new order until an admin [re-merges them](sources.md#applying-a-new-order-to-existing-records).
 3. **Records to correct**, with how many break a field rule and how many are missing their key.
 4. **Pairs to compare**.
-5. **References to link**. Nothing is wrong yet; the links just haven't been made.
+5. **Results to choose**.
+6. **References to link**. Nothing is wrong yet; the links just haven't been made.
 
-Within each kind, the entity type with the most issues (or closest to its limit) comes first. Each row has a button that opens the issues where you resolve them: **Correct**, **Compare** or **Review** (viewers get **View**). Home shows the eight most urgent; the [stewardship overview](#the-stewardship-overview) has all of them. While records are still being processed in the background, Home says so, as the numbers may still change.
+Within each kind, the entity type with the most issues (or closest to its limit) comes first. Each row has a button that opens the issues where you resolve them: **Correct**, **Compare**, **Choose** or **Review** (viewers get **View**). Home shows the eight most urgent; the [stewardship overview](#the-stewardship-overview) has all of them. While records are still being processed in the background, Home says so, as the numbers may still change.
 
-![The Needs your attention card on Home: records to correct, pairs to compare and references to link, each with its button.](../images/stewardship-home.png)
+![The Needs your attention card on Home: records to correct, pairs to compare, results to choose and references to link, each with its button.](../images/stewardship-home.png)
 
 ## The stewardship overview
 
 Click **Fix data issues** in the sidebar (editors and admins) to open the overview. It has a row for every active entity type you have clearance for:
 
 - **Finding duplicates** says which fields Grein compares to find duplicate records, or **Not looked for yet.** Beside it, admins get **Set up** or **Change**, which opens [Find duplicates](#finding-duplicates). While all records are being checked, the column shows the progress, for example **Checking 640 of 1,000 records…**. If records have been [combined automatically](#combining-automatically), a link says how many and lists them.
-- **Actions** has a button for each kind of issue, with its count. **Compare (n)** opens the [Compare page](#comparing-records); its count includes pairs and references. **Correct values (n)** opens the [grid in correction mode](#correcting-values) and counts records. When records in several sources need correcting, **Correct values** opens a list of those sources with their counts: pick one to work on. **Loop in *field* (n)** appears when records are above and below each other in a [hierarchy](hierarchies.md#loops), and opens one of them in the tree.
+- **Actions** has a button for each kind of issue, with its count. **Compare (n)** opens the [Compare page](#comparing-records); its count includes pairs and references. **Choose result (n)** opens the [Choose result page](#choosing-between-results). **Correct values (n)** opens the [grid in correction mode](#correcting-values) and counts records. When records in several sources need correcting, **Correct values** opens a list of those sources with their counts: pick one to work on. **Loop in *field* (n)** appears when records are above and below each other in a [hierarchy](hierarchies.md#loops), and opens one of them in the tree.
 - While records are being processed, badges such as **12 embedding…** or **40 queued…** appear next to the entity type's name.
 
 Hover over a button, or move to it with the keyboard, to see what it opens. The counts refresh every 10 seconds, except for loops, which are counted when you open the page.
@@ -129,6 +131,26 @@ The card says which field holds the text and in how many records. Below, the clo
 **Yes** and **No** can both be [undone](#undoing-an-answer) for about a minute. You only see questions about entity types and fields your [sensitivity clearance](sensitivity.md) allows.
 
 ![The Compare page asking whether the supplier name on some invoices refers to an existing supplier, with the Yes, No and Skip buttons.](../images/stewardship-reference-candidates.png)
+
+## Choosing between results
+
+An [enrichment](enrichments.md#services-that-return-several-results) can look a record up in a web service that finds several results, such as every company with a similar name. When Grein can't tell which one is the record, it asks you. Click **Choose result (n)** on the overview, or **Choose** on Home.
+
+![The Choose result page: three companies found for “Nordljus Energi”, each with its name, status, org number and address, and the Use this, None of these and Skip buttons.](../images/stewardship-results.png)
+
+The page shows one record at a time: what was searched for, the values the record has now, and the results in the service's order, up to 20. If one of them was chosen before, or is the one whose values the record has, it comes first. Values the same as the record's are marked.
+
+| Button | What happens |
+|---|---|
+| **Use this** | Writes the selected result's values to the enrichment's source. Grein remembers the choice: when the enrichment runs again, it follows that result and updates its details without asking. |
+| **None of these** | Removes the values that the enrichment wrote. The question isn't asked again unless the service finds other results. |
+| **Skip** | Leaves the question for later, as for pairs. |
+
+**Use this** and **None of these** can be [undone](#undoing-an-answer) for about a minute.
+
+You're asked again when the record is looked up by another text, for example after its name was corrected, or when the chosen result is gone from the service's answer. If none of the results is right, the search text is often the problem: correct it in the record, and the enrichment runs again. If you know the identifier, such as the org number, you can also enter it in **Manual entry**: the next time the enrichment runs, it uses the result with that identifier.
+
+Editors and admins can choose; viewers can only look. You only see questions about enrichments whose input and target fields your [sensitivity clearance](sensitivity.md) all allows.
 
 <a id="filling-in-missing-key-values"></a>
 <a id="fixing-deferred-validation-errors"></a>

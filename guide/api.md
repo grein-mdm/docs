@@ -555,6 +555,51 @@ For a text field set to suggest references, `GET` lists texts that may name a re
 
 `POST` answers one. `{ "field": "company_name", "text": "Fjallvind", "answer": "link", "referenceId": 7 }` links every record whose field says that text to the candidate, and `"answer": "not_linked"` says it names none of them. The answer gives the number of records linked, as `records`.
 
+### Enrichment results to choose between
+
+```http
+GET /api/v1/{entityTypeName}/review/results
+POST /api/v1/{entityTypeName}/review/results
+```
+
+`GET` lists records for which an [enrichment](enrichments.md#services-that-return-several-results) found several results and Grein couldn't tell which one is the record, ten at a time (`page`, and `pageSize` up to 20):
+
+```json
+{
+  "data": [
+    {
+      "recordId": 1997,
+      "enrichment": "company_register",
+      "version": 1,
+      "search": "Nordljus Energi",
+      "total": 3,
+      "results": [
+        {
+          "result": 0,
+          "values": { "org_number": "556000-1112", "city": "Malmö" },
+          "details": { "*.name": "Nordljus Energiteknik AB", "*.status": "Active" },
+          "chosenBefore": false
+        }
+      ]
+    }
+  ],
+  "page": 1, "pageSize": 10, "total": 1, "totalPages": 1
+}
+```
+
+`values` are what would be written, by field, and `details` only help to tell the results apart. A question's `total` is how many results there were; at most 20 are listed.
+
+`POST` answers one, with the `version` from the list:
+
+```json
+{ "recordId": 1997, "enrichment": "company_register", "version": 1, "answer": "use_result", "result": 0 }
+```
+
+- `"answer": "use_result"` writes the values of the result numbered `result` to the enrichment's source. Later runs follow that result.
+- `"answer": "none"` says that none of them is the record, and removes the values the enrichment wrote.
+
+With `?dryRun=true`, the answer is only checked. If the question has changed or been answered since you read it, you get `409 Conflict`: read the list again.
+
 ## Remove personal data
 
 Finds a person's records and removes their data for good, as [Data removal](personal-data.md) does in the web interface. Both endpoints need an **Admin** key and cover what the key's [sensitivity level](sensitivity.md) allows: use a key with **Secret** clearance to be sure of finding everything. They aren't available as [MCP](mcp.md) tools.
