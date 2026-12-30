@@ -72,7 +72,7 @@ See [Running an enrichment for existing records](enrichments.md#running-an-enric
 
 ## Where extracted values go
 
-The values are written to the fields to fill, in the enrichment's source, on the record the text came from. They go through those fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules) first; a value that fails validation is skipped, and the field keeps its value. If the model can't determine a value, it returns nothing, and the field's value in that source stays as it is.
+The values are written to the fields to fill, in the enrichment's source, on the record the text came from. They go through those fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules) first; a value that fails validation is skipped. If the model can't determine a value, it returns nothing. In both cases the field's value in that source stays as it is, unless you chose [**Remove the earlier value**](enrichments.md#values-an-answer-doesnt-have) for the enrichment.
 
 ![The AI model reads the CRM's description and writes Industry and Founded year to the AI extraction source, which fills the gaps in the golden record while the ERP and CRM keep priority.](../images/ai-extraction-sources.svg)
 

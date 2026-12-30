@@ -23,7 +23,7 @@ Admins set up enrichments under **Enrichments** in the sidebar. If your plan doe
 | **Extract JSON** | Reads JSON from a field and copies values from it into other fields. | **JSON** (a text or JSON field) |
 | **Custom API** | Calls a web service of your own and maps its JSON answer to fields. | **Value** (one or more fields) |
 
-The first input is the main one: an enrichment runs only for records with a value in it. The other inputs are optional and help read it, like the country of a phone number written without a country code.
+The first input is the main one: an enrichment runs only for records with a value in it. The other inputs are optional and help read it, like the country of a phone number written without a country code. **Postal address** is the exception: it runs for records with a value in [any of its inputs](#postal-address).
 
 A kind that can't be used in your workspace says why in the list. **Postal address** needs address parsing set up on your Grein server. **AI extraction** needs External AI on your plan and a model connected under **Settings > External AI Model**.
 
@@ -50,6 +50,8 @@ An extension after the number (`ext. 167`, `x167` or `#167`) is kept in the inte
 
 The **Postal address** enrichment splits an address into its parts. Its input is one field with the whole address, or one field per address line (**Add address line**), read in order. If the record keeps the postal code, city or country in fields of their own, choose them for the optional inputs: the postal code and city are read with the address lines (unless the lines include them already), and the country is used when the address doesn't name one.
 
+A record without an address line is enriched too, if it has a postal code, city or country in one of those optional inputs. That's common for large organisations with a postal code of their own. The parts it has are standardised as described [below](#postal-addresses-in-standard-form) and put together in the full address, and the street outputs stay empty. A record with only a country gets no full address.
+
 Commas and line breaks separate an address's lines best. A slash, dash, semicolon or vertical bar with spaces around it works too (`Rautatienkatu 73 / 33510 Tampere / Finland`). Without spaces, a slash or dash stays part of the address, as in `10/12`, `c/o` and `Saint-Denis`. Postal codes are found however they are written: `1072 RG`, `WC1V8BP`, `SE 431 51` or `170-56`.
 
 The outputs, which you map to fields under **Target fields**:
@@ -57,7 +59,7 @@ The outputs, which you map to fields under **Target fields**:
 | Group | Outputs |
 | --- | --- |
 | Set aside | **Care of (c/o)** (a first line starting with `c/o`, or `co` in lower case), **Attention (Att:)** (lines such as `Att: Purchasing`, `Attn`, `FAO`, `z. Hd.`, `t.a.v.`). Neither is read as part of the street. |
-| Building and street | **Building or venue name**, **Street**, **House number**, **Unit (apartment, suite)**, **Floor**, **Staircase**, **Entrance**, **PO box** |
+| Building and street | **Building or venue name**, **Street**, **House number**, **Street and house number, in the country's order**, **Unit (apartment, suite)**, **Floor**, **Staircase**, **Entrance**, **PO box** |
 | Area | **Postal code**, **Suburb or neighbourhood**, **City district**, **City**, **Island**, **County or district**, **State or region**, **Part of the country**, **Country** |
 | Checks | **Postal code is valid**, **City found in the city list**, **How the country was found (address, field, postcode, city, default)**, **City, local name** |
 | Whole address | **Full address, on one line**, **Full address, on several lines**, **Normalised address (for matching)** |
@@ -103,9 +105,13 @@ The city is found in the city list however it's written, in any language and wha
 
 **Language of city names in the default country** can choose differently for the default country. A company in Belgium can store French names for Belgian cities and English names for all others: set **Language of city names** to English, the default country to Belgium, and **Language of city names in the default country** to French. **City, local name** always gives the local name, so you can store both. A city that isn't in the list (small places may be missing) is left as written, and **City found in the city list** says so. The city list depends on your Grein server; without one, cities are left as written.
 
+#### Street and house number in one field
+
+Map **Street and house number, in the country's order** if you keep both in a single field. The order is the one used in the address's country, even if the address was typed the other way round: `123 Main St` in the United States, `Hauptstraße 123` in Germany, `Calle Mayor, 3` in Spain. If the country isn't known, or Grein doesn't know its order, the two stay in the order they were typed. So does a house number that isn't recognised as one, which can happen in an address such as `Main Street 123, Springfield`. Units, floors and PO boxes aren't included; they have outputs of their own.
+
 #### The full address
 
-**Full address, on one line** and **Full address, on several lines** put the parts back together the way the address's country lays out addresses: street before house number in Sweden and Germany (`Storgatan 1`, `123 45 Stockholm`), house number first in France, the United Kingdom and the United States (`350 Fifth Ave`, `New York, NY 10118`), with a comma in Spain (`Calle Mayor, 3`), and with the province after the city in Italy (`00192 Roma RM`). Other countries get the street and house number, then the postal code and city.
+**Full address, on one line** and **Full address, on several lines** put the parts back together the way the address's country lays out addresses: street before house number in Sweden and Germany (`Storgatan 1`, `123 45 Stockholm`), house number first in France, the United Kingdom and the United States (`350 Fifth Ave`, `New York, NY 10118`), with a comma in Spain (`Calle Mayor, 3`), and with the province after the city in Italy (`00192 Roma RM`). In other countries, and when the country isn't known, the street and house number stay in the order they were typed, followed by the postal code and city.
 
 A care-of line comes first, and attention lines are left out. A unit or floor that had a line of its own keeps it (`Industrivej 177, 2. tv.`); otherwise it follows the house number (`Storgatan 1 lgh 1102`). The last line is the country's name, except for the default country, which is left off as on domestic mail. The one-line version separates lines with commas. Built from standardised parts, the full address is a clean version of a typed one: map it to a field of its own to keep it next to the original.
 
@@ -171,7 +177,7 @@ Nothing is written when:
 - a field you chose for **Convert to** or **Date** is empty in the record
 - there is no rate for one of the currencies on that date.
 
-An amount converted earlier then stays, like all values that an enrichment has written. The **Rate date** helps you spot those.
+An amount converted earlier then stays. The **Rate date** helps you spot those.
 
 Today's rates are fetched the following night, so an invoice dated today is normally converted at the previous day's rate.
 
@@ -268,7 +274,7 @@ Under **Target fields**, map values from the answer to fields with **Add mapping
 
 **Extract JSON** reads the JSON in one text or JSON field and lets you copy values from it into other fields, as if a web service had answered with it. Under **Target fields**, add a mapping for each value, with a path written as for a [custom API](#custom-api): with `{"address": {"city": "Malmö"}, "lines": [{"sku": "A-1"}]}`, `address.city` gives `Malmö` and `lines.0.sku` gives `A-1`. **New field** creates a text field named after the path. **Send test** shows the whole parsed JSON, so you can see which paths there are.
 
-A value that isn't valid JSON, or isn't an object or array, is skipped: nothing is written and nothing is retried.
+A value that isn't valid JSON, or isn't an object or array, is an answer without values: nothing is written or retried, and [earlier values](#values-an-answer-doesnt-have) stay unless you chose to remove them.
 
 ## Creating an enrichment
 
@@ -286,7 +292,7 @@ Everything but the display name is fixed once the enrichment is created. The sec
 2. Fill in what the kind needs: its **Settings** (Phone number, Postal address, Currency conversion, AI extraction, Inherit from parent), its **Rules** (If–then rules) or its **Request** (Custom API).
 3. Check the result under [Try it out](#try-it-out).
 4. Under [Target fields](#target-fields), choose the fields to fill.
-5. Click **Create enrichment**. With **Also run for the records that already exist** ticked (the default), it also runs for every existing record of the entity type with a value in its main input.
+5. Click **Create enrichment**. With **Also run for the records that already exist** ticked (the default), it also runs for every existing record of the entity type with a value in its main input (for **Postal address**, in any of its inputs).
 
 **Back** takes you to the first step. What you entered in the second is kept, unless you choose another kind or entity type.
 
@@ -319,6 +325,29 @@ For a built-in kind, choose one of its outputs for each field you want filled. *
 
 ![The Target fields section of a phone number enrichment: the mappings from its outputs to fields.](../images/enrichments-built-in-mappings.png)
 
+### Values an answer doesn't have
+
+A record's input can change so that the enrichment no longer finds a value for every field: a company is renamed, and the one your web service now finds has no PO box. **When an answer has no value for a field**, under **Target fields**, decides what happens to the value the enrichment wrote earlier:
+
+| Choice | What happens | Default for |
+| --- | --- | --- |
+| **Remove the earlier value** | Every answer counts as complete. A field that it has no value for is emptied in the target source, and the merged record gets its value from another source, if one has it. | New custom APIs |
+| **Keep the earlier value** | Values are only added and replaced. A record can then show a mix of old and new results, such as the new company's street with the old one's PO box. | Built-in kinds, and enrichments created before this setting existed |
+
+With **Remove the earlier value**:
+
+- An answer without any values, such as for a phone number that isn't valid, empties all the enrichment's fields. For a custom API, so does the answer *not found* (HTTP 404). Check the URL with **Send test** first: a mistyped one can answer 404 for every record.
+- When the main input is emptied in every source, so are the enrichment's fields. For **Postal address**, that takes all of its inputs; while one of them has a value, it runs on that.
+- A value that can't be stored because it breaks a validation rule counts as missing.
+- When the service fails (a timeout, another HTTP error, or an answer that isn't JSON), nothing is removed. A service that reports its errors as an ordinary JSON answer (HTTP 200) can't be told from one that found nothing.
+- Enrichments that use a removed value run again. If their main input is now empty, those that also remove earlier values empty their fields too.
+- A field that another active enrichment fills in the same target source is left alone.
+- Only the target source changes, and what was removed is in the record's [history](viewing-and-editing.md#record-history). If you import data to the same source and fields, that can be removed too, so give the enrichment a source of its own.
+
+Changing the setting doesn't touch any records by itself. Use **Run for all existing records** to remove values left from earlier answers. It covers the records that have a value in the main input (for **Postal address**, in any of its inputs).
+
+Currency conversion, If–then rules and Inherit from parent don't have the setting: they always keep earlier values.
+
 ## How enrichments work
 
 An enrichment runs when a record is saved or imported with a new or changed value in one of its input fields ([Inherit from parent](#inherit-from-parent) runs after each merge instead):
@@ -327,11 +356,12 @@ An enrichment runs when a record is saved or imported with a new or changed valu
 | --- | --- |
 | A save in the web UI or through the [REST API](api.md) | Right after the save, before the answer is returned, so a slow web service can hold up the save by up to its timeout. AI extraction and currency conversion are queued instead. |
 | An [import](importing-data.md), or a file upload through the REST API | In the background shortly after the import, for records whose input values the import added or changed. Re-importing the same values runs nothing. |
+| An input field emptied, or the record's values deleted from a source | In the background, on the value that another source has. If no source has a value for the main input any more, the service isn't asked, and the enrichment's earlier values [stay or are removed](#values-an-answer-doesnt-have), as you chose. |
 | Another enrichment's results | In the background: see [Chaining enrichments](#chaining-enrichments). |
 
 It doesn't run for its own results, nor for anything saved or imported into its target source. Merged values never trigger it either, since merging only combines what the sources already hold. With **Run on changes in** set, changes in other sources are ignored.
 
-The results then go through the target fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules). A value that fails is skipped and the others are saved. Only values that differ from those already stored are written, so an enrichment that gives the same answer again doesn't make the record look changed (to the [OData feed](odata.md) or the REST API's `since` parameter, for example). The results feed into the [merge](merging.md) like any other source's values.
+The results then go through the target fields' [transformations](validation-and-lookups.md#transformations) and [validation rules](validation-and-lookups.md#validation-rules). A value that fails is skipped and the others are saved. A field that gets no value [keeps or loses its earlier one](#values-an-answer-doesnt-have), as you chose. Only values that differ from those already stored are written, so an enrichment that gives the same answer again doesn't make the record look changed (to the [OData feed](odata.md) or the REST API's `since` parameter, for example). The results feed into the [merge](merging.md) like any other source's values.
 
 ### Where inputs are read from
 
@@ -340,11 +370,11 @@ A record can have values in several sources, so an enrichment reads each input f
 - An input with several fields is read from one source, never pieced together from several.
 - The enrichment never reads its own results: in its target source, the fields it fills are skipped, while other values there (another enrichment's results, when two share a source) are read.
 - Merged values are never read, as they can include the enrichment's own earlier results.
-- With **Run on changes in**, the main input is read from that source only.
+- With **Run on changes in**, the main input is read from that source only. A **Postal address** without an address line there needs a postal code, city or country in that source.
 
 ### When an enrichment fails
 
-A failed enrichment never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had an error (HTTP 429 or 5xx), Grein tries again in the background after about 1, 2, 4 and 8 minutes, and gives up after five attempts. Other errors, such as a 404 or an answer that isn't JSON, aren't retried. A retry uses the record's values at that moment, and is dropped if the record or all its values have been deleted in the meantime.
+A failed enrichment never undoes the save. If the service couldn't be reached, timed out, or answered that it was busy or had an error (HTTP 429 or 5xx), Grein tries again in the background after about 1, 2, 4 and 8 minutes, and gives up after five attempts. Other errors, such as a 404 or an answer that isn't JSON, aren't retried. (With [**Remove the earlier value**](#values-an-answer-doesnt-have), a 404 isn't an error but means that nothing was found.) A retry uses the record's values at that moment, and is dropped if the record or all its values have been deleted in the meantime.
 
 ## Chaining enrichments
 
@@ -375,7 +405,7 @@ A paused record isn't enriched again by that enrichment until an admin resumes i
 
 The Enrichments page lists each enrichment with its entity type, input fields (the first, and how many more), the source it runs on changes in, its target source, its number of mappings, its queue and whether it's active. Custom API enrichments are marked **API**, and AI extractions **AI**.
 
-**Queued** counts the records waiting to be enriched in the background: after an import, a run for existing records, another enrichment's results, an AI extraction, a currency conversion, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records).
+**Queued** counts the records waiting to be enriched in the background: after an import, a run for existing records, another enrichment's results, an AI extraction, a currency conversion, or a save when the enrichment failed for a temporary reason. Records that failed for a temporary reason show as **retrying**, and those waiting for an admin as [**paused**](#paused-records). The counts refresh every 5 seconds while records are waiting to run.
 
 - **Edit** opens the enrichment, where you can change its fields and settings, and turn it on or off with **Enable this enrichment**. Inactive enrichments don't run. **Rename** changes the display name. The kind, entity type, target source and machine name are shown at the top and can't be changed: create a new enrichment instead.
 - **Delete** removes the enrichment for good.
@@ -394,7 +424,7 @@ Enrichments run when records change. To run one for records saved before it exis
 | **Run for records not yet enriched** | Records with no value from this enrichment in any of its mapped fields. Use it after creating an enrichment without **Also run for the records that already exist**. |
 | **Run for all existing records** | Every record again, for example after adding a mapping, changing a setting, or to pick up updated reference data. Only values that come out differently are written. |
 
-Both run only for records of the entity type with a value in the main input, taken from the record's highest-priority source that has one (with **Run on changes in**, from that source only, so records without a value there are skipped). The other inputs are read from the same source where it has them, otherwise as described in [Where inputs are read from](#where-inputs-are-read-from).
+Both run only for records of the entity type with a value in the main input (for **Postal address**, in any of its inputs), taken from the record's highest-priority source that has one (with **Run on changes in**, from that source only, so records without a value there are skipped). The other inputs are read from the same source where it has them, otherwise as described in [Where inputs are read from](#where-inputs-are-read-from).
 
 An [Inherit from parent](#inherit-from-parent) enrichment only has **Run for all existing records**, which covers every record with a parent.
 
